@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MF Analyzer — Indian Mutual Fund Quantitative Screener</title>
+    <meta name="description" content="Compare Direct Plan Growth Indian Mutual Funds across 1Y–10Y returns, 3Y/5Y rolling consistency, Sortino ratio, Ulcer Index, and Max Drawdown." />
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      :root {
+        --bg-color: #0f172a;
+        --surface-color: #1e293b;
+        --surface-color-light: #334155;
+        --primary-color: #3b82f6;
+        --primary-hover: #2563eb;
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --border-color: #334155;
+        --success-color: #34d399;
+        --danger-color: #f87171;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: var(--bg-color); color: var(--text-primary); min-height: 100vh; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+      #app { max-width: 1600px; margin: 0 auto; padding: 2rem; }
+
+      .header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1.25rem 2rem; background: var(--surface-color); border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 1.5rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2); }
+      .logo { display: flex; align-items: center; gap: 12px; }
+      .logo h1 { font-size: 1.35rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
+      .data-freshness { font-size: 0.78rem; color: var(--text-secondary); margin-left: 4px; }
+      .controls { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+
+      select { appearance: none; background-color: #0f172a; color: var(--text-primary); border: 1px solid var(--border-color); padding: 0.65rem 2.25rem 0.65rem 1rem; border-radius: 8px; font-size: 0.9rem; font-family: 'Inter', sans-serif; font-weight: 500; cursor: pointer; outline: none; transition: all 0.2s; min-width: 280px; }
+      .select-wrapper { position: relative; }
+      .select-wrapper::after { content: '▼'; position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-size: 0.65rem; color: var(--text-secondary); pointer-events: none; }
+      select:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+      select:disabled { opacity: 0.6; cursor: not-allowed; }
+
+      .primary-btn { background-color: var(--primary-color); color: white; border: none; padding: 0.65rem 1.35rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif; }
+      .primary-btn:hover:not(:disabled) { background-color: var(--primary-hover); transform: translateY(-1px); }
+      .primary-btn:active:not(:disabled) { transform: translateY(0); }
+      .primary-btn:disabled { background-color: var(--surface-color-light); color: var(--text-secondary); cursor: not-allowed; border: 1px solid var(--border-color); }
+
+      .secondary-btn { background: #0f172a; border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.65rem 1.35rem; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 0.9rem; }
+      .secondary-btn:hover { background: var(--surface-color-light); border-color: #475569; }
+
+      .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 5rem 2rem; background: var(--surface-color); border-radius: 12px; border: 1px dashed var(--border-color); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); }
+      .empty-icon { font-size: 2.75rem; margin-bottom: 1rem; opacity: 0.8; }
+      .empty-state h3 { font-size: 1.2rem; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-primary); }
+      .empty-state p { color: var(--text-secondary); max-width: 440px; font-size: 0.95rem; }
+
+      .loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; background: var(--surface-color); border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); }
+      .spinner { width: 36px; height: 36px; border: 3px solid rgba(255, 255, 255, 0.1); border-radius: 50%; border-top-color: var(--primary-color); animation: spin 0.8s ease-in-out infinite; margin-bottom: 1.25rem; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      .results-container { animation: fadeIn 0.25s ease-out; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+      .table-header { margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+      .table-header h2 { font-size: 1.35rem; margin-bottom: 0.2rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
+      .table-header p { color: var(--text-secondary); font-size: 0.9rem; }
+      .benchmark-meta { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem; }
+
+      .benchmark-toggles { display: none; margin-bottom: 1rem; gap: 0.6rem; flex-wrap: wrap; background: var(--surface-color); padding: 0.9rem 1.1rem; border-radius: 10px; border: 1px solid var(--border-color); align-items: center; }
+      .benchmark-toggles-title { width: 100%; color: var(--text-secondary); font-size: 0.82rem; font-weight: 600; margin-bottom: 0.15rem; }
+      .benchmark-chip { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.82rem; color: var(--text-secondary); background: #0f172a; border: 1px solid var(--border-color); padding: 5px 10px; border-radius: 6px; transition: all 0.15s; user-select: none; }
+      .benchmark-chip:hover { color: var(--text-primary); border-color: #475569; }
+      .benchmark-chip input { accent-color: var(--primary-color); cursor: pointer; }
+
+      .table-wrapper { overflow-x: auto; background: var(--surface-color); border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
+      table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+      th, td { padding: 0.85rem 1.15rem; text-align: right; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+
+      th:first-child, td:first-child {
+        text-align: left;
+        max-width: 340px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        position: sticky;
+        left: 0;
+        background: var(--surface-color);
+        z-index: 20;
+      }
+      th:first-child::after, td:first-child::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: var(--border-color);
+      }
+
+      th { background: #0f172a; color: var(--text-secondary); font-weight: 600; font-size: 0.725rem; text-transform: uppercase; letter-spacing: 0.05em; position: sticky; top: 0; z-index: 10; cursor: pointer; user-select: none; }
+      th:first-child { z-index: 30; background: #0f172a; }
+      th:hover { color: var(--text-primary); background: #162032; }
+
+      tbody tr { transition: background-color 0.15s; }
+      tbody tr:hover { background-color: #26334d; }
+      tbody tr:hover td:first-child { background-color: #26334d; }
+      tbody tr.benchmark-row { background-color: rgba(59, 130, 246, 0.08); }
+      tbody tr.benchmark-row td:first-child { background-color: #21304a; }
+
+      .fund-name { font-weight: 600; color: #60a5fa; font-size: 0.925rem; cursor: pointer; text-decoration: none; transition: color 0.2s; }
+      .fund-name:hover { color: #93c5fd; text-decoration: underline; }
+      .fund-inception { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.2rem; font-weight: 400; }
+
+      /* Clean unboxed metric numbers */
+      .positive { color: #34d399; font-weight: 600; }
+      .negative { color: #f87171; font-weight: 600; }
+      .neutral { color: #94a3b8; font-weight: 500; }
+
+      .value-container { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+      .th-content { display: flex; justify-content: flex-end; align-items: center; gap: 4px; }
+      .header-median { font-size: 0.7rem; color: var(--text-secondary); text-transform: none; margin-top: 2px; font-weight: 500; letter-spacing: normal; }
+
+      /* Modal Styles */
+      .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+      .modal-overlay.active { opacity: 1; pointer-events: all; }
+      .modal-content { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 12px; width: 460px; max-width: 92%; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); transform: translateY(12px); transition: transform 0.2s; display: flex; flex-direction: column; }
+      .modal-overlay.active .modal-content { transform: translateY(0); }
+      .modal-header { padding: 1.15rem 1.35rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: #0f172a; border-radius: 12px 12px 0 0; }
+      .modal-header h3 { font-size: 1.1rem; font-weight: 600; margin: 0; color: var(--text-primary); }
+      .close-btn { background: none; border: none; color: var(--text-secondary); font-size: 1.35rem; cursor: pointer; line-height: 1; border-radius: 4px; padding: 2px 6px; }
+      .close-btn:hover { color: var(--text-primary); background: var(--surface-color-light); }
+      .modal-body { padding: 1.35rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; max-height: 60vh; overflow-y: auto; }
+      .filter-group { display: flex; flex-direction: column; gap: 0.4rem; }
+      .filter-group label { font-size: 0.825rem; font-weight: 600; color: var(--text-secondary); }
+      .filter-group select { min-width: 100%; padding: 0.5rem 2rem 0.5rem 0.75rem; border-color: var(--border-color); background-color: #0f172a; }
+      .modal-footer { padding: 1rem 1.35rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 0.75rem; background: #0f172a; border-radius: 0 0 12px 12px; }
+
+      /* X-Ray Modal Specific Styles */
+      #xrayModal .modal-content { width: 1000px; max-width: 95vw; height: 85vh; max-height: 820px; }
+      #xrayModal .modal-body { display: block; overflow-y: auto; flex: 1; padding: 0; }
+      .xray-tabs { display: flex; border-bottom: 1px solid var(--border-color); padding: 0 1.25rem; background: #0f172a; }
+      .xray-tab { background: none; border: none; padding: 0.85rem 1.25rem; color: var(--text-secondary); font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-size: 0.9rem; }
+      .xray-tab:hover { color: var(--text-primary); }
+      .xray-tab.active { color: #60a5fa; border-bottom-color: #3b82f6; }
+      .xray-tab-content { display: none; padding: 1.5rem; animation: fadeIn 0.2s ease; }
+      .xray-tab-content.active { display: block; }
+
+      .overview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+      @media (max-width: 768px) {
+        .overview-grid { grid-template-columns: 1fr; }
+        #app { padding: 1rem; }
+        .header { padding: 1rem 1.25rem; }
+        select { min-width: 220px; }
+      }
+      .overview-card { background: #0f172a; border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem; }
+      .overview-card h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.9rem; color: var(--text-primary); }
+      .kv-item { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.875rem; gap: 1rem; }
+      .kv-item:last-child { border-bottom: none; }
+      .kv-label { color: var(--text-secondary); }
+      .kv-val { font-weight: 600; color: var(--text-primary); text-align: right; }
+
+      /* Equity Curve Styles */
+      .timeframe-selector { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; justify-content: center; flex-wrap: wrap; }
+      .tf-btn { background: #0f172a; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 0.4rem 0.85rem; border-radius: 16px; font-size: 0.825rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+      .tf-btn:hover { background: var(--surface-color-light); color: var(--text-primary); }
+      .tf-btn.active { background: var(--primary-color); color: #fff; border-color: var(--primary-color); font-weight: 600; }
+
+      .equity-stats { display: flex; gap: 1.25rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+      .equity-stat-card { background: #0f172a; border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem; flex: 1; min-width: 240px; }
+      .equity-stat-title { font-size: 0.775rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+      .equity-stat-val { font-size: 1.75rem; font-weight: 700; color: var(--text-primary); }
+      .equity-stat-cagr { font-size: 0.95rem; font-weight: 600; }
+
+      .dot-fund { width: 10px; height: 10px; border-radius: 50%; background: #10b981; display: inline-block; }
+      .dot-bench { width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; display: inline-block; }
+
+      .note { font-size: 0.8rem; color: var(--text-secondary); margin-top: 1rem; }
+
+      .disclaimer-footer { margin-top: 2.5rem; padding: 1.25rem 1.5rem; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 10px; font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6; }
+      .disclaimer-footer strong { color: var(--text-primary); }
+
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+      ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <header class="header">
+        <div class="logo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="6" fill="#3B82F6"/><path d="M7 16L11 11L14 14L17 8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="8" r="1.5" fill="white"/></svg>
+          <div>
+            <h1>MF Analyzer</h1>
+            <div class="data-freshness" id="dataFreshness">Loading catalog...</div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="select-wrapper">
+            <select id="categorySelect">
+              <option value="">Select a category...</option>
+            </select>
+          </div>
+          <button id="analyzeBtn" class="primary-btn">Analyze</button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="loading-state" id="loadingState" style="display: none;">
+          <div class="spinner"></div>
+          <h3 id="loadingText">Loading category data...</h3>
+        </div>
+
+        <div class="results-container" id="resultsContainer" style="display: none;">
+          <div class="table-header">
+            <div>
+              <h2 id="resultsTitle">Analysis Results</h2>
+              <p id="resultsSubtext"></p>
+              <div class="benchmark-meta" id="benchmarkMeta"></div>
+            </div>
+            <div style="display: flex; gap: 0.75rem; align-items: center;">
+              <button id="exportCsvBtn" class="secondary-btn" style="display: none;">
+                <span style="display: flex; align-items: center; gap: 6px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  Export CSV
+                </span>
+              </button>
+              <button id="openFilterBtn" class="secondary-btn">
+                <span style="display: flex; align-items: center; gap: 6px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                  <span id="filterBtnLabel">Filter Funds</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div id="benchmarkToggles" class="benchmark-toggles">
+            <div class="benchmark-toggles-title">Overlay Index Fund Benchmarks (Direct Plan Growth):</div>
+          </div>
+
+          <div class="table-wrapper">
+            <table id="resultsTable">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="name">
+                    <div class="th-content" style="justify-content: flex-start;"><span>Fund Name</span><span class="sort-arrow"></span></div>
+                  </th>
+                  <th class="sortable" data-sort="cagr1y">
+                    <div class="th-content"><span>1Y Return</span><span class="sort-arrow"></span></div>
+                    <div class="header-median" id="median-cagr1y"></div>
+                  </th>
+                  <th class="sortable" data-sort="cagr3y">
+                    <div class="th-content"><span>3Y Return</span><span class="sort-arrow"></span></div>
+                    <div class="header-median" id="median-cagr3y"></div>
+                  </th>
+                  <th class="sortable" data-sort="cagr5y">
+                    <div class="th-content"><span>5Y Return</span><span class="sort-arrow"></span></div>
+                    <div class="header-median" id="median-cagr5y"></div>
+                  </th>
+                  <th class="sortable" data-sort="cagr7y">
+                    <div class="th-content"><span>7Y Return</span><span class="sort-arrow"></span></div>
+                    <div class="header-median" id="median-cagr7y"></div>
+                  </th>
+                  <th class="sortable" data-sort="cagr10y">
+                    <div class="th-content"><span>10Y Return</span><span class="sort-arrow"></span></div>
+                    <div class="header-median" id="median-cagr10y"></div>
+                  </th>
+                  <th class="sortable" data-sort="consistency3y">
+                    <div class="th-content"><span>3Y Consist</span><span class="sort-arrow"></span></div>
+                    <div class="header-median" id="median-consistency3y"></div>
+                  </th>
+                  <th class="sortable" data-sort="consistency5y">
+                    <div class="th-content"><span>5Y Consist</span><span class="sort-arrow"></span></div>
+                    <div class="header-median" id="median-consistency5y"></div>
+                  </th>
+                  <th class="sortable" data-sort="sortino3y">
+                    <div class="th-content"><span>3Y Sortino</span><span class="sort-arrow"></span></div>
+                    <div class="header-median" id="median-sortino3y"></div>
+                  </th>
+                  <th class="sortable" data-sort="ulcerIndex3y">
+                    <div class="th-content"><span>3Y Ulcer Idx</span><span class="sort-arrow"></span></div>
+                    <div class="header-median" id="median-ulcerIndex3y"></div>
+                  </th>
+                  <th class="sortable" data-sort="ulcerIndex5y">
+                    <div class="th-content"><span>5Y Ulcer Idx</span><span class="sort-arrow"></span></div>
+                    <div class="header-median" id="median-ulcerIndex5y"></div>
+                  </th>
+                  <th class="sortable" data-sort="ulcerIndex7y">
+                    <div class="th-content"><span>7Y Ulcer Idx</span><span class="sort-arrow"></span></div>
+                    <div class="header-median" id="median-ulcerIndex7y"></div>
+                  </th>
+                  <th class="sortable" data-sort="maxDd5y">
+                    <div class="th-content"><span>5Y Max DD</span><span class="sort-arrow"></span></div>
+                    <div class="header-median" id="median-maxDd5y"></div>
+                  </th>
+                  <th class="sortable" data-sort="maxDd7y">
+                    <div class="th-content"><span>7Y Max DD</span><span class="sort-arrow"></span></div>
+                    <div class="header-median" id="median-maxDd7y"></div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+          <p class="note">* Note: NA indicates the fund does not have sufficient historical data for the metric (3Y Consistency requires 5Y+ history; 5Y Consistency requires 7Y+ history). Ranks are computed among funds in the category with valid data. Max DD represents the magnitude of the largest peak-to-trough drawdown.</p>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">📊</div>
+          <h3>Select a Category</h3>
+          <p>Choose a mutual fund category from the top right to view instant quantitative analysis. Only Direct Plan Growth options are included.</p>
+        </div>
+      </main>
+
+      <footer class="disclaimer-footer">
+        <p><strong>Statutory Risk Warning:</strong> Mutual Fund investments are subject to market risks, read all scheme related documents carefully.</p>
+        <p style="margin-top: 0.4rem;"><strong>Disclaimer:</strong> This platform is strictly an independent quantitative data and educational screening tool. It is not registered with SEBI as an Investment Adviser (IA) or Research Analyst (RA), and nothing displayed constitutes financial advice, a recommendation, or a solicitation to buy, hold, or sell any mutual fund scheme. Past performance is not indicative of future returns. Historical NAV data is compiled from publicly disclosed AMFI records; category benchmarks use Direct-Plan Growth Index Mutual Funds as transparent public proxies and may differ slightly from official Total Return Index (TRI) values due to fund expenses and tracking error.</p>
+      </footer>
+    </div>
+
+    <!-- Filter Modal -->
+    <div id="filterModal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Filter by Rank Percentile</h3>
+          <button id="closeFilterBtn" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body" id="filterBody"></div>
+        <div class="modal-footer">
+          <button id="resetFilterBtn" class="secondary-btn">Reset</button>
+          <button id="applyFilterBtn" class="primary-btn">Apply Filters</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- X-Ray Modal -->
+    <div id="xrayModal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="xrayFundName" style="font-size: 1.2rem;">Fund Name</h3>
+          <button id="closeXrayBtn" class="close-btn">&times;</button>
+        </div>
+        <div class="xray-tabs">
+          <button class="xray-tab active" data-target="xray-equity">Equity Curve</button>
+          <button class="xray-tab" data-target="xray-overview">Fund Summary</button>
+        </div>
+        <div class="modal-body">
+          <!-- Equity Curve Tab -->
+          <div id="xray-equity" class="xray-tab-content active">
+            <div id="xrayEquityLoader" style="display:flex; justify-content:center; padding: 3rem;">
+              <div class="spinner"></div>
+            </div>
+            <div id="xrayEquityData" style="display:none;">
+              <div class="timeframe-selector" id="equityTimeframes">
+                <button class="tf-btn" data-tf="3M">3M</button>
+                <button class="tf-btn" data-tf="6M">6M</button>
+                <button class="tf-btn" data-tf="1Y">1Y</button>
+                <button class="tf-btn" data-tf="2Y">2Y</button>
+                <button class="tf-btn active" data-tf="3Y">3Y</button>
+                <button class="tf-btn" data-tf="5Y">5Y</button>
+                <button class="tf-btn" data-tf="7Y">7Y</button>
+                <button class="tf-btn" data-tf="10Y">10Y</button>
+                <button class="tf-btn" data-tf="MAX">Since Inception</button>
+              </div>
+
+              <div class="equity-stats">
+                <div class="equity-stat-card">
+                  <div class="equity-stat-title"><span class="dot-fund"></span> <span id="statFundName">Fund Name</span></div>
+                  <div style="display: flex; align-items: baseline; gap: 8px;">
+                    <span id="statFundCagr" class="equity-stat-val positive">--%</span>
+                    <span id="statFundCagrLabel" class="equity-stat-cagr positive">(CAGR)</span>
+                  </div>
+                  <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;" id="statFundPeriod">For 3Y</div>
+                </div>
+                <div class="equity-stat-card">
+                  <div class="equity-stat-title"><span class="dot-bench"></span> <span id="statBenchTitle">BENCHMARK RETURN</span></div>
+                  <div style="display: flex; align-items: baseline; gap: 8px;">
+                    <span id="statBenchCagr" class="equity-stat-val neutral">--%</span>
+                    <span id="statBenchCagrLabel" class="equity-stat-cagr neutral">(CAGR)</span>
+                  </div>
+                  <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;" id="statBenchPeriod">For 3Y</div>
+                </div>
+              </div>
+
+              <div style="position: relative; height: 350px; width: 100%;">
+                <canvas id="equityChart"></canvas>
+              </div>
+              <p style="text-align: center; color: var(--text-secondary); font-size: 0.8rem; margin-top: 1rem;">Growth of ₹100 Invested (Direct Plan Growth NAV)</p>
+            </div>
+          </div>
+
+          <!-- Overview Tab -->
+          <div id="xray-overview" class="xray-tab-content">
+            <div class="overview-grid">
+              <div class="overview-card">
+                <h4>Scheme Profile</h4>
+                <div id="xraySchemeProfile"></div>
+              </div>
+              <div class="overview-card">
+                <h4>Performance & Risk Snapshot</h4>
+                <div id="xrayMetricsSnapshot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const categorySelect = document.getElementById('categorySelect');
+      const analyzeBtn = document.getElementById('analyzeBtn');
+      const emptyState = document.getElementById('emptyState');
+      const loadingState = document.getElementById('loadingState');
+      const resultsContainer = document.getElementById('resultsContainer');
+      const tableBody = document.getElementById('tableBody');
+      const resultsTitle = document.getElementById('resultsTitle');
+      const resultsSubtext = document.getElementById('resultsSubtext');
+      const benchmarkMeta = document.getElementById('benchmarkMeta');
+      const dataFreshness = document.getElementById('dataFreshness');
+
+      const filterModal = document.getElementById('filterModal');
+      const openFilterBtn = document.getElementById('openFilterBtn');
+      const closeFilterBtn = document.getElementById('closeFilterBtn');
+      const applyFilterBtn = document.getElementById('applyFilterBtn');
+      const resetFilterBtn = document.getElementById('resetFilterBtn');
+      const filterBody = document.getElementById('filterBody');
+      const filterBtnLabel = document.getElementById('filterBtnLabel');
+
+      const xrayModal = document.getElementById('xrayModal');
+      const closeXrayBtn = document.getElementById('closeXrayBtn');
+      const xrayTabs = document.querySelectorAll('.xray-tab');
+      const xrayTabContents = document.querySelectorAll('.xray-tab-content');
+      const benchmarkTogglesContainer = document.getElementById('benchmarkToggles');
+
+      const metricsList = [
+        { id: 'cagr1y', label: '1Y Return', isPct: true },
+        { id: 'cagr3y', label: '3Y Return', isPct: true },
+        { id: 'cagr5y', label: '5Y Return', isPct: true },
+        { id: 'cagr7y', label: '7Y Return', isPct: true },
+        { id: 'cagr10y', label: '10Y Return', isPct: true },
+        { id: 'consistency3y', label: '3Y Consistency', isPct: true },
+        { id: 'consistency5y', label: '5Y Consistency', isPct: true },
+        { id: 'sortino3y', label: '3Y Sortino', isPct: false },
+        { id: 'ulcerIndex3y', label: '3Y Ulcer Index', isPct: false },
+        { id: 'ulcerIndex5y', label: '5Y Ulcer Index', isPct: false },
+        { id: 'ulcerIndex7y', label: '7Y Ulcer Index', isPct: false },
+        { id: 'maxDd5y', label: '5Y Max DD', isPct: true },
+        { id: 'maxDd7y', label: '7Y Max DD', isPct: true }
+      ];
+
+      let manifestData = null;
+      let precomputedBenchmarks = [];
+      const categoryDataCache = new Map();
+      const navFileCache = new Map();
+
+      let currentCategoryPayload = null;
+      let currentAnalysisResults = [];
+      let activeBenchmarks = new Set();
+      let sortState = { column: null, ascending: true };
+
+      let currentXrayFund = null;
+      let activeTimeframe = '3Y';
+      let chartInstance = null;
+      const xrayNavCache = { fund: [], bench: [], benchName: '' };
+
+      // Populate Filter Modal
+      metricsList.forEach(m => {
+        const div = document.createElement('div');
+        div.className = 'filter-group';
+        div.innerHTML = `
+          <label>${m.label}</label>
+          <div class="select-wrapper">
+            <select class="metric-filter" data-metric="${m.id}">
+              <option value="All">All</option>
+              <option value="25">Top 25%</option>
+              <option value="50">Top 50%</option>
+              <option value="75">Top 75%</option>
+            </select>
+          </div>
+        `;
+        filterBody.appendChild(div);
+      });
+
+      openFilterBtn.addEventListener('click', () => filterModal.classList.add('active'));
+      closeFilterBtn.addEventListener('click', () => filterModal.classList.remove('active'));
+      filterModal.addEventListener('click', (e) => {
+        if (e.target === filterModal) filterModal.classList.remove('active');
+      });
+
+      applyFilterBtn.addEventListener('click', () => {
+        filterModal.classList.remove('active');
+        updateFilterBadge();
+        renderTable();
+      });
+
+      resetFilterBtn.addEventListener('click', () => {
+        document.querySelectorAll('.metric-filter').forEach(s => s.value = 'All');
+        filterModal.classList.remove('active');
+        updateFilterBadge();
+        renderTable();
+      });
+
+      function updateFilterBadge() {
+        let activeCount = 0;
+        document.querySelectorAll('.metric-filter').forEach(s => {
+          if (s.value !== 'All') activeCount++;
+        });
+        filterBtnLabel.textContent = activeCount > 0 ? `Filter Funds (${activeCount})` : 'Filter Funds';
+      }
+
+      // X-Ray Modal Controls
+      closeXrayBtn.addEventListener('click', () => xrayModal.classList.remove('active'));
+      xrayModal.addEventListener('click', (e) => {
+        if (e.target === xrayModal) xrayModal.classList.remove('active');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          filterModal.classList.remove('active');
+          xrayModal.classList.remove('active');
+        }
+      });
+
+      xrayTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          xrayTabs.forEach(t => t.classList.remove('active'));
+          xrayTabContents.forEach(c => c.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(tab.dataset.target).classList.add('active');
+        });
+      });
+
+      document.querySelectorAll('.tf-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+          e.target.classList.add('active');
+          activeTimeframe = e.target.dataset.tf;
+          renderEquityCurve();
+        });
+      });
+
+      function formatDateString(dateStr) {
+        if (!dateStr) return '';
+        const d = new Date(dateStr);
+        if (Number.isNaN(d.getTime())) return dateStr;
+        return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+      }
+
+      function formatFullDate(dateStr) {
+        if (!dateStr) return 'NA';
+        const d = new Date(dateStr);
+        if (Number.isNaN(d.getTime())) return dateStr;
+        return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      async function loadNavSeries(isin) {
+        if (navFileCache.has(isin)) return navFileCache.get(isin);
+        try {
+          const res = await fetch(`data/navs/${isin}.json`);
+          if (!res.ok) return [];
+          const json = await res.json();
+          const series = (json.d || []).map((date, idx) => ({ navDate: date, nav: json.v[idx] }));
+          navFileCache.set(isin, series);
+          return series;
+        } catch {
+          return [];
+        }
+      }
+
+      async function initApp() {
+        try {
+          const [manifestRes, benchRes] = await Promise.all([
+            fetch('data/manifest.json'),
+            fetch('data/benchmarks.json')
+          ]);
+          if (!manifestRes.ok) throw new Error('Manifest not found. Run npm run update-data first.');
+          manifestData = await manifestRes.json();
+          precomputedBenchmarks = benchRes.ok ? await benchRes.json() : [];
+
+          const updatedDate = manifestData.updatedAt ? formatFullDate(manifestData.updatedAt) : 'Unknown';
+          dataFreshness.textContent = `${manifestData.totalFunds} Direct Growth Funds · Updated ${updatedDate}`;
+
+          manifestData.categories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat.slug;
+            option.textContent = `${cat.name} (${cat.count})`;
+            categorySelect.appendChild(option);
+          });
+
+          // Render Benchmark Overlay Checkboxes
+          precomputedBenchmarks.forEach(b => {
+            const lbl = document.createElement('label');
+            lbl.className = 'benchmark-chip';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.value = b.isin;
+            cb.addEventListener('change', (e) => handleBenchmarkToggle(e.target));
+            lbl.appendChild(cb);
+            lbl.appendChild(document.createTextNode(b.label || b.name));
+            benchmarkTogglesContainer.appendChild(lbl);
+          });
+
+          // Auto-select category from URL hash/query if present
+          const urlParams = new URLSearchParams(window.location.search);
+          const initialCat = urlParams.get('category');
+          if (initialCat && manifestData.categories.some(c => c.slug === initialCat)) {
+            categorySelect.value = initialCat;
+            await loadCategory(initialCat);
+          }
+        } catch (err) {
+          dataFreshness.textContent = 'Data unavailable';
+          emptyState.innerHTML = `<div class="empty-icon">⚠️</div><h3>Data Not Generated Yet</h3><p>${err.message}</p>`;
+        }
+      }
+
+      function computeRanks(data) {
+        const ranksMap = {};
+        metricsList.forEach(({ id: metric }) => {
+          const validFunds = data.filter(f => f[metric] !== null && f[metric] !== undefined && !isNaN(f[metric]));
+          const isLowerBetter = metric.startsWith('ulcer') || metric.startsWith('maxDd');
+          validFunds.sort((a, b) => isLowerBetter ? a[metric] - b[metric] : b[metric] - a[metric]);
+
+          const ranks = new Map();
+          let currentRank = 1;
+          for (let i = 0; i < validFunds.length; i++) {
+            if (i > 0 && validFunds[i][metric] !== validFunds[i - 1][metric]) {
+              currentRank = i + 1;
+            }
+            ranks.set(validFunds[i].isin, currentRank);
+          }
+          ranksMap[metric] = { total: validFunds.length, ranks };
+        });
+
+        data.forEach(f => {
+          f.ranks = {};
+          metricsList.forEach(({ id: metric }) => {
+            if (f[metric] !== null && f[metric] !== undefined && !isNaN(f[metric])) {
+              f.ranks[metric] = {
+                rank: ranksMap[metric].ranks.get(f.isin),
+                total: ranksMap[metric].total
+              };
+            } else {
+              f.ranks[metric] = null;
+            }
+          });
+        });
+      }
+
+      function getMedian(dataArray, metric) {
+        const validData = dataArray
+          .filter(f => !f.isBenchmark && f[metric] !== null && f[metric] !== undefined && !isNaN(f[metric]))
+          .map(f => f[metric])
+          .sort((a, b) => a - b);
+        if (validData.length === 0) return null;
+        const mid = Math.floor(validData.length / 2);
+        return validData.length % 2 === 0 ? (validData[mid - 1] + validData[mid]) / 2 : validData[mid];
+      }
+
+      function updateMedians(data) {
+        metricsList.forEach(({ id: m }) => {
+          const medianVal = getMedian(data, m);
+          const el = document.getElementById('median-' + m);
+          if (el) {
+            if (medianVal !== null) {
+              const isPct = m.startsWith('cagr') || m.startsWith('maxDd') || m.startsWith('consistency');
+              el.textContent = 'Med: ' + medianVal.toFixed(2) + (isPct ? '%' : '');
+            } else {
+              el.textContent = 'Med: NA';
+            }
+          }
+        });
+      }
+
+      async function loadCategory(slug) {
+        if (!slug) return;
+
+        // Reset benchmark toggles and filters
+        document.querySelectorAll('#benchmarkToggles input[type="checkbox"]').forEach(cb => cb.checked = false);
+        activeBenchmarks.clear();
+        document.querySelectorAll('.metric-filter').forEach(s => s.value = 'All');
+        updateFilterBadge();
+
+        emptyState.style.display = 'none';
+        if (!categoryDataCache.has(slug)) {
+          resultsContainer.style.display = 'none';
+          loadingState.style.display = 'flex';
+        }
+
+        try {
+          let payload = categoryDataCache.get(slug);
+          if (!payload) {
+            const res = await fetch(`data/categories/${slug}.json`);
+            if (!res.ok) throw new Error(`Failed to load ${slug}`);
+            payload = await res.json();
+            categoryDataCache.set(slug, payload);
+          }
+
+          currentCategoryPayload = payload;
+          currentAnalysisResults = payload.funds.map(f => ({ ...f }));
+          computeRanks(currentAnalysisResults);
+          updateMedians(currentAnalysisResults);
+
+          // Update URL cleanly without reload
+          const url = new URL(window.location);
+          url.searchParams.set('category', slug);
+          window.history.replaceState({}, '', url);
+
+          resultsTitle.textContent = payload.category;
+          benchmarkMeta.textContent = `Consistency Benchmark: ${payload.benchmarkName} · NAVs as of ${formatFullDate(payload.asOfDate)}`;
+
+          renderTable();
+
+          loadingState.style.display = 'none';
+          resultsContainer.style.display = 'block';
+          document.getElementById('exportCsvBtn').style.display = 'inline-flex';
+          benchmarkTogglesContainer.style.display = 'flex';
+        } catch (err) {
+          loadingState.style.display = 'none';
+          emptyState.style.display = 'flex';
+          emptyState.innerHTML = `<div class="empty-icon">⚠️</div><h3>Error Loading Category</h3><p>${err.message}</p>`;
+        }
+      }
+
+      function handleBenchmarkToggle(checkbox) {
+        const isin = checkbox.value;
+        if (checkbox.checked) {
+          activeBenchmarks.add(isin);
+          const bench = precomputedBenchmarks.find(b => b.isin === isin);
+          if (bench && !currentAnalysisResults.some(f => f.isin === isin)) {
+            currentAnalysisResults.push({ ...bench });
+          }
+        } else {
+          activeBenchmarks.delete(isin);
+          currentAnalysisResults = currentAnalysisResults.filter(f => f.isin !== isin);
+        }
+        computeRanks(currentAnalysisResults);
+        updateMedians(currentAnalysisResults);
+        renderTable();
+      }
+
+      function getRankColor(rank, total) {
+        if (total <= 1) return 'var(--text-secondary)';
+        const pct = (rank - 1) / (total - 1);
+        if (pct <= 0.33) return 'var(--success-color)';
+        if (pct <= 0.66) return '#f59e0b';
+        return 'var(--danger-color)';
+      }
+
+      function formatRankHtml(rankData) {
+        if (!rankData) return '';
+        const color = getRankColor(rankData.rank, rankData.total);
+        return `<div style="font-size: 0.75rem; color: ${color}; font-weight: 500; margin-top: 3px;">${rankData.rank} / ${rankData.total}</div>`;
+      }
+
+      function getFilteredData() {
+        let filtered = [...currentAnalysisResults];
+        document.querySelectorAll('.metric-filter').forEach(select => {
+          const metric = select.dataset.metric;
+          const val = select.value;
+          if (val !== 'All') {
+            const pctThreshold = parseInt(val, 10) / 100;
+            filtered = filtered.filter(f => {
+              if (f.isBenchmark) return true;
+              const rankData = f.ranks && f.ranks[metric];
+              if (!rankData) return false;
+              return (rankData.rank / rankData.total) <= pctThreshold;
+            });
+          }
+        });
+        return filtered;
+      }
+
+      function renderTable() {
+        tableBody.innerHTML = '';
+        const data = getFilteredData();
+        const fundCountOnly = currentAnalysisResults.filter(f => !f.isBenchmark).length;
+        const shownFundsOnly = data.filter(f => !f.isBenchmark).length;
+
+        if (shownFundsOnly < fundCountOnly) {
+          resultsSubtext.innerHTML = `Showing <strong>${shownFundsOnly}</strong> of ${fundCountOnly} funds`;
+        } else {
+          resultsSubtext.textContent = `Comparing ${fundCountOnly} Direct Plan Growth funds`;
+        }
+
+        if (sortState.column) {
+          data.sort((a, b) => {
+            const valA = a[sortState.column];
+            const valB = b[sortState.column];
+            if ((valA === null || valA === undefined) && (valB === null || valB === undefined)) return 0;
+            if (valA === null || valA === undefined) return 1;
+            if (valB === null || valB === undefined) return -1;
+            if (typeof valA === 'string') return sortState.ascending ? valA.localeCompare(valB) : valB.localeCompare(valA);
+            return sortState.ascending ? valA - valB : valB - valA;
+          });
+        }
+
+        const formatCell = (fund, val, isPct, metricName, invertColors = false) => {
+          if (val === null || val === undefined || isNaN(val)) {
+            return '<div class="value-container"><span class="neutral">NA</span></div>';
+          }
+          let valStr = isPct ? val.toFixed(2) + '%' : val.toFixed(2);
+          let valColorClass = 'neutral';
+          if (isPct) {
+            if (val > 0) valColorClass = invertColors ? 'negative' : 'positive';
+            else if (val < 0) valColorClass = invertColors ? 'positive' : 'negative';
+          }
+          const rankHtml = formatRankHtml(fund.ranks ? fund.ranks[metricName] : null);
+          return `<div class="value-container"><span class="${valColorClass}">${valStr}</span>${rankHtml}</div>`;
+        };
+
+        data.forEach(fund => {
+          const tr = document.createElement('tr');
+          if (fund.isBenchmark) tr.className = 'benchmark-row';
+
+          const tdName = document.createElement('td');
+          const nameDiv = document.createElement('div');
+          nameDiv.className = 'fund-name';
+          nameDiv.textContent = fund.name;
+          if (fund.isBenchmark) {
+            nameDiv.style.cursor = 'default';
+            nameDiv.style.color = '#93c5fd';
+          } else {
+            nameDiv.addEventListener('click', () => openXRayModal(fund));
+          }
+          const incDiv = document.createElement('div');
+          incDiv.className = 'fund-inception';
+          incDiv.textContent = `Data since: ${fund.inceptionStr || 'Unknown'}`;
+          tdName.appendChild(nameDiv);
+          tdName.appendChild(incDiv);
+          tr.appendChild(tdName);
+
+          const cellsHtml = `
+            <td>${formatCell(fund, fund.cagr1y, true, 'cagr1y')}</td>
+            <td>${formatCell(fund, fund.cagr3y, true, 'cagr3y')}</td>
+            <td>${formatCell(fund, fund.cagr5y, true, 'cagr5y')}</td>
+            <td>${formatCell(fund, fund.cagr7y, true, 'cagr7y')}</td>
+            <td>${formatCell(fund, fund.cagr10y, true, 'cagr10y')}</td>
+            <td>${formatCell(fund, fund.consistency3y, true, 'consistency3y')}</td>
+            <td>${formatCell(fund, fund.consistency5y, true, 'consistency5y')}</td>
+            <td>${formatCell(fund, fund.sortino3y, false, 'sortino3y')}</td>
+            <td>${formatCell(fund, fund.ulcerIndex3y, false, 'ulcerIndex3y')}</td>
+            <td>${formatCell(fund, fund.ulcerIndex5y, false, 'ulcerIndex5y')}</td>
+            <td>${formatCell(fund, fund.ulcerIndex7y, false, 'ulcerIndex7y')}</td>
+            <td>${formatCell(fund, fund.maxDd5y, true, 'maxDd5y', true)}</td>
+            <td>${formatCell(fund, fund.maxDd7y, true, 'maxDd7y', true)}</td>
+          `;
+          tr.insertAdjacentHTML('beforeend', cellsHtml);
+          tableBody.appendChild(tr);
+        });
+
+        document.querySelectorAll('th.sortable').forEach(th => {
+          th.style.color = '';
+          const arrowSpan = th.querySelector('.sort-arrow');
+          if (arrowSpan) {
+            if (th.dataset.sort === sortState.column) {
+              th.style.color = 'var(--primary-color)';
+              arrowSpan.textContent = sortState.ascending ? ' ↑' : ' ↓';
+            } else {
+              arrowSpan.textContent = '';
+            }
+          }
+        });
+      }
+
+      async function openXRayModal(fund) {
+        currentXrayFund = fund;
+        document.getElementById('xrayFundName').textContent = fund.name;
+        document.getElementById('statFundName').textContent = fund.name.toUpperCase();
+
+        const benchIsin = currentCategoryPayload?.benchmarkIsin || 'INF789F01XA0';
+        const benchName = currentCategoryPayload?.benchmarkName || 'Nifty 50 (UTI Index Fund)';
+        xrayNavCache.benchName = benchName;
+        document.getElementById('statBenchTitle').textContent = benchName.toUpperCase();
+
+        // Populate Fund Summary Tab immediately
+        renderFundSummary(fund, benchName);
+
+        // Open on Equity Curve tab by default
+        xrayTabs[0].click();
+        xrayModal.classList.add('active');
+        document.getElementById('xrayEquityLoader').style.display = 'flex';
+        document.getElementById('xrayEquityData').style.display = 'none';
+
+        const [fundNavs, benchNavs] = await Promise.all([
+          loadNavSeries(fund.isin),
+          loadNavSeries(benchIsin)
+        ]);
+
+        xrayNavCache.fund = fundNavs;
+        xrayNavCache.bench = benchNavs;
+
+        document.getElementById('xrayEquityLoader').style.display = 'none';
+        document.getElementById('xrayEquityData').style.display = 'block';
+
+        activeTimeframe = '3Y';
+        document.querySelectorAll('.tf-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tf === '3Y');
+        });
+        renderEquityCurve();
+      }
+
+      function renderFundSummary(fund, benchName) {
+        const profileEl = document.getElementById('xraySchemeProfile');
+        profileEl.innerHTML = `
+          <div class="kv-item"><span class="kv-label">Full Scheme Name</span><span class="kv-val">${fund.rawName || fund.name}</span></div>
+          <div class="kv-item"><span class="kv-label">Fund House</span><span class="kv-val">${fund.fundHouse || 'NA'}</span></div>
+          <div class="kv-item"><span class="kv-label">ISIN</span><span class="kv-val">${fund.isin}</span></div>
+          <div class="kv-item"><span class="kv-label">AMFI Scheme Code</span><span class="kv-val">${fund.schemeCode || 'NA'}</span></div>
+          <div class="kv-item"><span class="kv-label">Latest NAV</span><span class="kv-val">${fund.latestNav ? '₹' + fund.latestNav.toFixed(4) : 'NA'} (${formatFullDate(fund.latestNavDate)})</span></div>
+          <div class="kv-item"><span class="kv-label">History Available Since</span><span class="kv-val">${formatFullDate(fund.inceptionDate)}</span></div>
+          <div class="kv-item"><span class="kv-label">Category Benchmark</span><span class="kv-val">${benchName}</span></div>
+        `;
+
+        const snapEl = document.getElementById('xrayMetricsSnapshot');
+        const fmt = (val, isPct) => (val === null || val === undefined || isNaN(val)) ? 'NA' : `${val.toFixed(2)}${isPct ? '%' : ''}`;
+        const fmtRank = (r) => r ? ` <span style="color:var(--text-secondary);font-weight:400;font-size:0.78rem;">(#${r.rank}/${r.total})</span>` : '';
+
+        snapEl.innerHTML = metricsList.map(m => `
+          <div class="kv-item">
+            <span class="kv-label">${m.label}</span>
+            <span class="kv-val">${fmt(fund[m.id], m.isPct)}${fmtRank(fund.ranks ? fund.ranks[m.id] : null)}</span>
+          </div>
+        `).join('');
+      }
+
+      function renderEquityCurve() {
+        if (!xrayNavCache.fund.length) return;
+
+        const newestDate = new Date(xrayNavCache.fund[xrayNavCache.fund.length - 1].navDate);
+        let startDateStr = '2000-01-01';
+
+        if (activeTimeframe !== 'MAX') {
+          const d = new Date(newestDate);
+          const num = parseInt(activeTimeframe, 10);
+          const unit = activeTimeframe.slice(-1);
+          if (unit === 'M') d.setMonth(d.getMonth() - num);
+          if (unit === 'Y') d.setFullYear(d.getFullYear() - num);
+          startDateStr = d.toISOString().split('T')[0];
+        }
+
+        const fFiltered = xrayNavCache.fund.filter(d => d.navDate >= startDateStr);
+        if (fFiltered.length < 2) return;
+
+        const actualStartStr = fFiltered[0].navDate;
+        const bFiltered = xrayNavCache.bench.filter(d => d.navDate >= actualStartStr);
+
+        const firstF = fFiltered[0].nav;
+        const fMap = new Map(fFiltered.map(d => [d.navDate, (d.nav / firstF) * 100]));
+
+        const bMap = new Map();
+        if (bFiltered.length > 0) {
+          const firstB = bFiltered[0].nav;
+          bFiltered.forEach(d => bMap.set(d.navDate, (d.nav / firstB) * 100));
+        }
+
+        const labels = fFiltered.map(d => d.navDate);
+        const fundData = [];
+        const benchData = [];
+        let lastB = bFiltered.length > 0 ? 100 : null;
+
+        labels.forEach(dateStr => {
+          fundData.push(fMap.get(dateStr));
+          if (bMap.has(dateStr)) lastB = bMap.get(dateStr);
+          benchData.push(lastB);
+        });
+
+        const daysDiff = (new Date(labels[labels.length - 1]) - new Date(labels[0])) / (1000 * 60 * 60 * 24);
+        const years = daysDiff / 365;
+        const isCagr = years >= 1;
+
+        const calcRet = (finalVal) => {
+          if (finalVal === null || finalVal === undefined) return null;
+          return isCagr ? (Math.pow(finalVal / 100, 1 / years) - 1) * 100 : (finalVal - 100);
+        };
+
+        const fRet = calcRet(fundData[fundData.length - 1]);
+        const bRet = bFiltered.length > 1 ? calcRet(benchData[benchData.length - 1]) : null;
+
+        const updateStatCard = (prefix, retVal) => {
+          const valEl = document.getElementById(prefix + 'Cagr');
+          const lblEl = document.getElementById(prefix + 'CagrLabel');
+          const perEl = document.getElementById(prefix + 'Period');
+
+          if (retVal === null || isNaN(retVal)) {
+            valEl.textContent = 'NA';
+            valEl.className = 'equity-stat-val neutral';
+            lblEl.className = 'equity-stat-cagr neutral';
+          } else {
+            valEl.textContent = retVal.toFixed(2) + '%';
+            const cls = retVal > 0 ? 'positive' : (retVal < 0 ? 'negative' : 'neutral');
+            valEl.className = `equity-stat-val ${cls}`;
+            lblEl.className = `equity-stat-cagr ${cls}`;
+          }
+          lblEl.textContent = isCagr ? '(CAGR)' : '(ABS)';
+          perEl.textContent = `For ${activeTimeframe === 'MAX' ? 'Since ' + formatDateString(actualStartStr) : activeTimeframe}`;
+        };
+
+        updateStatCard('statFund', fRet);
+        updateStatCard('statBench', bRet);
+
+        const ctx = document.getElementById('equityChart').getContext('2d');
+        if (chartInstance) chartInstance.destroy();
+
+        chartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels.map(d => formatDateString(d)),
+            datasets: [
+              {
+                label: currentXrayFund.name,
+                data: fundData,
+                borderColor: '#10b981',
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                tension: 0.1
+              },
+              {
+                label: xrayNavCache.benchName,
+                data: benchData,
+                borderColor: '#94a3b8',
+                borderWidth: 1.5,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                tension: 0.1
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                titleColor: '#94a3b8',
+                bodyColor: '#f8fafc',
+                borderColor: '#334155',
+                borderWidth: 1,
+                callbacks: {
+                  label: (context) => context.parsed.y !== null ? `${context.dataset.label}: ₹${context.parsed.y.toFixed(2)}` : ''
+                }
+              }
+            },
+            scales: {
+              x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', maxTicksLimit: 8 } },
+              y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+            }
+          }
+        });
+      }
+
+      // Wire events
+      analyzeBtn.addEventListener('click', () => loadCategory(categorySelect.value));
+      categorySelect.addEventListener('change', () => {
+        if (categorySelect.value) loadCategory(categorySelect.value);
+      });
+
+      document.querySelectorAll('th.sortable').forEach(th => {
+        th.addEventListener('click', () => {
+          const column = th.dataset.sort;
+          if (sortState.column === column) sortState.ascending = !sortState.ascending;
+          else { sortState.column = column; sortState.ascending = false; }
+          renderTable();
+        });
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const data = getFilteredData();
+        if (!data || data.length === 0) return;
+
+        if (sortState.column) {
+          data.sort((a, b) => {
+            const valA = a[sortState.column];
+            const valB = b[sortState.column];
+            if ((valA === null || valA === undefined) && (valB === null || valB === undefined)) return 0;
+            if (valA === null || valA === undefined) return 1;
+            if (valB === null || valB === undefined) return -1;
+            if (typeof valA === 'string') return sortState.ascending ? valA.localeCompare(valB) : valB.localeCompare(valA);
+            return sortState.ascending ? valA - valB : valB - valA;
+          });
+        }
+
+        const headers = ['Fund Name', 'ISIN', 'Data Since', '1Y Return', '3Y Return', '5Y Return', '7Y Return', '10Y Return', '3Y Consistency', '5Y Consistency', '3Y Sortino', '3Y Ulcer Index', '5Y Ulcer Index', '7Y Ulcer Index', '5Y Max DD (%)', '7Y Max DD (%)'];
+        let csvContent = headers.join(',') + '\n';
+        const fmt = (val) => (val === null || val === undefined || isNaN(val)) ? 'NA' : val.toFixed(2);
+
+        data.forEach(fund => {
+          const row = [
+            `"${fund.name.replace(/"/g, '""')}"`,
+            fund.isin,
+            fund.inceptionStr || 'Unknown',
+            fmt(fund.cagr1y),
+            fmt(fund.cagr3y),
+            fmt(fund.cagr5y),
+            fmt(fund.cagr7y),
+            fmt(fund.cagr10y),
+            fmt(fund.consistency3y),
+            fmt(fund.consistency5y),
+            fmt(fund.sortino3y),
+            fmt(fund.ulcerIndex3y),
+            fmt(fund.ulcerIndex5y),
+            fmt(fund.ulcerIndex7y),
+            fmt(fund.maxDd5y),
+            fmt(fund.maxDd7y)
+          ];
+          csvContent += row.join(',') + '\n';
+        });
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${currentCategoryPayload?.slug || 'mf'}_analysis.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      });
+
+      initApp();
+    </script>
+  </body>
+</html>

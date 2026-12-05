@@ -1,0 +1,14 @@
+{
+  "name": "mf-analyzer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pre-computed Indian Mutual Fund quantitative analyzer powered by daily AMFI/NAV pipelines",
+  "scripts": {
+    "update-data": "node scripts/update-data.mjs",
+    "dev": "npx --yes serve public -l 4173"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
