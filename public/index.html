@@ -691,7 +691,8 @@
 
         async function loadNavParsed(isin) {
             if (navParsedCache.has(isin)) return navParsedCache.get(isin);
-            const res = await fetch(`data/navs/${isin}.json`);
+            const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}` : '';
+            const res = await fetch(`data/navs/${isin}.json${ver}`);
             if (!res.ok) throw new Error(`NAV history unavailable for ${isin}`);
             const json = await res.json();
             const parsed = [];
@@ -954,7 +955,8 @@
             try {
                 let payload = categoryDataCache.get(slug);
                 if (!payload) {
-                    const res = await fetch(`data/categories/${slug}.json`);
+                    const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}` : '';
+                    const res = await fetch(`data/categories/${slug}.json${ver}`);
                     if (!res.ok) throw new Error(`Could not load ${slug}`);
                     payload = await res.json();
                     categoryDataCache.set(slug, payload);
@@ -1871,13 +1873,14 @@
             buildAnalyzerHeaders();
 
             try {
-                const [manifestRes, benchRes, idxRes] = await Promise.all([
-                    fetch('data/manifest.json'),
-                    fetch('data/benchmarks.json'),
-                    fetch('data/fund-index.json')
-                ]);
+                const manifestRes = await fetch('data/manifest.json', { cache: 'no-cache' });
                 if (!manifestRes.ok) throw new Error('Data manifest missing.');
                 manifestData = await manifestRes.json();
+                const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}` : '';
+                const [benchRes, idxRes] = await Promise.all([
+                    fetch(`data/benchmarks.json${ver}`),
+                    fetch(`data/fund-index.json${ver}`)
+                ]);
                 precomputedBenchmarks = benchRes.ok ? await benchRes.json() : [];
                 globalFundIndex = idxRes.ok ? (await idxRes.json()).map(f => ({
                     ...f,
