@@ -169,18 +169,149 @@ function parseCleanNumber(val) {
   return Number.isFinite(n) ? n : null;
 }
 
+function cleanManagerName(s) {
+  if (!s || typeof s !== 'string') return '';
+  return s
+    .replace(/\s+/g, ' ')
+    .replace(/\b\d{2}-[A-Za-z]{3}-\d{4}\b/g, '')
+    .replace(/^\s*FM\s*\d*\s*[-–:]\s*/i, '')
+    .replace(/^\s*(Mr\.?|Ms\.?|Mrs\.?|Dr\.?)\s*/i, '')
+    .replace(/\s*[-–:]\s*$/, '')
+    .trim();
+}
+
 function cleanManagersList(raw) {
   if (!raw || typeof raw !== 'string') return [];
   return raw
-    .split(',')
-    .map((s) =>
-      s
-        .replace(/\s+/g, ' ')
-        .replace(/\b\d{2}-[A-Za-z]{3}-\d{4}\b/g, '')
-        .replace(/^\s*(Mr\.?|Ms\.?|Mrs\.?|Dr\.?)\s*/i, '')
-        .trim()
-    )
+    .split(/[,;]/)
+    .map(cleanManagerName)
     .filter(Boolean);
+}
+
+function normalizeSchemeKey(str) {
+  return (str || '')
+    .toLowerCase()
+    .replace(/\b(direct|regular|plan|growth|option|fund|mutual|scheme|idcw|formerly|known|as)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+async function fetchGrowwSearchIndex() {
+  const bySchemeCode = new Map();
+  const byNormName = new Map();
+  try {
+    for (let page = 0; page < 6; page++) {
+      const url = `https://groww.in/v1/api/search/v1/derived/scheme?doc_type=scheme&page=${page}&plan_type=Direct&q=&size=500&sort_by=3`;
+      const res = await fetch(url);
+      if (!res.ok) break;
+      const json = await res.json();
+      const items = Array.isArray(json.content) ? json.content : [];
+      if (!items.length) break;
+      for (const it of items) {
+        const sid = it.search_id || it.direct_search_id || it.id;
+        if (!sid) continue;
+        if (it.scheme_code) bySchemeCode.set(String(it.scheme_code).trim(), sid);
+        const nk = normalizeSchemeKey(it.direct_scheme_name || it.scheme_name || it.fund_name);
+        if (nk && !byNormName.has(nk)) byNormName.set(nk, sid);
+      }
+      if (items.length < 500) break;
+    }
+    console.log(`Loaded Groww scheme index: ${bySchemeCode.size} by schemeCode, ${byNormName.size} by name.`);
+  } catch (err) {
+    console.warn(`Warning: Failed to fetch Groww scheme index (${err.message}).`);
+  }
+  return { bySchemeCode, byNormName };
+}
+
+async function fetchGrowwManagerDetails(searchId, expectedIsin, retries = 2) {
+  if (!searchId) return null;
+  const url = `https://groww.in/v1/api/data/mf/web/v4/scheme/search/${encodeURIComponent(searchId)}`;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (res.status === 429 || res.status >= 500) {
+        await sleep(400 * (attempt + 1));
+        continue;
+      }
+      if (!res.ok) return null;
+      const d = await res.json();
+      if (expectedIsin && d.isin && d.isin.trim() !== expectedIsin.trim()) return null;
+      const rawDetails = Array.isArray(d.fund_manager_details) ? d.fund_manager_details : [];
+      const seen = new Set();
+      const details = [];
+      for (const m of rawDetails) {
+        const name = cleanManagerName(m.person_name || m.name || '');
+        if (!name || seen.has(name.toLowerCase())) continue;
+        seen.add(name.toLowerCase());
+        let since = '';
+        if (m.date_from) {
+          const dt = new Date(m.date_from);
+          if (!Number.isNaN(dt.getTime()) && dt.getFullYear() >= 1990) {
+            since = dt.toISOString().slice(0, 10);
+          }
+        }
+        details.push({ name, since });
+      }
+      if (details.length > 0) {
+        // Sort longest-tenured flagship managers first
+        details.sort((a, b) => {
+          if (a.since && b.since) return a.since.localeCompare(b.since);
+          if (a.since) return -1;
+          if (b.since) return 1;
+          return 0;
+        });
+        return details;
+      }
+      if (d.fund_manager) {
+        const names = cleanManagersList(d.fund_manager);
+        if (names.length > 0) return names.map((name) => ({ name, since: '' }));
+      }
+      return null;
+    } catch {
+      if (attempt === retries) return null;
+      await sleep(350 * (attempt + 1));
+    }
+  }
+  return null;
+}
+
+async function fetchKuveraNameIndex() {
+  const byNormName = new Map();
+  try {
+    const res = await fetch('https://api.kuvera.in/mf/api/v4/fund_schemes/list.json');
+    if (!res.ok) return byNormName;
+    const list = await res.json();
+    for (const cat of Object.values(list)) {
+      for (const sub of Object.values(cat || {})) {
+        for (const amc of Object.values(sub || {})) {
+          for (const f of amc || []) {
+            if (!f.c || !f.n || !/growth/i.test(f.n) || !/direct/i.test(f.n)) continue;
+            const nk = normalizeSchemeKey(f.n);
+            if (nk && !byNormName.has(nk)) byNormName.set(nk, f.c);
+          }
+        }
+      }
+    }
+    console.log(`Loaded Kuvera fallback index: ${byNormName.size} Direct Growth schemes.`);
+  } catch (err) {
+    console.warn(`Warning: Failed to fetch Kuvera index (${err.message}).`);
+  }
+  return byNormName;
+}
+
+async function fetchKuveraManagers(code, expectedIsin) {
+  if (!code) return null;
+  try {
+    const res = await fetch(`https://api.kuvera.in/mf/api/v5/fund_schemes/${encodeURIComponent(code)}.json`);
+    if (!res.ok) return null;
+    const arr = await res.json();
+    const d = Array.isArray(arr) ? arr[0] : arr;
+    if (!d || (expectedIsin && d.ISIN && d.ISIN.trim() !== expectedIsin.trim())) return null;
+    const names = cleanManagersList(d.fund_manager);
+    return names.length ? names.map((name) => ({ name, since: '' })) : null;
+  } catch {
+    return null;
+  }
 }
 
 async function fetchAmfiMetadataMap() {
@@ -649,6 +780,7 @@ async function main() {
   const args = process.argv.slice(2);
   const fromCache = args.includes('--from-cache');
   const enrichPro = args.includes('--enrich-pro') || (!fromCache && Boolean(FINAPI_API_KEY));
+  const enrichManagers = args.includes('--enrich-managers') || enrichPro;
   const skipExistingPortfolios = args.includes('--skip-existing');
   const onlyIdx = args.indexOf('--only');
   const onlyFilter = onlyIdx !== -1 ? (args[onlyIdx + 1] || '').toLowerCase() : null;
@@ -657,7 +789,7 @@ async function main() {
   await fs.mkdir(NAVS_DIR, { recursive: true });
   await fs.mkdir(PORTFOLIOS_DIR, { recursive: true });
 
-  console.log(`Mode: NAVs=${fromCache ? 'cache' : 'live'}, ProDetails=${enrichPro && FINAPI_API_KEY ? 'live (Pro key active)' : 'local cache'}`);
+  console.log(`Mode: NAVs=${fromCache ? 'cache' : 'live'}, ProDetails=${enrichPro && FINAPI_API_KEY ? 'live (Pro key active)' : 'local cache'}, Managers=${enrichManagers ? 'live (tenure)' : 'cache'}`);
 
   const amfiRaw = await fs.readFile(AMFI_JSON_PATH, 'utf8');
   const categoriesMap = JSON.parse(amfiRaw);
@@ -673,10 +805,12 @@ async function main() {
   const fetchStartStr = makeCutoff(11);
   const dateCutoffs = { y3: makeCutoff(3), y5: makeCutoff(5), y7: makeCutoff(7) };
 
-  const amfiMetaMap = fromCache ? new Map() : await fetchAmfiMetadataMap();
+  const amfiMetaMap = (fromCache && !enrichManagers) ? new Map() : await fetchAmfiMetadataMap();
+  const growwIndex = enrichManagers ? await fetchGrowwSearchIndex() : { bySchemeCode: new Map(), byNormName: new Map() };
+  const kuveraIndex = enrichManagers ? await fetchKuveraNameIndex() : new Map();
   const navMemoryCache = new Map();
   const proMemoryCache = new Map();
-  let finApiNavHits = 0, mfApiFallbacks = 0, navCacheHits = 0, proLiveHits = 0, proCacheHits = 0, failedNavs = 0;
+  let finApiNavHits = 0, mfApiFallbacks = 0, navCacheHits = 0, proLiveHits = 0, proCacheHits = 0, mgrTenureHits = 0, mgrFallbackHits = 0, failedNavs = 0;
 
   async function getNavHistory(isin) {
     if (navMemoryCache.has(isin)) return navMemoryCache.get(isin);
@@ -700,26 +834,69 @@ async function main() {
     return navs;
   }
 
-  async function getProData(isin) {
+  async function getProData(isin, fundName = '') {
     if (proMemoryCache.has(isin)) return proMemoryCache.get(isin);
     let pro = null;
+    let portfolioDirty = false;
     if (skipExistingPortfolios) {
       pro = await readLocalPortfolio(isin);
-      if (pro) { proCacheHits++; proMemoryCache.set(isin, pro); return pro; }
+      if (pro) proCacheHits++;
     }
-    if (enrichPro && FINAPI_API_KEY) {
+    if (!pro && enrichPro && FINAPI_API_KEY) {
       pro = await fetchProDetails(isin);
       if (pro) {
         proLiveHits++;
-        await fs.writeFile(path.join(PORTFOLIOS_DIR, `${isin}.json`), JSON.stringify(pro.portfolio));
+        portfolioDirty = true;
       } else {
         pro = await readLocalPortfolio(isin);
         if (pro) proCacheHits++;
       }
-    } else {
+    } else if (!pro) {
       pro = await readLocalPortfolio(isin);
       if (pro) proCacheHits++;
     }
+
+    if (pro?.portfolio && enrichManagers) {
+      const p = pro.portfolio;
+      // Clean any existing FinAPI manager names (e.g. strip "FM 1 - " prefixes)
+      if (Array.isArray(p.managers) && p.managers.length > 0) {
+        const cleaned = p.managers.map(cleanManagerName).filter(Boolean);
+        if (JSON.stringify(cleaned) !== JSON.stringify(p.managers)) {
+          p.managers = cleaned;
+          portfolioDirty = true;
+        }
+      }
+
+      const meta = amfiMetaMap.get(isin);
+      const sid = (meta?.schemeCode && growwIndex.bySchemeCode.get(String(meta.schemeCode)))
+        || growwIndex.byNormName.get(normalizeSchemeKey(fundName))
+        || null;
+      let details = sid ? await fetchGrowwManagerDetails(sid, isin) : null;
+      if (details && details.length > 0) {
+        mgrTenureHits++;
+      } else if (!p.managers || p.managers.length === 0) {
+        const kCode = kuveraIndex.get(normalizeSchemeKey(fundName));
+        details = kCode ? await fetchKuveraManagers(kCode, isin) : null;
+        if (details && details.length > 0) mgrFallbackHits++;
+      }
+
+      if (details && details.length > 0) {
+        p.managerDetails = details;
+        p.managers = details.map((m) => m.name);
+        portfolioDirty = true;
+      } else if (!Array.isArray(p.managerDetails) && Array.isArray(p.managers) && p.managers.length > 0) {
+        p.managerDetails = p.managers.map((name) => ({ name, since: '' }));
+        portfolioDirty = true;
+      }
+
+      const mgrs = Array.isArray(p.managers) ? p.managers : [];
+      pro.summary.fundManager = mgrs.length > 1 ? `${mgrs[0]} +${mgrs.length - 1}` : (mgrs[0] || '');
+    }
+
+    if (portfolioDirty && pro?.portfolio) {
+      await fs.writeFile(path.join(PORTFOLIOS_DIR, `${isin}.json`), JSON.stringify(pro.portfolio));
+    }
+
     proMemoryCache.set(isin, pro);
     return pro;
   }
@@ -732,7 +909,7 @@ async function main() {
   for (const b of OVERLAY_BENCHMARKS) {
     const navs = await getNavHistory(b.isin);
     if (!navs || navs.length === 0) continue;
-    const pro = await getProData(b.isin);
+    const pro = await getProData(b.isin, b.name);
     const metrics = computeMetricsForNavs(navs, null, dateCutoffs);
     const meta = amfiMetaMap.get(b.isin);
     const newest = navs[navs.length - 1];
@@ -777,8 +954,8 @@ async function main() {
 
   // Respect Pro rate limits (~200 req/min max -> batch of 3 every 1000ms = 180 req/min safe ceiling)
   const needsLivePro = enrichPro && Boolean(FINAPI_API_KEY);
-  const concurrencyLimit = needsLivePro ? 3 : (fromCache ? 12 : 3);
-  const batchDelayMs = needsLivePro ? 950 : (fromCache ? 0 : 120);
+  const concurrencyLimit = needsLivePro ? 3 : (enrichManagers ? 8 : (fromCache ? 12 : 3));
+  const batchDelayMs = needsLivePro ? 950 : (enrichManagers ? 120 : (fromCache ? 0 : 120));
 
   const manifestCategories = [];
 
@@ -798,7 +975,7 @@ async function main() {
         batch.map(async (fund) => {
           const navs = await getNavHistory(fund.isin);
           if (!navs || navs.length === 0) return null;
-          const pro = await getProData(fund.isin);
+          const pro = await getProData(fund.isin, fund.name);
           const metrics = computeMetricsForNavs(navs, benchmarkNavs, dateCutoffs);
           const meta = amfiMetaMap.get(fund.isin);
           const newest = navs[navs.length - 1];
@@ -922,7 +1099,7 @@ async function main() {
   await fs.writeFile(path.join(PUBLIC_DATA_DIR, 'fund-index.json'), JSON.stringify(fundIndex));
 
   const elapsedSec = ((Date.now() - startTime) / 1000).toFixed(1);
-  console.log(`\nDone in ${elapsedSec}s! NAVs(cache:${navCacheHits}, live:${finApiNavHits}, mfapi:${mfApiFallbacks}, fail:${failedNavs}) | Pro(live:${proLiveHits}, cache:${proCacheHits})`);
+  console.log(`\nDone in ${elapsedSec}s! NAVs(cache:${navCacheHits}, live:${finApiNavHits}, mfapi:${mfApiFallbacks}, fail:${failedNavs}) | Pro(live:${proLiveHits}, cache:${proCacheHits}) | MgrTenure(groww:${mgrTenureHits}, kuvera:${mgrFallbackHits})`);
 }
 
 main().catch((err) => {
