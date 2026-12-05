@@ -126,7 +126,7 @@
                             Find mutual funds that actually beat the index.
                         </h2>
                         <p class="mt-3.5 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-2xl leading-relaxed">
-                            Compare 771 Direct Plan Growth Indian mutual funds across rolling consistency, 3-year risk ratios, SIP XIRR, and real crash drawdowns — zero ads, instant load.
+                            Compare 771 Direct Plan mutual funds in seconds — see real returns, biggest falls, and how often each fund beats its benchmark. Free, clean, and ad-free.
                         </p>
 
                         <!-- Hero Global Fund Search -->
@@ -176,7 +176,7 @@
 
                         <div class="relative sm:w-60 lg:w-64">
                             <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                            <input id="screener-search" type="text" placeholder="Filter funds..." class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand-500/50">
+                            <input id="screener-search" type="text" placeholder="Search funds..." class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand-500/50">
                         </div>
                     </div>
 
@@ -185,7 +185,7 @@
                         <div id="compare-action-bar" class="hidden items-center gap-2 bg-brand-500/10 border border-brand-500/30 rounded-xl pl-3 pr-1.5 py-1">
                             <span id="compare-selected-count" class="text-xs font-semibold text-brand-600 dark:text-brand-400 tabular-nums">0 selected</span>
                             <button onclick="launchCompareFromScreener()" class="px-3 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition-colors">
-                                Compare in Analyzer
+                                Compare Funds
                             </button>
                             <button onclick="clearScreenerSelection()" class="p-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white rounded-md" title="Clear selection">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -194,7 +194,7 @@
 
                         <button onclick="openFilterModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 text-zinc-800 dark:text-zinc-200 font-semibold text-xs transition-colors">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
-                            <span id="filter-btn-label">Rank Filters</span>
+                            <span id="filter-btn-label">Filters</span>
                         </button>
                     </div>
                 </div>
@@ -221,7 +221,7 @@
                         <div id="column-toggle-pills" class="flex items-center gap-1.5 flex-wrap"></div>
 
                         <div id="risk-horizon-wrap" class="flex items-center gap-1 ml-1 pl-2.5 border-l border-zinc-200 dark:border-white/10">
-                            <span class="text-[11px] font-semibold text-zinc-400 mr-0.5">Risk:</span>
+                            <span class="text-[11px] font-semibold text-zinc-400 mr-0.5">Years:</span>
                             <div class="flex p-0.5 bg-zinc-100 dark:bg-zinc-900 rounded-lg ring-1 ring-zinc-200 dark:ring-white/10" id="risk-horizon-btns">
                                 <button data-horizon="3y" onclick="setRiskHorizon('3y')" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900">3Y</button>
                                 <button data-horizon="5y" onclick="setRiskHorizon('5y')" class="px-2 py-0.5 rounded-md text-[11px] font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white">5Y</button>
@@ -257,36 +257,62 @@
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                         Back to Screener
                     </button>
-                    <label class="cursor-pointer text-xs font-medium text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                        Upload Custom Index CSV
-                        <input type="file" id="custom-index-upload" accept=".csv" class="hidden">
-                    </label>
+                    <span class="text-xs text-zinc-400">Compare up to 7 Direct Plan funds</span>
                 </div>
 
-                <div class="relative flex items-center bg-cardLight dark:bg-cardDark rounded-2xl ring-1 ring-zinc-200 dark:ring-white/10 shadow-sm focus-within:ring-2 focus-within:ring-brand-500/50 transition-all">
-                    <svg class="absolute left-5 w-5 h-5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                    <input type="text" id="search-input" class="w-full pr-5 py-3.5 bg-transparent border-0 text-zinc-900 dark:text-white placeholder-zinc-400 focus:ring-0 focus:outline-none text-sm sm:text-base font-medium" style="padding-left: 3.25rem;" placeholder="Add any direct fund to compare (e.g. Parag Parikh Flexi, Quant Small Cap)..." autocomplete="off">
+                <div class="relative flex items-center bg-cardLight dark:bg-cardDark rounded-2xl ring-1 ring-zinc-300 dark:ring-white/15 shadow-sm focus-within:ring-2 focus-within:ring-brand-500/60 transition-all">
+                    <svg class="absolute left-5 w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <input type="text" id="search-input" class="w-full pr-5 py-4 bg-transparent border-0 text-zinc-900 dark:text-white placeholder-zinc-400 focus:ring-0 focus:outline-none text-sm sm:text-base font-medium" style="padding-left: 3.25rem;" placeholder="Search any mutual fund (e.g. Parag Parikh Flexi, HDFC Mid Cap, Quant Small Cap)..." autocomplete="off">
                 </div>
 
-                <div id="suggestions" class="hidden absolute left-0 right-0 mt-2 bg-cardLight dark:bg-cardDark rounded-2xl shadow-xl ring-1 ring-zinc-200 dark:ring-white/10 z-50 overflow-hidden"></div>
+                <div id="suggestions" class="hidden absolute left-0 right-0 mt-2 bg-cardLight dark:bg-cardDark rounded-2xl shadow-2xl ring-1 ring-zinc-200 dark:ring-white/10 z-50 overflow-hidden"></div>
 
                 <!-- Selected Funds Tags -->
                 <div id="selected-funds-tags" class="flex flex-wrap items-center justify-center gap-2 mt-4"></div>
             </div>
 
-            <!-- Analyzer Empty State -->
-            <div id="analyzer-empty" class="flex-grow flex flex-col items-center justify-center py-20 px-4 bg-grid-pattern rounded-[2rem] border border-zinc-200/70 dark:border-white/5">
-                <div class="bg-cardLight dark:bg-cardDark p-4 rounded-2xl shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 mb-5">
-                    <svg class="w-8 h-8 text-zinc-400 dark:text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            <!-- Analyzer Inviting Landing State -->
+            <div id="analyzer-empty" class="flex flex-col gap-6 max-w-5xl w-full mx-auto">
+                <div class="bg-cardLight dark:bg-cardDark rounded-[2rem] border border-zinc-200 dark:border-white/10 p-6 sm:p-10 shadow-fintech dark:shadow-fintech-dark bg-grid-pattern">
+                    <div class="max-w-2xl">
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white leading-tight">
+                            Compare mutual funds side by side.
+                        </h2>
+                        <p class="mt-2.5 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                            Search any fund above — or try a popular matchup below — to see how a monthly SIP actually grew, how funds handled market crashes, and how often they beat the index.
+                        </p>
+                    </div>
+
+                    <!-- Popular 1-Click Comparisons -->
+                    <div class="mt-7">
+                        <p class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-3">Popular comparisons — try with one click</p>
+                        <div id="popular-comparisons-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+                    </div>
                 </div>
-                <h2 class="text-xl font-bold text-zinc-900 dark:text-white tracking-tight mb-2">Build your deep-dive comparison</h2>
-                <p class="text-sm text-zinc-500 dark:text-zinc-400 text-center max-w-md">Search up to 7 direct funds above, or click any fund from the Screener to inspect SIP XIRR, Rolling Returns, Crash Drawdowns, Market Capture, and Correlations.</p>
-                <div class="mt-6 flex flex-wrap justify-center gap-2">
-                    <span class="px-3 py-1 bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 rounded-full text-xs font-medium border border-zinc-200 dark:border-white/10">SIP XIRR Simulator</span>
-                    <span class="px-3 py-1 bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 rounded-full text-xs font-medium border border-zinc-200 dark:border-white/10">Rolling Returns</span>
-                    <span class="px-3 py-1 bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 rounded-full text-xs font-medium border border-zinc-200 dark:border-white/10">Crash Stress Tests</span>
-                    <span class="px-3 py-1 bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 rounded-full text-xs font-medium border border-zinc-200 dark:border-white/10">Correlation Matrix</span>
+
+                <!-- Simple Plain-English Feature Highlights -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 p-5">
+                        <div class="w-8 h-8 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-3">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                        </div>
+                        <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Monthly SIP &amp; Growth</h3>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">Enter any monthly SIP amount and see exact invested amount, final value, and real return across years.</p>
+                    </div>
+                    <div class="bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 p-5">
+                        <div class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-3">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg>
+                        </div>
+                        <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Falls &amp; Market Crashes</h3>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">See how deeply each fund fell during COVID-19, 2022, and 2025 — and how quickly it bounced back.</p>
+                    </div>
+                    <div class="bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 p-5">
+                        <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Index-Beat Consistency</h3>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">Check how often a fund beat its benchmark across every 3-year or 5-year period, plus yearly returns.</p>
+                    </div>
                 </div>
             </div>
 
@@ -306,10 +332,10 @@
                     <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                         <div class="flex p-1 bg-zinc-200/60 dark:bg-black/40 rounded-xl overflow-x-auto scrollbar-hide ring-1 ring-zinc-900/5 dark:ring-white/5">
                             <button id="btn-tab-performance" onclick="switchTab('performance')" class="px-5 py-2 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-all whitespace-nowrap">Overview</button>
-                            <button id="btn-tab-rolling" onclick="switchTab('rolling')" class="px-5 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Rolling</button>
-                            <button id="btn-tab-calendar" onclick="switchTab('calendar')" class="px-5 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Calendar</button>
-                            <button id="btn-tab-drawdown" onclick="switchTab('drawdown')" class="px-5 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Drawdowns</button>
-                            <button id="btn-tab-deepdive" onclick="switchTab('deepdive')" class="px-5 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Deepdive</button>
+                            <button id="btn-tab-rolling" onclick="switchTab('rolling')" class="px-5 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Consistency</button>
+                            <button id="btn-tab-calendar" onclick="switchTab('calendar')" class="px-5 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Yearly</button>
+                            <button id="btn-tab-drawdown" onclick="switchTab('drawdown')" class="px-5 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Falls &amp; Crashes</button>
+                            <button id="btn-tab-deepdive" onclick="switchTab('deepdive')" class="px-5 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">More Insights</button>
                         </div>
 
                         <div class="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
@@ -330,24 +356,24 @@
                     </div>
 
                     <div id="tools-rolling" class="hidden flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Continuous annualized performance across overlapping rolling windows</p>
+                        <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">How consistently each fund performed across every 1Y, 3Y, or 5Y investment period</p>
                         <div id="rolling-period-selectors" class="flex flex-wrap gap-1.5 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5"></div>
                     </div>
 
-                    <div id="tools-calendar" class="hidden"><p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Discrete calendar year absolute returns</p></div>
+                    <div id="tools-calendar" class="hidden"><p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Year-by-year returns — spot strong years and weak years at a glance</p></div>
 
                     <div id="tools-drawdown" class="hidden flex-col gap-3 w-full">
                         <div class="flex items-center gap-3 flex-wrap">
-                            <span class="text-xs font-semibold text-zinc-400 w-24 shrink-0">Horizons</span>
+                            <span class="text-xs font-semibold text-zinc-400 w-24 shrink-0">Timeframe</span>
                             <div id="drawdown-horizon-selectors" class="flex gap-1.5 flex-wrap bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5"></div>
                         </div>
                         <div class="flex items-center gap-3 flex-wrap">
-                            <span class="text-xs font-semibold text-zinc-400 w-24 shrink-0">Stress Tests</span>
+                            <span class="text-xs font-semibold text-zinc-400 w-24 shrink-0">Past Crashes</span>
                             <div id="drawdown-crash-selectors" class="flex gap-1.5 flex-wrap bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5"></div>
                         </div>
                     </div>
 
-                    <div id="tools-deepdive" class="hidden"><p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Upside/Downside Market Capture, Pairwise Correlation Matrix, and Monthly Return Distribution</p></div>
+                    <div id="tools-deepdive" class="hidden"><p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">How funds behave in up vs. down markets, whether two funds move identically, and monthly return spread</p></div>
                 </div>
 
                 <!-- Tab 1: Performance + SIP -->
@@ -460,11 +486,11 @@
         </footer>
     </main>
 
-    <!-- Screener Percentile Filter Modal -->
+    <!-- Screener Filter Modal -->
     <div id="filter-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
         <div class="bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col">
             <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#161618] flex items-center justify-between">
-                <h3 class="font-bold text-base text-zinc-900 dark:text-white">Filter by Category Rank Percentile</h3>
+                <h3 class="font-bold text-base text-zinc-900 dark:text-white">Filter Funds</h3>
                 <button onclick="closeFilterModal()" class="p-1 text-zinc-400 hover:text-zinc-900 dark:hover:text-white rounded-lg">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
@@ -533,10 +559,10 @@
         let screenerSearchQuery = '';
         let activeMetricFilters = {}; // metricId -> '25' | '50' | '75'
 
-        // Decluttered column toggles + 3Y default risk horizon (Value Research style)
+        // Decluttered column toggles + 3Y default horizon
         let riskHorizon = '3y'; // '3y' | '5y' | '7y'
         const colToggles = {
-            consistency: true,
+            consistency: false,
             maxDd: true,
             ulcer: false,
             sortino: false,
@@ -784,20 +810,20 @@
                 { id: 'cagr10y', label: '10Y', isPct: true }
             ];
             if (colToggles.consistency) {
-                cols.push({ id: 'consistency3y', label: '3Y Consist', isPct: true, tip: '% of daily 3-year rolling windows beating the category benchmark (needs 5Y+ history).' });
-                cols.push({ id: 'consistency5y', label: '5Y Consist', isPct: true, tip: '% of daily 5-year rolling windows beating the category benchmark (needs 7Y+ history).' });
+                cols.push({ id: 'consistency3y', label: '3Y Consist', isPct: true, tip: 'How often this fund beat the index across every 3-year period. Example: 80% means it beat the index 8 out of 10 times. Higher is better.' });
+                cols.push({ id: 'consistency5y', label: '5Y Consist', isPct: true, tip: 'How often this fund beat the index across every 5-year period. Example: 80% means it beat the index 8 out of 10 times. Higher is better.' });
             }
             if (colToggles.maxDd) {
-                cols.push({ id: `maxDd${riskHorizon}`, label: `${hLabel} Max DD`, isPct: true, invert: true, tip: `Largest peak-to-trough drop over ${hLabel}. Lower magnitude is better.` });
+                cols.push({ id: `maxDd${riskHorizon}`, label: `${hLabel} Max DD`, isPct: true, invert: true, tip: `Maximum fall from peak over the last ${hLabel}. Example: 20% means ₹1,00,000 fell to ₹80,000 at its worst point. Lower is better.` });
             }
             if (colToggles.ulcer) {
-                cols.push({ id: `ulcerIndex${riskHorizon}`, label: `${hLabel} Ulcer`, isPct: false, lowerBetter: true, tip: `Measures depth and duration of drawdowns over ${hLabel}. Lower is calmer.` });
+                cols.push({ id: `ulcerIndex${riskHorizon}`, label: `${hLabel} Ulcer`, isPct: false, lowerBetter: true, tip: `Measures the depth and duration of falls from peak (${hLabel}). A calm fund that recovers quickly scores low. Lower is better.` });
             }
             if (colToggles.sortino) {
-                cols.push({ id: `sortino${riskHorizon}`, label: `${hLabel} Sortino`, isPct: false, tip: `Return above 6% risk-free rate per unit of downside volatility (${hLabel}). Higher is better.` });
+                cols.push({ id: `sortino${riskHorizon}`, label: `${hLabel} Sortino`, isPct: false, tip: `Extra return earned for every unit of downside fall (${hLabel}). Higher means smoother gains with fewer painful drops.` });
             }
             if (colToggles.sharpe) {
-                cols.push({ id: `sharpe${riskHorizon}`, label: `${hLabel} Sharpe`, isPct: false, tip: `Return above 6% risk-free rate per unit of total volatility (${hLabel}). Higher is better.` });
+                cols.push({ id: `sharpe${riskHorizon}`, label: `${hLabel} Sharpe`, isPct: false, tip: `Extra return earned for the ups and downs the fund took (${hLabel}). Higher is better.` });
             }
             return cols;
         }
@@ -842,7 +868,6 @@
         }
 
         function buildFilterModalControls() {
-            const hLabel = riskHorizon.toUpperCase();
             const filterable = [
                 { id: 'cagr1y', label: '1Y Return' },
                 { id: 'cagr3y', label: '3Y Return' },
@@ -851,10 +876,8 @@
                 { id: 'cagr10y', label: '10Y Return' },
                 { id: 'consistency3y', label: '3Y Consistency' },
                 { id: 'consistency5y', label: '5Y Consistency' },
-                { id: `maxDd${riskHorizon}`, label: `${hLabel} Max DD` },
-                { id: `ulcerIndex${riskHorizon}`, label: `${hLabel} Ulcer Index` },
-                { id: `sortino${riskHorizon}`, label: `${hLabel} Sortino` },
-                { id: `sharpe${riskHorizon}`, label: `${hLabel} Sharpe` }
+                { id: 'maxDd3y', label: '3Y Max Drawdown' },
+                { id: 'maxDd5y', label: '5Y Max Drawdown' }
             ];
             gid('filter-modal-body').innerHTML = filterable.map(m => {
                 const cur = activeMetricFilters[m.id] || 'All';
@@ -883,7 +906,7 @@
         }
         function updateFilterBadge() {
             const cnt = Object.values(activeMetricFilters).filter(v => v && v !== 'All').length;
-            gid('filter-btn-label').textContent = cnt > 0 ? `Rank Filters (${cnt})` : 'Rank Filters';
+            gid('filter-btn-label').textContent = cnt > 0 ? `Filters (${cnt})` : 'Filters';
         }
         function applyScreenerFilters() {
             activeMetricFilters = {};
@@ -1292,11 +1315,11 @@
         }
 
         function buildAnalyzerHeaders() {
-            buildTh('sip-head', 'sip-body', [{label:'Fund'},{label:'Invested'},{label:'Final Val'},{label:'Gained'},{label:'XIRR',tip:'Annualized SIP Internal Rate of Return'}]);
-            buildTh('roll-head', 'roll-body', [{label:'Fund'},{label:'Avg Return'},{label:'Best'},{label:'Worst'},{label:'Positive %',tip:'% of rolling windows with return > 0%.'},{label:'Beat Benchmark %',tip:'% of rolling windows outperforming the selected Index Fund benchmark.'}]);
-            buildTh('risk-head', 'risk-body', [{label:'Fund'},{label:'Std Dev',tip:'Annualized daily return volatility.'},{label:'Sharpe',tip:'Excess return above 6.5% Rf per unit of total volatility.'},{label:'Sortino',tip:'Excess return above 6.5% Rf per unit of downside volatility.'}]);
-            buildTh('dd-head', 'dd-body', [{label:'Fund'},{label:'Max DD',tip:'Maximum peak-to-trough percentage drop.'},{label:'Time UW',tip:'% of trading days spent below previous all-time high.'},{label:'Calmar',tip:'Annualized Return divided by Absolute Max Drawdown.'},{label:'Ulcer',tip:'Depth and duration of drawdowns combined. Lower is better.'}]);
-            buildTh('capture-head', 'capture-body', [{label:'Fund'},{label:'Up Capture',tip:'% of benchmark gains captured during positive months (>100% is strong).'},{label:'Down Capture',tip:'% of benchmark losses suffered during negative months (<100% is better protection).'}]);
+            buildTh('sip-head', 'sip-body', [{label:'Fund'},{label:'Invested'},{label:'Final Val'},{label:'Gained'},{label:'XIRR',tip:'Your actual yearly return on monthly SIP investments. Higher is better.'}]);
+            buildTh('roll-head', 'roll-body', [{label:'Fund'},{label:'Avg Return'},{label:'Best'},{label:'Worst'},{label:'Positive %',tip:'How often an investor made positive returns across every period. Higher is better.'},{label:'Beat Index %',tip:'How often this fund beat the index across every period. Example: 80% means it won 8 out of 10 times. Higher is better.'}]);
+            buildTh('risk-head', 'risk-body', [{label:'Fund'},{label:'Volatility',tip:'How much the fund swings up and down in a year. Lower means a calmer ride.'},{label:'Sharpe',tip:'Extra return earned for the ups and downs the fund took. Higher is better.'},{label:'Sortino',tip:'Extra return earned for every unit of downside fall. Higher means smoother gains.'}]);
+            buildTh('dd-head', 'dd-body', [{label:'Fund'},{label:'Max Fall',tip:'Maximum fall from peak. Example: -20% means ₹1,00,000 fell to ₹80,000 at its worst point. Lower is better.'},{label:'Time Fallen',tip:'% of days the fund stayed below its previous peak waiting to recover. Lower is better.'},{label:'Calmar',tip:'Yearly return divided by maximum fall. Higher means stronger returns for the falls taken.'},{label:'Ulcer',tip:'Measures the depth and duration of falls from peak. Lower is better.'}]);
+            buildTh('capture-head', 'capture-body', [{label:'Fund'},{label:'Up Capture',tip:'How much of the market rally the fund captured in good months. Example: 105% means it rose slightly more than the index. Higher is better.'},{label:'Down Capture',tip:'How much of the market fall the fund suffered in bad months. Example: 75% means it fell 25% less than the index. Lower is better.'}]);
         }
 
         const fundCell = s => `<div class="flex items-center gap-3"><div class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${s.color}"></div><span class="font-semibold text-zinc-900 dark:text-zinc-100 truncate max-w-[160px] md:max-w-[240px]" title="${s.name}">${getShortName(s.name)}</span></div>`;
@@ -1863,6 +1886,70 @@
             XLSX.writeFile(wb, 'FundPulse_Analysis.xlsx');
         }
 
+        function renderPopularComparisons() {
+            const container = gid('popular-comparisons-grid');
+            if (!container || !globalFundIndex.length) return;
+            const findFund = (patterns) => {
+                for (const p of patterns) {
+                    const hit = globalFundIndex.find(f => p.test(f.name));
+                    if (hit) return hit;
+                }
+                return null;
+            };
+            const presets = [
+                {
+                    title: 'Flexi Cap Showdown',
+                    benchIsin: 'INF247L01957',
+                    benchLabel: 'Nifty 500',
+                    funds: [
+                        findFund([/parag parikh flexi cap/i]),
+                        findFund([/hdfc flexi cap/i])
+                    ].filter(Boolean)
+                },
+                {
+                    title: 'Small Cap Leaders',
+                    benchIsin: 'INF247L01932',
+                    benchLabel: 'Nifty Smallcap 250',
+                    funds: [
+                        findFund([/quant small cap/i]),
+                        findFund([/nippon india small cap/i]),
+                        findFund([/sbi small cap/i])
+                    ].filter(Boolean)
+                },
+                {
+                    title: 'Mid Cap Battle',
+                    benchIsin: 'INF247L01916',
+                    benchLabel: 'Nifty Midcap 150',
+                    funds: [
+                        findFund([/motilal oswal midcap/i]),
+                        findFund([/hdfc mid[- ]?cap/i])
+                    ].filter(Boolean)
+                }
+            ].filter(p => p.funds.length >= 2);
+
+            window.__popularPresets = presets;
+            container.innerHTML = presets.map((p, idx) => `
+                <button onclick="runPopularComparison(${idx})" class="group text-left bg-white dark:bg-zinc-900/90 hover:bg-zinc-50 dark:hover:bg-zinc-800/90 border border-zinc-200 dark:border-white/10 hover:border-brand-500/50 rounded-2xl p-4 transition-all flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">${p.title}</span>
+                            <span class="text-[11px] font-medium text-zinc-400">vs ${p.benchLabel}</span>
+                        </div>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">${p.funds.map(f => getShortName(f.name)).join(' · ')}</p>
+                    </div>
+                    <span class="text-xs font-semibold text-brand-600 dark:text-brand-400 inline-flex items-center gap-1">Compare now →</span>
+                </button>
+            `).join('');
+        }
+
+        async function runPopularComparison(idx) {
+            const p = window.__popularPresets?.[idx];
+            if (!p) return;
+            selected = [];
+            setAnalyzerBenchmark(p.benchIsin);
+            await addMultipleFundsByIsin(p.funds.map(f => ({ isin: f.isin, name: f.name })));
+        }
+
         // ============================================================
         // INITIALIZATION
         // ============================================================
@@ -1898,8 +1985,9 @@
                     catSelect.appendChild(opt);
                 });
 
-                // Render Homepage Category Cards
+                // Render Homepage Category Cards & Popular Analyzer Matchups
                 renderCategoryCards();
+                renderPopularComparisons();
 
                 // Populate EXACT 4 Benchmarks in order: Nifty 50, Nifty Midcap 150, Nifty Smallcap 250, Nifty 500
                 const benchBar = gid('screener-benchmark-bar');
@@ -1978,62 +2066,6 @@
                 });
                 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFilterModal(); });
                 gid('filter-modal').addEventListener('click', e => { if (e.target === gid('filter-modal')) closeFilterModal(); });
-
-                // Custom CSV Upload (-0.5% TER simulation)
-                gid('custom-index-upload').addEventListener('change', e => {
-                    const f = e.target.files[0]; if (!f) return;
-                    const r = new FileReader();
-                    r.onload = async evt => {
-                        const raw = [];
-                        const lines = evt.target.result.split('\n').map(l => l.trim()).filter(Boolean);
-                        if (lines.length < 2) return showToast('Invalid CSV format.', true);
-                        let dateCol = 0, valCol = 1;
-                        const headers = lines[0].toLowerCase().split(',').map(h => h.replace(/[^a-z]/g, ''));
-                        headers.forEach((h, idx) => {
-                            if (h.includes('date')) dateCol = idx;
-                            if (h.includes('return') || h.includes('nav') || h.includes('value') || h.includes('close') || h.includes('index')) valCol = idx;
-                        });
-                        if (headers.length > 2 && headers[1].includes('name')) valCol = 2;
-                        const ms = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
-                        for (let i = 1; i < lines.length; i++) {
-                            const c = lines[i].split(',');
-                            if (c.length <= Math.max(dateCol, valCol)) continue;
-                            const dStr = c[dateCol].replace(/^["'\s]+|["'\s]+$/g, '');
-                            const vStr = c[valCol].replace(/^["'\s]+|["'\s]+$/g, '');
-                            let d = null;
-                            if (/^\d{4}-\d{2}-\d{2}$/.test(dStr)) {
-                                const [yy, mm, dd] = dStr.split('-').map(Number); d = new Date(yy, mm - 1, dd);
-                            } else {
-                                const p = dStr.split(/[-\s/]+/);
-                                if (p.length >= 3 && isNaN(parseInt(p[1], 10))) {
-                                    let y = parseInt(p[2], 10); if (y < 100) y += 2000;
-                                    d = new Date(y, ms[p[1].toLowerCase().substring(0, 3)], parseInt(p[0], 10));
-                                } else if (p.length >= 3) {
-                                    let y = parseInt(p[2], 10); if (y < 100) y += 2000;
-                                    d = new Date(y, parseInt(p[1], 10) - 1, parseInt(p[0], 10));
-                                } else d = new Date(dStr);
-                            }
-                            const v = parseFloat(vStr.replace(/[^0-9.-]/g, ''));
-                            if (!isNaN(v) && v > 0 && d && !isNaN(d.getTime())) raw.push({ dateObj: d, nav: v });
-                        }
-                        if (raw.length < 2) return showToast('Could not parse valid dates/values from CSV.', true);
-                        raw.sort((a, b) => a.dateObj - b.dateObj);
-                        const pNav = [{ dateStr: '', dateObj: raw[0].dateObj, nav: raw[0].nav }];
-                        for (let i = 1; i < raw.length; i++) {
-                            const ret = (raw[i].nav - raw[i - 1].nav) / raw[i - 1].nav;
-                            const days = (raw[i].dateObj - raw[i - 1].dateObj) / 86400000;
-                            pNav.push({ dateStr: '', dateObj: raw[i].dateObj, nav: pNav[i - 1].nav * (1 + ret - (0.005 / 365.25) * days) });
-                        }
-                        let n = f.name.replace(/\.csv$/i, '') + ' (-0.5% TER)';
-                        if (n.length > 28) n = n.substring(0, 25) + '...';
-                        const color = CHART_COLORS.find(col => !selected.some(s => s.color === col)) || '#10b981';
-                        selected.push({ isin: 'C_' + Date.now(), name: n, color, dataParsed: pNav });
-                        e.target.value = '';
-                        renderTags();
-                        await processAnalyzer();
-                    };
-                    r.readAsText(f);
-                });
 
                 // Restore category from URL if present
                 const urlParams = new URLSearchParams(window.location.search);
