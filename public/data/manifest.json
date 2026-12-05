@@ -1,141 +1,382 @@
 {
-  "updatedAt": "2026-12-05T15:47:20.018Z",
+  "updatedAt": "2026-12-05T18:26:19.798Z",
   "dataSource": "AMFI Public NAV Disclosures (Direct Plan Growth Schemes)",
   "totalCategories": 19,
   "totalFunds": 771,
   "categories": [
     {
-      "name": "Open Ended Schemes(Equity Scheme - Contra Fund)",
-      "slug": "equity-scheme-contra-fund",
-      "count": 4,
-      "benchmarkIsin": "INF247L01957",
-      "benchmarkName": "Nifty 500 (Motilal Oswal Index Fund)"
-    },
-    {
-      "name": "Open Ended Schemes(Equity Scheme - Dividend Yield Fund)",
-      "slug": "equity-scheme-dividend-yield-fund",
-      "count": 11,
-      "benchmarkIsin": "INF789F01XA0",
-      "benchmarkName": "Nifty 50 (UTI Index Fund)"
-    },
-    {
-      "name": "Open Ended Schemes(Equity Scheme - ELSS)",
-      "slug": "equity-scheme-elss",
-      "count": 41,
-      "benchmarkIsin": "INF789F01XA0",
-      "benchmarkName": "Nifty 50 (UTI Index Fund)"
-    },
-    {
       "name": "Open Ended Schemes(Equity Scheme - Flexi Cap Fund)",
+      "displayName": "Flexi Cap",
+      "group": "Equity",
+      "popularityRank": 1,
       "slug": "equity-scheme-flexi-cap-fund",
       "count": 45,
       "benchmarkIsin": "INF247L01957",
-      "benchmarkName": "Nifty 500 (Motilal Oswal Index Fund)"
-    },
-    {
-      "name": "Open Ended Schemes(Equity Scheme - Focused Fund)",
-      "slug": "equity-scheme-focused-fund",
-      "count": 28,
-      "benchmarkIsin": "INF247L01957",
-      "benchmarkName": "Nifty 500 (Motilal Oswal Index Fund)"
-    },
-    {
-      "name": "Open Ended Schemes(Equity Scheme - Large & Mid Cap Fund)",
-      "slug": "equity-scheme-large-mid-cap-fund",
-      "count": 35,
-      "benchmarkIsin": "INF247L01957",
-      "benchmarkName": "Nifty 500 (Motilal Oswal Index Fund)"
+      "benchmarkName": "Nifty 500 (Motilal Oswal Index Fund)",
+      "benchmarkShortName": "Nifty 500",
+      "medianCagr3y": 12.21,
+      "medianCagr5y": 12.3,
+      "beatBenchmark5y": {
+        "beatCount": 21,
+        "totalEligible": 27,
+        "beatPct": 78,
+        "benchmarkCagr5y": 10.89,
+        "benchmarkShortName": "Nifty 500"
+      }
     },
     {
       "name": "Open Ended Schemes(Equity Scheme - Large Cap Fund)",
+      "displayName": "Large Cap",
+      "group": "Equity",
+      "popularityRank": 2,
       "slug": "equity-scheme-large-cap-fund",
       "count": 36,
       "benchmarkIsin": "INF789F01XA0",
-      "benchmarkName": "Nifty 50 (UTI Index Fund)"
+      "benchmarkName": "Nifty 50 (UTI Index Fund)",
+      "benchmarkShortName": "Nifty 50",
+      "medianCagr3y": 10.86,
+      "medianCagr5y": 11.12,
+      "beatBenchmark5y": {
+        "beatCount": 24,
+        "totalEligible": 28,
+        "beatPct": 86,
+        "benchmarkCagr5y": 9.38,
+        "benchmarkShortName": "Nifty 50"
+      }
     },
     {
       "name": "Open Ended Schemes(Equity Scheme - Mid Cap Fund)",
+      "displayName": "Mid Cap",
+      "group": "Equity",
+      "popularityRank": 3,
       "slug": "equity-scheme-mid-cap-fund",
       "count": 34,
       "benchmarkIsin": "INF247L01916",
-      "benchmarkName": "Nifty Midcap 150 (Motilal Oswal Index Fund)"
-    },
-    {
-      "name": "Open Ended Schemes(Equity Scheme - Multi Cap Fund)",
-      "slug": "equity-scheme-multi-cap-fund",
-      "count": 34,
-      "benchmarkIsin": "INF247L01957",
-      "benchmarkName": "Nifty 500 (Motilal Oswal Index Fund)"
-    },
-    {
-      "name": "Open Ended Schemes(Equity Scheme - Sectoral/ Thematic)",
-      "slug": "equity-scheme-sectoral-thematic",
-      "count": 256,
-      "benchmarkIsin": "INF789F01XA0",
-      "benchmarkName": "Nifty 50 (UTI Index Fund)"
+      "benchmarkName": "Nifty Midcap 150 (Motilal Oswal Index Fund)",
+      "benchmarkShortName": "Nifty Midcap 150",
+      "medianCagr3y": 14.24,
+      "medianCagr5y": 15.29,
+      "beatBenchmark5y": {
+        "beatCount": 13,
+        "totalEligible": 24,
+        "beatPct": 54,
+        "benchmarkCagr5y": 15.22,
+        "benchmarkShortName": "Nifty Midcap 150"
+      }
     },
     {
       "name": "Open Ended Schemes(Equity Scheme - Small Cap Fund)",
+      "displayName": "Small Cap",
+      "group": "Equity",
+      "popularityRank": 4,
       "slug": "equity-scheme-small-cap-fund",
       "count": 36,
       "benchmarkIsin": "INF247L01932",
-      "benchmarkName": "Nifty Smallcap 250 (Motilal Oswal Index Fund)"
+      "benchmarkName": "Nifty Smallcap 250 (Motilal Oswal Index Fund)",
+      "benchmarkShortName": "Nifty Smallcap 250",
+      "medianCagr3y": 12,
+      "medianCagr5y": 15.43,
+      "beatBenchmark5y": {
+        "beatCount": 16,
+        "totalEligible": 22,
+        "beatPct": 73,
+        "benchmarkCagr5y": 13.79,
+        "benchmarkShortName": "Nifty Smallcap 250"
+      }
+    },
+    {
+      "name": "Open Ended Schemes(Equity Scheme - Large & Mid Cap Fund)",
+      "displayName": "Large & Mid Cap",
+      "group": "Equity",
+      "popularityRank": 5,
+      "slug": "equity-scheme-large-mid-cap-fund",
+      "count": 35,
+      "benchmarkIsin": "INF247L01957",
+      "benchmarkName": "Nifty 500 (Motilal Oswal Index Fund)",
+      "benchmarkShortName": "Nifty 500",
+      "medianCagr3y": 12.55,
+      "medianCagr5y": 13.55,
+      "beatBenchmark5y": {
+        "beatCount": 24,
+        "totalEligible": 27,
+        "beatPct": 89,
+        "benchmarkCagr5y": 10.89,
+        "benchmarkShortName": "Nifty 500"
+      }
+    },
+    {
+      "name": "Open Ended Schemes(Equity Scheme - ELSS)",
+      "displayName": "ELSS (Tax Saver)",
+      "group": "Equity",
+      "popularityRank": 6,
+      "slug": "equity-scheme-elss",
+      "count": 41,
+      "benchmarkIsin": "INF789F01XA0",
+      "benchmarkName": "Nifty 50 (UTI Index Fund)",
+      "benchmarkShortName": "Nifty 50",
+      "medianCagr3y": 11.54,
+      "medianCagr5y": 12.17,
+      "beatBenchmark5y": {
+        "beatCount": 30,
+        "totalEligible": 33,
+        "beatPct": 91,
+        "benchmarkCagr5y": 9.38,
+        "benchmarkShortName": "Nifty 50"
+      }
+    },
+    {
+      "name": "Open Ended Schemes(Equity Scheme - Multi Cap Fund)",
+      "displayName": "Multi Cap",
+      "group": "Equity",
+      "popularityRank": 7,
+      "slug": "equity-scheme-multi-cap-fund",
+      "count": 34,
+      "benchmarkIsin": "INF247L01957",
+      "benchmarkName": "Nifty 500 (Motilal Oswal Index Fund)",
+      "benchmarkShortName": "Nifty 500",
+      "medianCagr3y": 12.71,
+      "medianCagr5y": 14.61,
+      "beatBenchmark5y": {
+        "beatCount": 13,
+        "totalEligible": 15,
+        "beatPct": 87,
+        "benchmarkCagr5y": 10.89,
+        "benchmarkShortName": "Nifty 500"
+      }
+    },
+    {
+      "name": "Open Ended Schemes(Equity Scheme - Focused Fund)",
+      "displayName": "Focused",
+      "group": "Equity",
+      "popularityRank": 8,
+      "slug": "equity-scheme-focused-fund",
+      "count": 28,
+      "benchmarkIsin": "INF247L01957",
+      "benchmarkName": "Nifty 500 (Motilal Oswal Index Fund)",
+      "benchmarkShortName": "Nifty 500",
+      "medianCagr3y": 12.36,
+      "medianCagr5y": 12.63,
+      "beatBenchmark5y": {
+        "beatCount": 20,
+        "totalEligible": 23,
+        "beatPct": 87,
+        "benchmarkCagr5y": 10.89,
+        "benchmarkShortName": "Nifty 500"
+      }
     },
     {
       "name": "Open Ended Schemes(Equity Scheme - Value Fund)",
+      "displayName": "Value",
+      "group": "Equity",
+      "popularityRank": 9,
       "slug": "equity-scheme-value-fund",
       "count": 22,
       "benchmarkIsin": "INF247L01957",
-      "benchmarkName": "Nifty 500 (Motilal Oswal Index Fund)"
+      "benchmarkName": "Nifty 500 (Motilal Oswal Index Fund)",
+      "benchmarkShortName": "Nifty 500",
+      "medianCagr3y": 10.8,
+      "medianCagr5y": 14.06,
+      "beatBenchmark5y": {
+        "beatCount": 17,
+        "totalEligible": 18,
+        "beatPct": 94,
+        "benchmarkCagr5y": 10.89,
+        "benchmarkShortName": "Nifty 500"
+      }
+    },
+    {
+      "name": "Open Ended Schemes(Equity Scheme - Contra Fund)",
+      "displayName": "Contra",
+      "group": "Equity",
+      "popularityRank": 10,
+      "slug": "equity-scheme-contra-fund",
+      "count": 4,
+      "benchmarkIsin": "INF247L01957",
+      "benchmarkName": "Nifty 500 (Motilal Oswal Index Fund)",
+      "benchmarkShortName": "Nifty 500",
+      "medianCagr3y": 12.63,
+      "medianCagr5y": 14.97,
+      "beatBenchmark5y": {
+        "beatCount": 3,
+        "totalEligible": 3,
+        "beatPct": 100,
+        "benchmarkCagr5y": 10.89,
+        "benchmarkShortName": "Nifty 500"
+      }
+    },
+    {
+      "name": "Open Ended Schemes(Equity Scheme - Dividend Yield Fund)",
+      "displayName": "Dividend Yield",
+      "group": "Equity",
+      "popularityRank": 11,
+      "slug": "equity-scheme-dividend-yield-fund",
+      "count": 11,
+      "benchmarkIsin": "INF789F01XA0",
+      "benchmarkName": "Nifty 50 (UTI Index Fund)",
+      "benchmarkShortName": "Nifty 50",
+      "medianCagr3y": 10.49,
+      "medianCagr5y": 13.1,
+      "beatBenchmark5y": {
+        "beatCount": 7,
+        "totalEligible": 7,
+        "beatPct": 100,
+        "benchmarkCagr5y": 9.38,
+        "benchmarkShortName": "Nifty 50"
+      }
     },
     {
       "name": "Open Ended Schemes(Hybrid Scheme - Aggressive Hybrid Fund)",
+      "displayName": "Aggressive Hybrid",
+      "group": "Hybrid",
+      "popularityRank": 12,
       "slug": "hybrid-scheme-aggressive-hybrid-fund",
       "count": 30,
       "benchmarkIsin": "INF789F01XA0",
-      "benchmarkName": "Nifty 50 (UTI Index Fund)"
-    },
-    {
-      "name": "Open Ended Schemes(Hybrid Scheme - Arbitrage Fund)",
-      "slug": "hybrid-scheme-arbitrage-fund",
-      "count": 38,
-      "benchmarkIsin": "INF789F01XA0",
-      "benchmarkName": "Nifty 50 (UTI Index Fund)"
-    },
-    {
-      "name": "Open Ended Schemes(Hybrid Scheme - Balanced Hybrid Fund)",
-      "slug": "hybrid-scheme-balanced-hybrid-fund",
-      "count": 2,
-      "benchmarkIsin": "INF789F01XA0",
-      "benchmarkName": "Nifty 50 (UTI Index Fund)"
-    },
-    {
-      "name": "Open Ended Schemes(Hybrid Scheme - Conservative Hybrid Fund)",
-      "slug": "hybrid-scheme-conservative-hybrid-fund",
-      "count": 20,
-      "benchmarkIsin": "INF789F01XA0",
-      "benchmarkName": "Nifty 50 (UTI Index Fund)"
+      "benchmarkName": "Nifty 50 (UTI Index Fund)",
+      "benchmarkShortName": "Nifty 50",
+      "medianCagr3y": 10.75,
+      "medianCagr5y": 10.92,
+      "beatBenchmark5y": {
+        "beatCount": 25,
+        "totalEligible": 28,
+        "beatPct": 89,
+        "benchmarkCagr5y": 9.38,
+        "benchmarkShortName": "Nifty 50"
+      }
     },
     {
       "name": "Open Ended Schemes(Hybrid Scheme - Dynamic Asset Allocation or Balanced Advantage)",
+      "displayName": "Balanced Advantage",
+      "group": "Hybrid",
+      "popularityRank": 13,
       "slug": "hybrid-scheme-dynamic-asset-allocation-or-balanced-advantage",
       "count": 37,
       "benchmarkIsin": "INF789F01XA0",
-      "benchmarkName": "Nifty 50 (UTI Index Fund)"
-    },
-    {
-      "name": "Open Ended Schemes(Hybrid Scheme - Equity Savings)",
-      "slug": "hybrid-scheme-equity-savings",
-      "count": 27,
-      "benchmarkIsin": "INF789F01XA0",
-      "benchmarkName": "Nifty 50 (UTI Index Fund)"
+      "benchmarkName": "Nifty 50 (UTI Index Fund)",
+      "benchmarkShortName": "Nifty 50",
+      "medianCagr3y": 9.47,
+      "medianCagr5y": 10.03,
+      "beatBenchmark5y": {
+        "beatCount": 13,
+        "totalEligible": 23,
+        "beatPct": 57,
+        "benchmarkCagr5y": 9.38,
+        "benchmarkShortName": "Nifty 50"
+      }
     },
     {
       "name": "Open Ended Schemes(Hybrid Scheme - Multi Asset Allocation)",
+      "displayName": "Multi Asset Allocation",
+      "group": "Hybrid",
+      "popularityRank": 14,
       "slug": "hybrid-scheme-multi-asset-allocation",
       "count": 35,
       "benchmarkIsin": "INF789F01XA0",
-      "benchmarkName": "Nifty 50 (UTI Index Fund)"
+      "benchmarkName": "Nifty 50 (UTI Index Fund)",
+      "benchmarkShortName": "Nifty 50",
+      "medianCagr3y": 12.85,
+      "medianCagr5y": 13.41,
+      "beatBenchmark5y": {
+        "beatCount": 7,
+        "totalEligible": 8,
+        "beatPct": 88,
+        "benchmarkCagr5y": 9.38,
+        "benchmarkShortName": "Nifty 50"
+      }
+    },
+    {
+      "name": "Open Ended Schemes(Hybrid Scheme - Arbitrage Fund)",
+      "displayName": "Arbitrage",
+      "group": "Hybrid",
+      "popularityRank": 15,
+      "slug": "hybrid-scheme-arbitrage-fund",
+      "count": 38,
+      "benchmarkIsin": "INF789F01XA0",
+      "benchmarkName": "Nifty 50 (UTI Index Fund)",
+      "benchmarkShortName": "Nifty 50",
+      "medianCagr3y": 7.2,
+      "medianCagr5y": 6.76,
+      "beatBenchmark5y": {
+        "beatCount": 0,
+        "totalEligible": 21,
+        "beatPct": 0,
+        "benchmarkCagr5y": 9.38,
+        "benchmarkShortName": "Nifty 50"
+      }
+    },
+    {
+      "name": "Open Ended Schemes(Hybrid Scheme - Equity Savings)",
+      "displayName": "Equity Savings",
+      "group": "Hybrid",
+      "popularityRank": 16,
+      "slug": "hybrid-scheme-equity-savings",
+      "count": 27,
+      "benchmarkIsin": "INF789F01XA0",
+      "benchmarkName": "Nifty 50 (UTI Index Fund)",
+      "benchmarkShortName": "Nifty 50",
+      "medianCagr3y": 8.52,
+      "medianCagr5y": 8.82,
+      "beatBenchmark5y": {
+        "beatCount": 5,
+        "totalEligible": 22,
+        "beatPct": 23,
+        "benchmarkCagr5y": 9.38,
+        "benchmarkShortName": "Nifty 50"
+      }
+    },
+    {
+      "name": "Open Ended Schemes(Hybrid Scheme - Conservative Hybrid Fund)",
+      "displayName": "Conservative Hybrid",
+      "group": "Hybrid",
+      "popularityRank": 17,
+      "slug": "hybrid-scheme-conservative-hybrid-fund",
+      "count": 20,
+      "benchmarkIsin": "INF789F01XA0",
+      "benchmarkName": "Nifty 50 (UTI Index Fund)",
+      "benchmarkShortName": "Nifty 50",
+      "medianCagr3y": 8.03,
+      "medianCagr5y": 7.86,
+      "beatBenchmark5y": {
+        "beatCount": 0,
+        "totalEligible": 16,
+        "beatPct": 0,
+        "benchmarkCagr5y": 9.38,
+        "benchmarkShortName": "Nifty 50"
+      }
+    },
+    {
+      "name": "Open Ended Schemes(Hybrid Scheme - Balanced Hybrid Fund)",
+      "displayName": "Balanced Hybrid",
+      "group": "Hybrid",
+      "popularityRank": 18,
+      "slug": "hybrid-scheme-balanced-hybrid-fund",
+      "count": 2,
+      "benchmarkIsin": "INF789F01XA0",
+      "benchmarkName": "Nifty 50 (UTI Index Fund)",
+      "benchmarkShortName": "Nifty 50",
+      "medianCagr3y": 10.68,
+      "medianCagr5y": null,
+      "beatBenchmark5y": null
+    },
+    {
+      "name": "Open Ended Schemes(Equity Scheme - Sectoral/ Thematic)",
+      "displayName": "Sectoral / Thematic",
+      "group": "Equity",
+      "popularityRank": 19,
+      "slug": "equity-scheme-sectoral-thematic",
+      "count": 256,
+      "benchmarkIsin": "INF789F01XA0",
+      "benchmarkName": "Nifty 50 (UTI Index Fund)",
+      "benchmarkShortName": "Nifty 50",
+      "medianCagr3y": 12.67,
+      "medianCagr5y": 14,
+      "beatBenchmark5y": {
+        "beatCount": 93,
+        "totalEligible": 113,
+        "beatPct": 82,
+        "benchmarkCagr5y": 9.38,
+        "benchmarkShortName": "Nifty 50"
+      }
     }
   ]
 }
