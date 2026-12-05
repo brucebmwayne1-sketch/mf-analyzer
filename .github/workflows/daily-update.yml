@@ -22,6 +22,8 @@ jobs:
           node-version: '20'
 
       - name: Fetch NAVs and pre-compute category metrics
+        env:
+          FINAPI_API_KEY: ${{ secrets.FINAPI_API_KEY }}
         run: npm run update-data
 
       - name: Commit updated data files

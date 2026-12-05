@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,6 +10,21 @@ const AMFI_JSON_PATH = path.join(ROOT_DIR, 'data', 'amfi_data.json');
 const PUBLIC_DATA_DIR = path.join(ROOT_DIR, 'public', 'data');
 const CATEGORIES_DIR = path.join(PUBLIC_DATA_DIR, 'categories');
 const NAVS_DIR = path.join(PUBLIC_DATA_DIR, 'navs');
+const PORTFOLIOS_DIR = path.join(PUBLIC_DATA_DIR, 'portfolios');
+
+// Load local .env if FINAPI_API_KEY is not already in environment
+function loadEnvKey() {
+  if (process.env.FINAPI_API_KEY) return process.env.FINAPI_API_KEY.trim();
+  const envPath = path.join(ROOT_DIR, '.env');
+  if (existsSync(envPath)) {
+    const content = readFileSync(envPath, 'utf8');
+    const m = content.match(/^\s*FINAPI_API_KEY\s*=\s*(.+)\s*$/m);
+    if (m && m[1]) return m[1].trim().replace(/^["']|["']$/g, '');
+  }
+  return '';
+}
+
+const FINAPI_API_KEY = loadEnvKey();
 
 // Exact 4 Direct-Plan Growth Index Mutual Fund benchmarks in user-specified order
 const OVERLAY_BENCHMARKS = [
@@ -60,10 +76,16 @@ const METRICS_IDS = [
   'ulcerIndex7y',
   'maxDd3y',
   'maxDd5y',
-  'maxDd7y'
+  'maxDd7y',
+  'expenseRatio',
+  'aumCr'
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function finApiHeaders() {
+  return FINAPI_API_KEY ? { 'X-API-Key': FINAPI_API_KEY } : {};
+}
 
 function slugify(str) {
   return str
@@ -77,9 +99,7 @@ function slugify(str) {
 function getCategoryMeta(category) {
   const slug = slugify(category);
   const idx = POPULARITY_ORDER.findIndex((p) => p.slug === slug);
-  if (idx !== -1) {
-    return { slug, popularityRank: idx + 1, ...POPULARITY_ORDER[idx] };
-  }
+  if (idx !== -1) return { slug, popularityRank: idx + 1, ...POPULARITY_ORDER[idx] };
   const clean = category.replace(/^Open Ended Schemes\(/i, '').replace(/\)$/, '');
   const group = /hybrid/i.test(category) ? 'Hybrid' : 'Equity';
   return { slug, popularityRank: 99, displayName: clean, group };
@@ -142,6 +162,27 @@ function roundNum(val, decimals = 2) {
   return Math.round(val * factor) / factor;
 }
 
+function parseCleanNumber(val) {
+  if (val === null || val === undefined || val === '') return null;
+  if (typeof val === 'number') return Number.isFinite(val) ? val : null;
+  const n = parseFloat(String(val).replace(/,/g, '').trim());
+  return Number.isFinite(n) ? n : null;
+}
+
+function cleanManagersList(raw) {
+  if (!raw || typeof raw !== 'string') return [];
+  return raw
+    .split(',')
+    .map((s) =>
+      s
+        .replace(/\s+/g, ' ')
+        .replace(/\b\d{2}-[A-Za-z]{3}-\d{4}\b/g, '')
+        .replace(/^\s*(Mr\.?|Ms\.?|Mrs\.?|Dr\.?)\s*/i, '')
+        .trim()
+    )
+    .filter(Boolean);
+}
+
 async function fetchAmfiMetadataMap() {
   const map = new Map();
   try {
@@ -150,7 +191,6 @@ async function fetchAmfiMetadataMap() {
     const text = await res.text();
     const lines = text.split(/\r?\n/);
     let currentFundHouse = '';
-
     for (const rawLine of lines) {
       const line = rawLine.trim();
       if (!line) continue;
@@ -169,12 +209,7 @@ async function fetchAmfiMetadataMap() {
       const dateIdx = parts.length >= 8 ? 7 : 5;
       const navVal = parseFloat(parts[navIdx]);
       const navDate = (parts[dateIdx] || '').trim();
-      const entry = {
-        schemeCode,
-        fundHouse: currentFundHouse,
-        latestNav: Number.isNaN(navVal) ? null : navVal,
-        latestNavDate: navDate
-      };
+      const entry = { schemeCode, fundHouse: currentFundHouse, latestNav: Number.isNaN(navVal) ? null : navVal, latestNavDate: navDate };
       if (isin1 && isin1.startsWith('INF')) map.set(isin1, entry);
       if (isin2 && isin2.startsWith('INF') && !map.has(isin2)) map.set(isin2, entry);
     }
@@ -191,13 +226,14 @@ function parseMfapiDate(ddmmyyyy) {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-async function fetchFromFinApi(isin, startDate, endDate, retries = 5, delayMs = 400) {
+async function fetchFromFinApi(isin, startDate, endDate, retries = 5, delayMs = 500) {
   const url = `https://finapi.upvaly.com/api/mf/isin/${isin}/nav?startDate=${startDate}&endDate=${endDate}`;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { headers: finApiHeaders() });
       if (res.status === 429 || res.status >= 500) {
-        await sleep(delayMs * (attempt + 1));
+        const retryAfter = parseInt(res.headers.get('retry-after') || '0', 10);
+        await sleep(retryAfter > 0 ? retryAfter * 1000 : delayMs * (attempt + 1));
         continue;
       }
       if (!res.ok) return null;
@@ -215,6 +251,146 @@ async function fetchFromFinApi(isin, startDate, endDate, retries = 5, delayMs = 
     }
   }
   return null;
+}
+
+async function fetchProDetails(isin, retries = 5, delayMs = 600) {
+  if (!FINAPI_API_KEY) return null;
+  const url = `https://finapi.upvaly.com/api/mf/isin/${isin}`;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, { headers: finApiHeaders() });
+      if (res.status === 429 || res.status >= 500) {
+        const retryAfter = parseInt(res.headers.get('retry-after') || '0', 10);
+        await sleep(retryAfter > 0 ? (retryAfter * 1000 + 250) : delayMs * (attempt + 1));
+        continue;
+      }
+      if (!res.ok) return null;
+      const json = await res.json();
+      if (json.status !== 'success' || !json.data) return null;
+      return normalizeProDetails(json.data);
+    } catch {
+      if (attempt === retries) return null;
+      await sleep(delayMs * (attempt + 1));
+    }
+  }
+  return null;
+}
+
+function normalizeProDetails(d) {
+  const expenseRatio = roundNum(parseCleanNumber(d.totalExpensesRatio ?? d.expenseRatio), 2);
+  let aumCr = parseCleanNumber(d.aum);
+  if (aumCr === null && d.averageAumForQuarter !== undefined) {
+    const qVal = parseCleanNumber(d.averageAumForQuarter);
+    if (qVal !== null) aumCr = /lakh/i.test(d.averageAumUnit || '') ? qVal / 100 : qVal;
+  }
+  aumCr = roundNum(aumCr, 0);
+
+  const managers = cleanManagersList(d.schemeFundManagers);
+  const managerShort = managers.length > 1 ? `${managers[0]} +${managers.length - 1}` : (managers[0] || '');
+
+  const rawBroaderSectors = d.sectorClassificationWeightage?.broaderSector;
+  const rawSectors = Array.isArray(rawBroaderSectors) && rawBroaderSectors.length > 0
+    ? rawBroaderSectors.map((s) => ({ name: s.name, w: roundNum(parseCleanNumber(s.weightage), 2), chg: roundNum(parseCleanNumber(s.change1M), 2) }))
+    : (Array.isArray(d.sectors) ? d.sectors.map((s) => ({ name: s.sector || s.name, w: roundNum(parseCleanNumber(s.weightage), 2), chg: roundNum(parseCleanNumber(s.change1M), 2) })) : []);
+  const sectors = rawSectors.filter((s) => s.name && s.w !== null && s.w > 0).sort((a, b) => b.w - a.w).slice(0, 12);
+
+  const rawHoldings = Array.isArray(d.holdings) ? d.holdings : [];
+  const holdings = rawHoldings
+    .map((h) => ({
+      isin: (h.isin || '').trim(),
+      name: (h.displayName || h.name || '').replace(/[£*]+$/g, '').trim(),
+      sector: h.sectorClassification?.broaderSector || h.sector || '',
+      cap: h.categorization || '',
+      cat: h.category || '',
+      w: roundNum(parseCleanNumber(h.weightage), 2),
+      chg: roundNum(parseCleanNumber(h.change1M), 2)
+    }))
+    .filter((h) => h.name && h.w !== null && h.w > 0)
+    .sort((a, b) => b.w - a.w);
+
+  const f = d.fundamentals || {};
+  const aa = d.portfolio?.assetAllocation || {};
+  const mc = d.portfolio?.marketCapWeightage || {};
+  const conc = d.portfolio?.concentration || {};
+
+  return {
+    summary: {
+      expenseRatio,
+      aumCr,
+      turnover: roundNum(parseCleanNumber(d.portfolioTurnover), 1),
+      pe: roundNum(parseCleanNumber(f.pe), 2),
+      pb: roundNum(parseCleanNumber(f.pb), 2),
+      fundManager: managerShort,
+      holdingsCount: conc.numberOfHoldings ?? (holdings.length || null),
+      fundHouse: d.fundHouse || d.companyName || ''
+    },
+    portfolio: {
+      asOf: d.holdingsAsOf || d.portfolioAsOf || '',
+      expenseRatio,
+      expenseRatioAsOf: d.expenseRatioAsOf || '',
+      aumCr,
+      turnover: roundNum(parseCleanNumber(d.portfolioTurnover), 1),
+      exitLoad: d.exitLoadMessage || '',
+      riskLevel: d.schemeRisk || '',
+      minAmt: parseCleanNumber(d.schemeMinAmt),
+      fundHouse: d.fundHouse || d.companyName || '',
+      inceptionDate: d.inceptionDate || '',
+      managers,
+      managerNote: d.fundManagerTypePrimaryComanageDescription || '',
+      fundamentals: {
+        pe: roundNum(parseCleanNumber(f.pe), 2),
+        catPe: roundNum(parseCleanNumber(f.categoryAveragePe), 2),
+        pb: roundNum(parseCleanNumber(f.pb), 2),
+        catPb: roundNum(parseCleanNumber(f.categoryAveragePb), 2),
+        roe: roundNum(parseCleanNumber(f.roe), 2),
+        catRoe: roundNum(parseCleanNumber(f.categoryAverageRoe), 2),
+        divYield: roundNum(parseCleanNumber(f.dividendYield), 2)
+      },
+      assetAllocation: {
+        equity: roundNum(parseCleanNumber(aa.equityAllocation), 2),
+        debt: roundNum(parseCleanNumber(aa.debtAllocation), 2),
+        cash: roundNum(parseCleanNumber(aa.cashAllocation), 2),
+        other: roundNum(parseCleanNumber(aa.otherAllocation), 2)
+      },
+      marketCap: {
+        large: roundNum(parseCleanNumber(mc.largeCap), 2),
+        mid: roundNum(parseCleanNumber(mc.midCap), 2),
+        small: roundNum(parseCleanNumber(mc.smallCap), 2),
+        other: roundNum(parseCleanNumber(mc.others), 2)
+      },
+      concentration: {
+        count: conc.numberOfHoldings ?? (holdings.length || null),
+        top5: roundNum(parseCleanNumber(conc.top5StocksWeight), 2),
+        top10: roundNum(parseCleanNumber(conc.top10StocksWeight), 2),
+        top3Sectors: roundNum(parseCleanNumber(conc.top3SectorWeight), 2)
+      },
+      sectors,
+      holdings
+    }
+  };
+}
+
+async function readLocalPortfolio(isin) {
+  try {
+    const p = JSON.parse(await fs.readFile(path.join(PORTFOLIOS_DIR, `${isin}.json`), 'utf8'));
+    const managers = Array.isArray(p.managers) ? p.managers : [];
+    const managerShort = managers.length > 1 ? `${managers[0]} +${managers.length - 1}` : (managers[0] || '');
+    return {
+      summary: {
+        expenseRatio: p.expenseRatio ?? null,
+        aumCr: p.aumCr ?? null,
+        turnover: p.turnover ?? null,
+        pe: p.fundamentals?.pe ?? null,
+        pb: p.fundamentals?.pb ?? null,
+        fundManager: managerShort,
+        holdingsCount: p.concentration?.count ?? (p.holdings?.length || null),
+        fundHouse: p.fundHouse || ''
+      },
+      portfolio: p
+    };
+  } catch {
+    return null;
+  }
 }
 
 async function fetchFromMfApi(schemeCode, startDate, retries = 3, delayMs = 400) {
@@ -254,7 +430,6 @@ async function readLocalCachedNav(isin) {
   }
 }
 
-// Risk Metrics (Ulcer Index & Max Drawdown) for any horizon
 function getRiskMetrics(sortedNavs, targetYears) {
   if (!sortedNavs || sortedNavs.length < 2) return { ulcerIndex: null, maxDd: null };
   const oldest = new Date(sortedNavs[0].navDate);
@@ -265,7 +440,6 @@ function getRiskMetrics(sortedNavs, targetYears) {
   let maxNavSoFar = sortedNavs[0].nav;
   let squaredDrawdownsSum = 0;
   let maxDd = 0;
-
   for (let i = 0; i < sortedNavs.length; i++) {
     const nav = sortedNavs[i].nav;
     if (nav > maxNavSoFar) maxNavSoFar = nav;
@@ -274,7 +448,6 @@ function getRiskMetrics(sortedNavs, targetYears) {
     if (ddMag > maxDd) maxDd = ddMag;
     squaredDrawdownsSum += pctDd * pctDd;
   }
-
   return { ulcerIndex: Math.sqrt(squaredDrawdownsSum / sortedNavs.length), maxDd };
 }
 
@@ -290,12 +463,8 @@ function calculateCagrFromNav(sortedNavs, years) {
   let minDiff = Math.abs(new Date(closest.navDate).getTime() - targetTime);
   for (let i = 1; i < sortedNavs.length; i++) {
     const diff = Math.abs(new Date(sortedNavs[i].navDate).getTime() - targetTime);
-    if (diff < minDiff) {
-      minDiff = diff;
-      closest = sortedNavs[i];
-    }
+    if (diff < minDiff) { minDiff = diff; closest = sortedNavs[i]; }
   }
-
   const actualDays = (newestDate.getTime() - new Date(closest.navDate).getTime()) / (1000 * 60 * 60 * 24);
   if (Math.abs(actualDays - years * 365) > 30) return null;
 
@@ -344,22 +513,16 @@ function calculateConsistencyScore(alignedSeries, windowYears) {
   return (winCount / totalWindows) * 100;
 }
 
-// Compute both Sharpe and Sortino ratios for a given horizon (3Y, 5Y, or 7Y)
 function calculateSharpeAndSortino(sortedNavs, years, riskFreeRatePercent = 6.0) {
   if (!sortedNavs || sortedNavs.length < years * 240 - 20) return { sharpe: null, sortino: null };
-
   const endDateMs = new Date(sortedNavs[sortedNavs.length - 1].navDate).getTime();
   const startDateMs = endDateMs - years * 365 * 24 * 60 * 60 * 1000;
   const startIndex = sortedNavs.findIndex((d) => new Date(d.navDate).getTime() >= startDateMs);
-  if (startIndex === -1 || sortedNavs.length - startIndex < years * 240 - 40) {
-    return { sharpe: null, sortino: null };
-  }
+  if (startIndex === -1 || sortedNavs.length - startIndex < years * 240 - 40) return { sharpe: null, sortino: null };
 
   const subset = sortedNavs.slice(startIndex);
   const dailyReturns = [];
-  for (let i = 1; i < subset.length; i++) {
-    dailyReturns.push((subset[i].nav - subset[i - 1].nav) / subset[i - 1].nav);
-  }
+  for (let i = 1; i < subset.length; i++) dailyReturns.push((subset[i].nav - subset[i - 1].nav) / subset[i - 1].nav);
   const n = dailyReturns.length;
   if (n < 100) return { sharpe: null, sortino: null };
 
@@ -376,23 +539,22 @@ function calculateSharpeAndSortino(sortedNavs, years, riskFreeRatePercent = 6.0)
     }
   }
   const downsideDevAnnualized = Math.sqrt(sumSquaredDownside / n) * Math.sqrt(250);
-
   const firstNav = subset[0].nav;
   const lastNav = subset[subset.length - 1].nav;
   const actualDays = (new Date(subset[subset.length - 1].navDate).getTime() - new Date(subset[0].navDate).getTime()) / (1000 * 60 * 60 * 24);
   const annualizedReturn = (Math.pow(lastNav / firstNav, 365 / actualDays) - 1) * 100;
 
-  const sharpe = stdDevAnnualized === 0 ? null : (annualizedReturn - riskFreeRatePercent) / (stdDevAnnualized * 100);
-  const sortino = downsideDevAnnualized === 0 ? null : (annualizedReturn - riskFreeRatePercent) / (downsideDevAnnualized * 100);
-
-  return { sharpe, sortino };
+  return {
+    sharpe: stdDevAnnualized === 0 ? null : (annualizedReturn - riskFreeRatePercent) / (stdDevAnnualized * 100),
+    sortino: downsideDevAnnualized === 0 ? null : (annualizedReturn - riskFreeRatePercent) / (downsideDevAnnualized * 100)
+  };
 }
 
 function computeRanks(funds) {
   const ranksMap = {};
   for (const metric of METRICS_IDS) {
-    const valid = funds.filter((f) => f[metric] !== null && !Number.isNaN(f[metric]));
-    const isLowerBetter = metric.startsWith('ulcer') || metric.startsWith('maxDd');
+    const valid = funds.filter((f) => f[metric] !== null && f[metric] !== undefined && !Number.isNaN(f[metric]));
+    const isLowerBetter = metric.startsWith('ulcer') || metric.startsWith('maxDd') || metric === 'expenseRatio';
     valid.sort((a, b) => (isLowerBetter ? a[metric] - b[metric] : b[metric] - a[metric]));
 
     const map = new Map();
@@ -403,11 +565,10 @@ function computeRanks(funds) {
     }
     ranksMap[metric] = { total: valid.length, map };
   }
-
   for (const f of funds) {
     f.ranks = {};
     for (const metric of METRICS_IDS) {
-      f.ranks[metric] = f[metric] !== null && !Number.isNaN(f[metric])
+      f.ranks[metric] = f[metric] !== null && f[metric] !== undefined && !Number.isNaN(f[metric])
         ? { rank: ranksMap[metric].map.get(f.isin), total: ranksMap[metric].total }
         : null;
     }
@@ -418,15 +579,14 @@ function computeMedians(funds) {
   const medians = {};
   for (const metric of METRICS_IDS) {
     const vals = funds
-      .filter((f) => !f.isBenchmark && f[metric] !== null && !Number.isNaN(f[metric]))
+      .filter((f) => !f.isBenchmark && f[metric] !== null && f[metric] !== undefined && !Number.isNaN(f[metric]))
       .map((f) => f[metric])
       .sort((a, b) => a - b);
-    if (vals.length === 0) {
-      medians[metric] = null;
-    } else {
+    if (vals.length === 0) medians[metric] = null;
+    else {
       const mid = Math.floor(vals.length / 2);
       const med = vals.length % 2 === 0 ? (vals[mid - 1] + vals[mid]) / 2 : vals[mid];
-      medians[metric] = roundNum(med, 2);
+      medians[metric] = roundNum(med, metric === 'aumCr' ? 0 : 2);
     }
   }
   return medians;
@@ -488,18 +648,22 @@ async function main() {
   const startTime = Date.now();
   const args = process.argv.slice(2);
   const fromCache = args.includes('--from-cache');
+  const enrichPro = args.includes('--enrich-pro') || (!fromCache && Boolean(FINAPI_API_KEY));
+  const skipExistingPortfolios = args.includes('--skip-existing');
   const onlyIdx = args.indexOf('--only');
   const onlyFilter = onlyIdx !== -1 ? (args[onlyIdx + 1] || '').toLowerCase() : null;
 
   await fs.mkdir(CATEGORIES_DIR, { recursive: true });
   await fs.mkdir(NAVS_DIR, { recursive: true });
+  await fs.mkdir(PORTFOLIOS_DIR, { recursive: true });
+
+  console.log(`Mode: NAVs=${fromCache ? 'cache' : 'live'}, ProDetails=${enrichPro && FINAPI_API_KEY ? 'live (Pro key active)' : 'local cache'}`);
 
   const amfiRaw = await fs.readFile(AMFI_JSON_PATH, 'utf8');
   const categoriesMap = JSON.parse(amfiRaw);
 
   const today = new Date();
   const endDateStr = today.toISOString().split('T')[0];
-
   const makeCutoff = (yearsBack) => {
     const d = new Date(today);
     d.setFullYear(d.getFullYear() - yearsBack);
@@ -511,49 +675,64 @@ async function main() {
 
   const amfiMetaMap = fromCache ? new Map() : await fetchAmfiMetadataMap();
   const navMemoryCache = new Map();
-  let finApiHits = 0;
-  let mfApiFallbacks = 0;
-  let cacheHits = 0;
-  let failedFetches = 0;
+  const proMemoryCache = new Map();
+  let finApiNavHits = 0, mfApiFallbacks = 0, navCacheHits = 0, proLiveHits = 0, proCacheHits = 0, failedNavs = 0;
 
   async function getNavHistory(isin) {
     if (navMemoryCache.has(isin)) return navMemoryCache.get(isin);
-
     let navs = null;
     if (fromCache) {
       navs = await readLocalCachedNav(isin);
-      if (navs) cacheHits++;
-      else failedFetches++;
+      if (navs) navCacheHits++;
+      else failedNavs++;
     } else {
       navs = await fetchFromFinApi(isin, fetchStartStr, endDateStr);
-      if (navs && navs.length > 0) {
-        finApiHits++;
-      } else {
+      if (navs && navs.length > 0) finApiNavHits++;
+      else {
         const meta = amfiMetaMap.get(isin);
         navs = await fetchFromMfApi(meta?.schemeCode, fetchStartStr);
         if (navs && navs.length > 0) mfApiFallbacks++;
-        else failedFetches++;
+        else failedNavs++;
       }
-      if (navs && navs.length > 0) {
-        await writeCompactNavFile(isin, navs);
-      }
+      if (navs && navs.length > 0) await writeCompactNavFile(isin, navs);
     }
-
     navMemoryCache.set(isin, navs);
     return navs;
   }
 
-  // 1. Pre-compute the 4 Direct-Plan Index Fund benchmarks in exact order
-  console.log(`\nComputing ${OVERLAY_BENCHMARKS.length} Direct-Plan Index Fund benchmarks (${fromCache ? 'from cache' : 'live'})...`);
+  async function getProData(isin) {
+    if (proMemoryCache.has(isin)) return proMemoryCache.get(isin);
+    let pro = null;
+    if (skipExistingPortfolios) {
+      pro = await readLocalPortfolio(isin);
+      if (pro) { proCacheHits++; proMemoryCache.set(isin, pro); return pro; }
+    }
+    if (enrichPro && FINAPI_API_KEY) {
+      pro = await fetchProDetails(isin);
+      if (pro) {
+        proLiveHits++;
+        await fs.writeFile(path.join(PORTFOLIOS_DIR, `${isin}.json`), JSON.stringify(pro.portfolio));
+      } else {
+        pro = await readLocalPortfolio(isin);
+        if (pro) proCacheHits++;
+      }
+    } else {
+      pro = await readLocalPortfolio(isin);
+      if (pro) proCacheHits++;
+    }
+    proMemoryCache.set(isin, pro);
+    return pro;
+  }
+
+  // 1. Pre-compute the 4 Direct-Plan Index Fund benchmarks
+  console.log(`\nComputing ${OVERLAY_BENCHMARKS.length} benchmarks...`);
   const precomputedBenchmarks = [];
   const benchmarkByIsin = new Map();
 
   for (const b of OVERLAY_BENCHMARKS) {
     const navs = await getNavHistory(b.isin);
-    if (!navs || navs.length === 0) {
-      console.warn(`  [WARN] Benchmark unavailable: ${b.shortName} (${b.isin})`);
-      continue;
-    }
+    if (!navs || navs.length === 0) continue;
+    const pro = await getProData(b.isin);
     const metrics = computeMetricsForNavs(navs, null, dateCutoffs);
     const meta = amfiMetaMap.get(b.isin);
     const newest = navs[navs.length - 1];
@@ -566,26 +745,41 @@ async function main() {
       inceptionStr: formatDateString(navs[0].navDate),
       latestNav: roundNum(newest.nav, 4),
       latestNavDate: newest.navDate,
-      fundHouse: meta?.fundHouse || '',
+      fundHouse: pro?.summary.fundHouse || meta?.fundHouse || '',
       schemeCode: meta?.schemeCode || '',
+      expenseRatio: pro?.summary.expenseRatio ?? null,
+      aumCr: pro?.summary.aumCr ?? null,
+      fundManager: pro?.summary.fundManager || '',
       isBenchmark: true,
       ...metrics
     };
     precomputedBenchmarks.push(obj);
     benchmarkByIsin.set(b.isin, obj);
-    console.log(`  [OK] ${b.shortName}: ${navs.length} days (5Y CAGR: ${obj.cagr5y}%)`);
-    if (!fromCache) await sleep(120);
+    console.log(`  [OK] ${b.shortName}: TER=${obj.expenseRatio ?? 'NA'}%, AUM=₹${obj.aumCr ?? 'NA'}Cr`);
+    if (enrichPro && FINAPI_API_KEY) await sleep(280);
   }
-
   await fs.writeFile(path.join(PUBLIC_DATA_DIR, 'benchmarks.json'), JSON.stringify(precomputedBenchmarks, null, 2));
 
-  // 2. Process all categories
+  // 2. Process categories
   const allCategoryNames = Object.keys(categoriesMap).sort();
   const targetCategories = onlyFilter
     ? allCategoryNames.filter((c) => c.toLowerCase().includes(onlyFilter))
     : allCategoryNames;
 
-  const concurrencyLimit = fromCache ? 12 : 3;
+  // Preserve existing manifest entries if running --only
+  const existingManifestMap = new Map();
+  if (onlyFilter) {
+    try {
+      const prev = JSON.parse(await fs.readFile(path.join(PUBLIC_DATA_DIR, 'manifest.json'), 'utf8'));
+      for (const c of prev.categories || []) existingManifestMap.set(c.slug, c);
+    } catch {}
+  }
+
+  // Respect Pro rate limits (~200 req/min max -> batch of 3 every 1000ms = 180 req/min safe ceiling)
+  const needsLivePro = enrichPro && Boolean(FINAPI_API_KEY);
+  const concurrencyLimit = needsLivePro ? 3 : (fromCache ? 12 : 3);
+  const batchDelayMs = needsLivePro ? 950 : (fromCache ? 0 : 120);
+
   const manifestCategories = [];
 
   for (const category of targetCategories) {
@@ -595,14 +789,16 @@ async function main() {
     const benchmarkNavs = await getNavHistory(benchmark.isin);
     const benchMetrics = benchmarkByIsin.get(benchmark.isin);
 
+    console.log(`Processing "${catMeta.displayName}" (${funds.length} funds)...`);
     const results = [];
+
     for (let i = 0; i < funds.length; i += concurrencyLimit) {
       const batch = funds.slice(i, i + concurrencyLimit);
       const batchResults = await Promise.all(
         batch.map(async (fund) => {
           const navs = await getNavHistory(fund.isin);
           if (!navs || navs.length === 0) return null;
-
+          const pro = await getProData(fund.isin);
           const metrics = computeMetricsForNavs(navs, benchmarkNavs, dateCutoffs);
           const meta = amfiMetaMap.get(fund.isin);
           const newest = navs[navs.length - 1];
@@ -615,20 +811,26 @@ async function main() {
             inceptionStr: formatDateString(navs[0].navDate),
             latestNav: roundNum(newest.nav, 4),
             latestNavDate: newest.navDate,
-            fundHouse: meta?.fundHouse || '',
+            fundHouse: pro?.summary.fundHouse || meta?.fundHouse || '',
             schemeCode: meta?.schemeCode || '',
+            expenseRatio: pro?.summary.expenseRatio ?? null,
+            aumCr: pro?.summary.aumCr ?? null,
+            turnover: pro?.summary.turnover ?? null,
+            pe: pro?.summary.pe ?? null,
+            pb: pro?.summary.pb ?? null,
+            fundManager: pro?.summary.fundManager || '',
+            holdingsCount: pro?.summary.holdingsCount ?? null,
             ...metrics
           };
         })
       );
       results.push(...batchResults.filter(Boolean));
-      if (!fromCache && i + concurrencyLimit < funds.length) await sleep(120);
+      if (batchDelayMs > 0 && i + concurrencyLimit < funds.length) await sleep(batchDelayMs);
     }
 
     computeRanks(results);
     const medians = computeMedians(results);
 
-    // Calculate how many funds beat the category's default benchmark over 5Y
     const benchCagr5y = benchMetrics?.cagr5y ?? null;
     let beatBenchmark5y = null;
     if (benchCagr5y !== null) {
@@ -663,7 +865,7 @@ async function main() {
 
     await fs.writeFile(path.join(CATEGORIES_DIR, `${catMeta.slug}.json`), JSON.stringify(categoryPayload));
 
-    manifestCategories.push({
+    const entry = {
       name: category,
       displayName: catMeta.displayName,
       group: catMeta.group,
@@ -676,24 +878,27 @@ async function main() {
       medianCagr3y: medians.cagr3y,
       medianCagr5y: medians.cagr5y,
       beatBenchmark5y
-    });
+    };
+    manifestCategories.push(entry);
+    existingManifestMap.set(catMeta.slug, entry);
   }
 
-  // Sort manifest categories by investor popularity order
-  manifestCategories.sort((a, b) => a.popularityRank - b.popularityRank || a.displayName.localeCompare(b.displayName));
+  const finalCategories = onlyFilter
+    ? Array.from(existingManifestMap.values())
+    : manifestCategories;
+  finalCategories.sort((a, b) => a.popularityRank - b.popularityRank || a.displayName.localeCompare(b.displayName));
 
   const manifest = {
     updatedAt: new Date().toISOString(),
-    dataSource: 'AMFI Public NAV Disclosures (Direct Plan Growth Schemes)',
-    totalCategories: manifestCategories.length,
-    totalFunds: manifestCategories.reduce((sum, c) => sum + c.count, 0),
-    categories: manifestCategories
+    dataSource: 'AMFI Public NAV Disclosures + FinAPI Pro Portfolio Data',
+    totalCategories: finalCategories.length,
+    totalFunds: finalCategories.reduce((sum, c) => sum + c.count, 0),
+    categories: finalCategories
   };
   await fs.writeFile(path.join(PUBLIC_DATA_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2));
 
-  // Build compact global fund search index
   const globalFundMap = new Map();
-  for (const cat of manifestCategories) {
+  for (const cat of finalCategories) {
     try {
       const catJson = JSON.parse(await fs.readFile(path.join(CATEGORIES_DIR, `${cat.slug}.json`), 'utf8'));
       for (const f of catJson.funds || []) {
@@ -705,19 +910,19 @@ async function main() {
             category: cat.displayName,
             slug: cat.slug,
             benchmarkIsin: cat.benchmarkIsin,
-            inceptionDate: f.inceptionDate
+            inceptionDate: f.inceptionDate,
+            expenseRatio: f.expenseRatio ?? null,
+            aumCr: f.aumCr ?? null
           });
         }
       }
-    } catch {
-      // ignore
-    }
+    } catch {}
   }
   const fundIndex = Array.from(globalFundMap.values()).sort((a, b) => a.name.localeCompare(b.name));
   await fs.writeFile(path.join(PUBLIC_DATA_DIR, 'fund-index.json'), JSON.stringify(fundIndex));
 
   const elapsedSec = ((Date.now() - startTime) / 1000).toFixed(1);
-  console.log(`\nDone in ${elapsedSec}s! Cache: ${cacheHits}, FinAPI: ${finApiHits}, mfapi.in: ${mfApiFallbacks}, Failed: ${failedFetches}`);
+  console.log(`\nDone in ${elapsedSec}s! NAVs(cache:${navCacheHits}, live:${finApiNavHits}, mfapi:${mfApiFallbacks}, fail:${failedNavs}) | Pro(live:${proLiveHits}, cache:${proCacheHits})`);
 }
 
 main().catch((err) => {
