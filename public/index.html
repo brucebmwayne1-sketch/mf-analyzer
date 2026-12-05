@@ -1,1123 +1,1892 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MF Analyzer — Indian Mutual Fund Quantitative Screener</title>
-    <meta name="description" content="Compare Direct Plan Growth Indian Mutual Funds across 1Y–10Y returns, 3Y/5Y rolling consistency, Sortino ratio, Ulcer Index, and Max Drawdown." />
-    <!-- Google Fonts -->
+<!DOCTYPE html>
+<html lang="en" class="dark antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YieldLens — Indian Mutual Fund Screener &amp; Analytics Terminal</title>
+    <meta name="description" content="Screen 770+ Direct Plan Growth Indian Mutual Funds by CAGR, Consistency, Sortino, Ulcer Index, and Max Drawdown — and deep-dive with Rolling Returns, SIP XIRR, Drawdown Stress Tests, Market Capture, and Correlation Matrix.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318181b'/%3E%3Cpath d='M14 43l12-12 8 8 16-20M40 19h10v10' fill='none' stroke='%2310b981' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+                    colors: {
+                        bgLight: '#fcfcfc',
+                        bgDark: '#09090b',
+                        cardLight: '#ffffff',
+                        cardDark: '#121214',
+                        brand: { 50: '#ecfdf5', 100: '#d1fae5', 400: '#34d399', 500: '#10b981', 600: '#059669', 900: '#064e3b', 950: '#022c22' }
+                    },
+                    boxShadow: {
+                        'fintech': '0 8px 30px rgba(0,0,0,0.04)',
+                        'fintech-dark': '0 8px 30px rgba(0,0,0,0.28)'
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-      :root {
-        --bg-color: #0f172a;
-        --surface-color: #1e293b;
-        --surface-color-light: #334155;
-        --primary-color: #3b82f6;
-        --primary-hover: #2563eb;
-        --text-primary: #f8fafc;
-        --text-secondary: #94a3b8;
-        --border-color: #334155;
-        --success-color: #34d399;
-        --danger-color: #f87171;
-      }
-      * { box-sizing: border-box; margin: 0; padding: 0; }
-      body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: var(--bg-color); color: var(--text-primary); min-height: 100vh; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-      #app { max-width: 1600px; margin: 0 auto; padding: 2rem; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
-      .header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1.25rem 2rem; background: var(--surface-color); border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 1.5rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2); }
-      .logo { display: flex; align-items: center; gap: 12px; }
-      .logo h1 { font-size: 1.35rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
-      .data-freshness { font-size: 0.78rem; color: var(--text-secondary); margin-left: 4px; }
-      .controls { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .sort-indicator { display: inline-block; width: 14px; text-align: center; transition: opacity 0.15s; opacity: 0; }
+        th:hover .sort-indicator, th[data-sort="asc"] .sort-indicator, th[data-sort="desc"] .sort-indicator { opacity: 1; }
 
-      select { appearance: none; background-color: #0f172a; color: var(--text-primary); border: 1px solid var(--border-color); padding: 0.65rem 2.25rem 0.65rem 1rem; border-radius: 8px; font-size: 0.9rem; font-family: 'Inter', sans-serif; font-weight: 500; cursor: pointer; outline: none; transition: all 0.2s; min-width: 280px; }
-      .select-wrapper { position: relative; }
-      .select-wrapper::after { content: '▼'; position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-size: 0.65rem; color: var(--text-secondary); pointer-events: none; }
-      select:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
-      select:disabled { opacity: 0.6; cursor: not-allowed; }
+        .bg-grid-pattern { background-image: radial-gradient(rgba(0,0,0,0.08) 1px, transparent 1px); background-size: 24px 24px; }
+        .dark .bg-grid-pattern { background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); }
 
-      .primary-btn { background-color: var(--primary-color); color: white; border: none; padding: 0.65rem 1.35rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif; }
-      .primary-btn:hover:not(:disabled) { background-color: var(--primary-hover); transform: translateY(-1px); }
-      .primary-btn:active:not(:disabled) { transform: translateY(0); }
-      .primary-btn:disabled { background-color: var(--surface-color-light); color: var(--text-secondary); cursor: not-allowed; border: 1px solid var(--border-color); }
+        /* Sticky Screener Table Columns */
+        #screener-table thead th { position: sticky; top: 0; z-index: 10; }
+        #screener-table th.sticky-col-check, #screener-table td.sticky-col-check {
+            position: sticky; left: 0; z-index: 20; width: 42px; min-width: 42px;
+        }
+        #screener-table th.sticky-col-name, #screener-table td.sticky-col-name {
+            position: sticky; left: 42px; z-index: 20; max-width: 310px;
+        }
+        #screener-table thead th.sticky-col-check, #screener-table thead th.sticky-col-name { z-index: 30; }
+        #screener-table td.sticky-col-name::after, #screener-table th.sticky-col-name::after {
+            content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 1px; background: rgba(0,0,0,0.06);
+        }
+        .dark #screener-table td.sticky-col-name::after, .dark #screener-table th.sticky-col-name::after {
+            background: rgba(255,255,255,0.06);
+        }
 
-      .secondary-btn { background: #0f172a; border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.65rem 1.35rem; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 0.9rem; }
-      .secondary-btn:hover { background: var(--surface-color-light); border-color: #475569; }
+        /* Analyzer sticky headers */
+        #workspace-analyzer thead th { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(8px); }
 
-      .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 5rem 2rem; background: var(--surface-color); border-radius: 12px; border: 1px dashed var(--border-color); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); }
-      .empty-icon { font-size: 2.75rem; margin-bottom: 1rem; opacity: 0.8; }
-      .empty-state h3 { font-size: 1.2rem; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-primary); }
-      .empty-state p { color: var(--text-secondary); max-width: 440px; font-size: 0.95rem; }
-
-      .loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; background: var(--surface-color); border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); }
-      .spinner { width: 36px; height: 36px; border: 3px solid rgba(255, 255, 255, 0.1); border-radius: 50%; border-top-color: var(--primary-color); animation: spin 0.8s ease-in-out infinite; margin-bottom: 1.25rem; }
-      @keyframes spin { to { transform: rotate(360deg); } }
-
-      .results-container { animation: fadeIn 0.25s ease-out; }
-      @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-      .table-header { margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
-      .table-header h2 { font-size: 1.35rem; margin-bottom: 0.2rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
-      .table-header p { color: var(--text-secondary); font-size: 0.9rem; }
-      .benchmark-meta { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem; }
-
-      .benchmark-toggles { display: none; margin-bottom: 1rem; gap: 0.6rem; flex-wrap: wrap; background: var(--surface-color); padding: 0.9rem 1.1rem; border-radius: 10px; border: 1px solid var(--border-color); align-items: center; }
-      .benchmark-toggles-title { width: 100%; color: var(--text-secondary); font-size: 0.82rem; font-weight: 600; margin-bottom: 0.15rem; }
-      .benchmark-chip { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.82rem; color: var(--text-secondary); background: #0f172a; border: 1px solid var(--border-color); padding: 5px 10px; border-radius: 6px; transition: all 0.15s; user-select: none; }
-      .benchmark-chip:hover { color: var(--text-primary); border-color: #475569; }
-      .benchmark-chip input { accent-color: var(--primary-color); cursor: pointer; }
-
-      .table-wrapper { overflow-x: auto; background: var(--surface-color); border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
-      table { width: 100%; border-collapse: collapse; white-space: nowrap; }
-      th, td { padding: 0.85rem 1.15rem; text-align: right; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
-
-      th:first-child, td:first-child {
-        text-align: left;
-        max-width: 340px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        position: sticky;
-        left: 0;
-        background: var(--surface-color);
-        z-index: 20;
-      }
-      th:first-child::after, td:first-child::after {
-        content: '';
-        position: absolute;
-        right: 0;
-        top: 0;
-        bottom: 0;
-        width: 1px;
-        background: var(--border-color);
-      }
-
-      th { background: #0f172a; color: var(--text-secondary); font-weight: 600; font-size: 0.725rem; text-transform: uppercase; letter-spacing: 0.05em; position: sticky; top: 0; z-index: 10; cursor: pointer; user-select: none; }
-      th:first-child { z-index: 30; background: #0f172a; }
-      th:hover { color: var(--text-primary); background: #162032; }
-
-      tbody tr { transition: background-color 0.15s; }
-      tbody tr:hover { background-color: #26334d; }
-      tbody tr:hover td:first-child { background-color: #26334d; }
-      tbody tr.benchmark-row { background-color: rgba(59, 130, 246, 0.08); }
-      tbody tr.benchmark-row td:first-child { background-color: #21304a; }
-
-      .fund-name { font-weight: 600; color: #60a5fa; font-size: 0.925rem; cursor: pointer; text-decoration: none; transition: color 0.2s; }
-      .fund-name:hover { color: #93c5fd; text-decoration: underline; }
-      .fund-inception { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.2rem; font-weight: 400; }
-
-      /* Clean unboxed metric numbers */
-      .positive { color: #34d399; font-weight: 600; }
-      .negative { color: #f87171; font-weight: 600; }
-      .neutral { color: #94a3b8; font-weight: 500; }
-
-      .value-container { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-      .th-content { display: flex; justify-content: flex-end; align-items: center; gap: 4px; }
-      .header-median { font-size: 0.7rem; color: var(--text-secondary); text-transform: none; margin-top: 2px; font-weight: 500; letter-spacing: normal; }
-
-      /* Modal Styles */
-      .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
-      .modal-overlay.active { opacity: 1; pointer-events: all; }
-      .modal-content { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 12px; width: 460px; max-width: 92%; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); transform: translateY(12px); transition: transform 0.2s; display: flex; flex-direction: column; }
-      .modal-overlay.active .modal-content { transform: translateY(0); }
-      .modal-header { padding: 1.15rem 1.35rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: #0f172a; border-radius: 12px 12px 0 0; }
-      .modal-header h3 { font-size: 1.1rem; font-weight: 600; margin: 0; color: var(--text-primary); }
-      .close-btn { background: none; border: none; color: var(--text-secondary); font-size: 1.35rem; cursor: pointer; line-height: 1; border-radius: 4px; padding: 2px 6px; }
-      .close-btn:hover { color: var(--text-primary); background: var(--surface-color-light); }
-      .modal-body { padding: 1.35rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; max-height: 60vh; overflow-y: auto; }
-      .filter-group { display: flex; flex-direction: column; gap: 0.4rem; }
-      .filter-group label { font-size: 0.825rem; font-weight: 600; color: var(--text-secondary); }
-      .filter-group select { min-width: 100%; padding: 0.5rem 2rem 0.5rem 0.75rem; border-color: var(--border-color); background-color: #0f172a; }
-      .modal-footer { padding: 1rem 1.35rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 0.75rem; background: #0f172a; border-radius: 0 0 12px 12px; }
-
-      /* X-Ray Modal Specific Styles */
-      #xrayModal .modal-content { width: 1000px; max-width: 95vw; height: 85vh; max-height: 820px; }
-      #xrayModal .modal-body { display: block; overflow-y: auto; flex: 1; padding: 0; }
-      .xray-tabs { display: flex; border-bottom: 1px solid var(--border-color); padding: 0 1.25rem; background: #0f172a; }
-      .xray-tab { background: none; border: none; padding: 0.85rem 1.25rem; color: var(--text-secondary); font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-size: 0.9rem; }
-      .xray-tab:hover { color: var(--text-primary); }
-      .xray-tab.active { color: #60a5fa; border-bottom-color: #3b82f6; }
-      .xray-tab-content { display: none; padding: 1.5rem; animation: fadeIn 0.2s ease; }
-      .xray-tab-content.active { display: block; }
-
-      .overview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-      @media (max-width: 768px) {
-        .overview-grid { grid-template-columns: 1fr; }
-        #app { padding: 1rem; }
-        .header { padding: 1rem 1.25rem; }
-        select { min-width: 220px; }
-      }
-      .overview-card { background: #0f172a; border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem; }
-      .overview-card h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.9rem; color: var(--text-primary); }
-      .kv-item { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.875rem; gap: 1rem; }
-      .kv-item:last-child { border-bottom: none; }
-      .kv-label { color: var(--text-secondary); }
-      .kv-val { font-weight: 600; color: var(--text-primary); text-align: right; }
-
-      /* Equity Curve Styles */
-      .timeframe-selector { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; justify-content: center; flex-wrap: wrap; }
-      .tf-btn { background: #0f172a; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 0.4rem 0.85rem; border-radius: 16px; font-size: 0.825rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
-      .tf-btn:hover { background: var(--surface-color-light); color: var(--text-primary); }
-      .tf-btn.active { background: var(--primary-color); color: #fff; border-color: var(--primary-color); font-weight: 600; }
-
-      .equity-stats { display: flex; gap: 1.25rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-      .equity-stat-card { background: #0f172a; border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem; flex: 1; min-width: 240px; }
-      .equity-stat-title { font-size: 0.775rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 6px; font-weight: 600; }
-      .equity-stat-val { font-size: 1.75rem; font-weight: 700; color: var(--text-primary); }
-      .equity-stat-cagr { font-size: 0.95rem; font-weight: 600; }
-
-      .dot-fund { width: 10px; height: 10px; border-radius: 50%; background: #10b981; display: inline-block; }
-      .dot-bench { width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; display: inline-block; }
-
-      .note { font-size: 0.8rem; color: var(--text-secondary); margin-top: 1rem; }
-
-      .disclaimer-footer { margin-top: 2.5rem; padding: 1.25rem 1.5rem; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 10px; font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6; }
-      .disclaimer-footer strong { color: var(--text-primary); }
-
-      ::-webkit-scrollbar { width: 6px; height: 6px; }
-      ::-webkit-scrollbar-track { background: transparent; }
-      ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-      ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(113,113,122,0.35); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(113,113,122,0.55); }
     </style>
-  </head>
-  <body>
-    <div id="app">
-      <header class="header">
-        <div class="logo">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="6" fill="#3B82F6"/><path d="M7 16L11 11L14 14L17 8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="8" r="1.5" fill="white"/></svg>
-          <div>
-            <h1>MF Analyzer</h1>
-            <div class="data-freshness" id="dataFreshness">Loading catalog...</div>
-          </div>
-        </div>
-        <div class="controls">
-          <div class="select-wrapper">
-            <select id="categorySelect">
-              <option value="">Select a category...</option>
-            </select>
-          </div>
-          <button id="analyzeBtn" class="primary-btn">Analyze</button>
-        </div>
-      </header>
+</head>
+<body class="bg-bgLight dark:bg-bgDark text-zinc-900 dark:text-zinc-50 min-h-screen flex flex-col transition-colors duration-200 selection:bg-brand-500/30 selection:text-brand-900 dark:selection:text-brand-100">
 
-      <main class="main-content">
-        <div class="loading-state" id="loadingState" style="display: none;">
-          <div class="spinner"></div>
-          <h3 id="loadingText">Loading category data...</h3>
-        </div>
-
-        <div class="results-container" id="resultsContainer" style="display: none;">
-          <div class="table-header">
-            <div>
-              <h2 id="resultsTitle">Analysis Results</h2>
-              <p id="resultsSubtext"></p>
-              <div class="benchmark-meta" id="benchmarkMeta"></div>
-            </div>
-            <div style="display: flex; gap: 0.75rem; align-items: center;">
-              <button id="exportCsvBtn" class="secondary-btn" style="display: none;">
-                <span style="display: flex; align-items: center; gap: 6px;">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                  Export CSV
-                </span>
-              </button>
-              <button id="openFilterBtn" class="secondary-btn">
-                <span style="display: flex; align-items: center; gap: 6px;">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
-                  <span id="filterBtnLabel">Filter Funds</span>
-                </span>
-              </button>
-            </div>
-          </div>
-
-          <div id="benchmarkToggles" class="benchmark-toggles">
-            <div class="benchmark-toggles-title">Overlay Index Fund Benchmarks (Direct Plan Growth):</div>
-          </div>
-
-          <div class="table-wrapper">
-            <table id="resultsTable">
-              <thead>
-                <tr>
-                  <th class="sortable" data-sort="name">
-                    <div class="th-content" style="justify-content: flex-start;"><span>Fund Name</span><span class="sort-arrow"></span></div>
-                  </th>
-                  <th class="sortable" data-sort="cagr1y">
-                    <div class="th-content"><span>1Y Return</span><span class="sort-arrow"></span></div>
-                    <div class="header-median" id="median-cagr1y"></div>
-                  </th>
-                  <th class="sortable" data-sort="cagr3y">
-                    <div class="th-content"><span>3Y Return</span><span class="sort-arrow"></span></div>
-                    <div class="header-median" id="median-cagr3y"></div>
-                  </th>
-                  <th class="sortable" data-sort="cagr5y">
-                    <div class="th-content"><span>5Y Return</span><span class="sort-arrow"></span></div>
-                    <div class="header-median" id="median-cagr5y"></div>
-                  </th>
-                  <th class="sortable" data-sort="cagr7y">
-                    <div class="th-content"><span>7Y Return</span><span class="sort-arrow"></span></div>
-                    <div class="header-median" id="median-cagr7y"></div>
-                  </th>
-                  <th class="sortable" data-sort="cagr10y">
-                    <div class="th-content"><span>10Y Return</span><span class="sort-arrow"></span></div>
-                    <div class="header-median" id="median-cagr10y"></div>
-                  </th>
-                  <th class="sortable" data-sort="consistency3y">
-                    <div class="th-content"><span>3Y Consist</span><span class="sort-arrow"></span></div>
-                    <div class="header-median" id="median-consistency3y"></div>
-                  </th>
-                  <th class="sortable" data-sort="consistency5y">
-                    <div class="th-content"><span>5Y Consist</span><span class="sort-arrow"></span></div>
-                    <div class="header-median" id="median-consistency5y"></div>
-                  </th>
-                  <th class="sortable" data-sort="sortino3y">
-                    <div class="th-content"><span>3Y Sortino</span><span class="sort-arrow"></span></div>
-                    <div class="header-median" id="median-sortino3y"></div>
-                  </th>
-                  <th class="sortable" data-sort="ulcerIndex3y">
-                    <div class="th-content"><span>3Y Ulcer Idx</span><span class="sort-arrow"></span></div>
-                    <div class="header-median" id="median-ulcerIndex3y"></div>
-                  </th>
-                  <th class="sortable" data-sort="ulcerIndex5y">
-                    <div class="th-content"><span>5Y Ulcer Idx</span><span class="sort-arrow"></span></div>
-                    <div class="header-median" id="median-ulcerIndex5y"></div>
-                  </th>
-                  <th class="sortable" data-sort="ulcerIndex7y">
-                    <div class="th-content"><span>7Y Ulcer Idx</span><span class="sort-arrow"></span></div>
-                    <div class="header-median" id="median-ulcerIndex7y"></div>
-                  </th>
-                  <th class="sortable" data-sort="maxDd5y">
-                    <div class="th-content"><span>5Y Max DD</span><span class="sort-arrow"></span></div>
-                    <div class="header-median" id="median-maxDd5y"></div>
-                  </th>
-                  <th class="sortable" data-sort="maxDd7y">
-                    <div class="th-content"><span>7Y Max DD</span><span class="sort-arrow"></span></div>
-                    <div class="header-median" id="median-maxDd7y"></div>
-                  </th>
-                </tr>
-              </thead>
-              <tbody id="tableBody"></tbody>
-            </table>
-          </div>
-          <p class="note">* Note: NA indicates the fund does not have sufficient historical data for the metric (3Y Consistency requires 5Y+ history; 5Y Consistency requires 7Y+ history). Ranks are computed among funds in the category with valid data. Max DD represents the magnitude of the largest peak-to-trough drawdown.</p>
-        </div>
-
-        <div class="empty-state" id="emptyState">
-          <div class="empty-icon">📊</div>
-          <h3>Select a Category</h3>
-          <p>Choose a mutual fund category from the top right to view instant quantitative analysis. Only Direct Plan Growth options are included.</p>
-        </div>
-      </main>
-
-      <footer class="disclaimer-footer">
-        <p><strong>Statutory Risk Warning:</strong> Mutual Fund investments are subject to market risks, read all scheme related documents carefully.</p>
-        <p style="margin-top: 0.4rem;"><strong>Disclaimer:</strong> This platform is strictly an independent quantitative data and educational screening tool. It is not registered with SEBI as an Investment Adviser (IA) or Research Analyst (RA), and nothing displayed constitutes financial advice, a recommendation, or a solicitation to buy, hold, or sell any mutual fund scheme. Past performance is not indicative of future returns. Historical NAV data is compiled from publicly disclosed AMFI records; category benchmarks use Direct-Plan Growth Index Mutual Funds as transparent public proxies and may differ slightly from official Total Return Index (TRI) values due to fund expenses and tracking error.</p>
-      </footer>
-    </div>
-
-    <!-- Filter Modal -->
-    <div id="filterModal" class="modal-overlay">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h3>Filter by Rank Percentile</h3>
-          <button id="closeFilterBtn" class="close-btn">&times;</button>
-        </div>
-        <div class="modal-body" id="filterBody"></div>
-        <div class="modal-footer">
-          <button id="resetFilterBtn" class="secondary-btn">Reset</button>
-          <button id="applyFilterBtn" class="primary-btn">Apply Filters</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- X-Ray Modal -->
-    <div id="xrayModal" class="modal-overlay">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h3 id="xrayFundName" style="font-size: 1.2rem;">Fund Name</h3>
-          <button id="closeXrayBtn" class="close-btn">&times;</button>
-        </div>
-        <div class="xray-tabs">
-          <button class="xray-tab active" data-target="xray-equity">Equity Curve</button>
-          <button class="xray-tab" data-target="xray-overview">Fund Summary</button>
-        </div>
-        <div class="modal-body">
-          <!-- Equity Curve Tab -->
-          <div id="xray-equity" class="xray-tab-content active">
-            <div id="xrayEquityLoader" style="display:flex; justify-content:center; padding: 3rem;">
-              <div class="spinner"></div>
-            </div>
-            <div id="xrayEquityData" style="display:none;">
-              <div class="timeframe-selector" id="equityTimeframes">
-                <button class="tf-btn" data-tf="3M">3M</button>
-                <button class="tf-btn" data-tf="6M">6M</button>
-                <button class="tf-btn" data-tf="1Y">1Y</button>
-                <button class="tf-btn" data-tf="2Y">2Y</button>
-                <button class="tf-btn active" data-tf="3Y">3Y</button>
-                <button class="tf-btn" data-tf="5Y">5Y</button>
-                <button class="tf-btn" data-tf="7Y">7Y</button>
-                <button class="tf-btn" data-tf="10Y">10Y</button>
-                <button class="tf-btn" data-tf="MAX">Since Inception</button>
-              </div>
-
-              <div class="equity-stats">
-                <div class="equity-stat-card">
-                  <div class="equity-stat-title"><span class="dot-fund"></span> <span id="statFundName">Fund Name</span></div>
-                  <div style="display: flex; align-items: baseline; gap: 8px;">
-                    <span id="statFundCagr" class="equity-stat-val positive">--%</span>
-                    <span id="statFundCagrLabel" class="equity-stat-cagr positive">(CAGR)</span>
-                  </div>
-                  <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;" id="statFundPeriod">For 3Y</div>
+    <!-- Glass Header -->
+    <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/80 dark:bg-bgDark/80 border-b border-zinc-200 dark:border-white/5 transition-colors duration-200">
+        <div class="max-w-[1520px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
+            <!-- Brand -->
+            <button onclick="switchWorkspace('screener')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                    <svg class="w-4 h-4 text-emerald-400 dark:text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
                 </div>
-                <div class="equity-stat-card">
-                  <div class="equity-stat-title"><span class="dot-bench"></span> <span id="statBenchTitle">BENCHMARK RETURN</span></div>
-                  <div style="display: flex; align-items: baseline; gap: 8px;">
-                    <span id="statBenchCagr" class="equity-stat-val neutral">--%</span>
-                    <span id="statBenchCagrLabel" class="equity-stat-cagr neutral">(CAGR)</span>
-                  </div>
-                  <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;" id="statBenchPeriod">For 3Y</div>
+                <div class="flex flex-col">
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-white leading-none">YieldLens</h1>
+                    <span id="data-freshness" class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">Loading catalog...</span>
                 </div>
-              </div>
+            </button>
 
-              <div style="position: relative; height: 350px; width: 100%;">
-                <canvas id="equityChart"></canvas>
-              </div>
-              <p style="text-align: center; color: var(--text-secondary); font-size: 0.8rem; margin-top: 1rem;">Growth of ₹100 Invested (Direct Plan Growth NAV)</p>
+            <!-- Workspace Switcher -->
+            <div class="flex p-1 bg-zinc-200/60 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10">
+                <button id="nav-screener" onclick="switchWorkspace('screener')" class="px-4 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-all">
+                    Screener
+                </button>
+                <button id="nav-analyzer" onclick="switchWorkspace('analyzer')" class="px-4 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all flex items-center gap-2">
+                    <span>Deep Analyzer</span>
+                    <span id="nav-compare-badge" class="hidden px-1.5 py-0.5 text-[11px] font-bold rounded-md bg-brand-500 text-white leading-none tabular-nums">0</span>
+                </button>
             </div>
-          </div>
 
-          <!-- Overview Tab -->
-          <div id="xray-overview" class="xray-tab-content">
-            <div class="overview-grid">
-              <div class="overview-card">
-                <h4>Scheme Profile</h4>
-                <div id="xraySchemeProfile"></div>
-              </div>
-              <div class="overview-card">
-                <h4>Performance & Risk Snapshot</h4>
-                <div id="xrayMetricsSnapshot"></div>
-              </div>
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2">
+                <button id="export-csv-btn" onclick="exportScreenerCsv()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-white/10 hover:bg-zinc-200 dark:hover:bg-white/15 text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span class="hidden sm:inline">CSV</span>
+                </button>
+                <button id="export-xlsx-btn" onclick="exportToExcel()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-white/10 hover:bg-zinc-200 dark:hover:bg-white/15 text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span class="hidden sm:inline">Excel</span>
+                </button>
+                <button id="theme-toggle" aria-label="Toggle Light/Dark Theme" class="p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-600 dark:text-zinc-400 transition-colors"></button>
             </div>
-          </div>
         </div>
-      </div>
+    </header>
+
+    <main class="flex-grow flex flex-col max-w-[1520px] w-full mx-auto px-4 sm:px-6 py-6 gap-6">
+
+        <!-- ========================================================= -->
+        <!-- WORKSPACE 1: CATEGORY SCREENER                            -->
+        <!-- ========================================================= -->
+        <section id="workspace-screener" class="flex flex-col gap-5 flex-grow">
+
+            <!-- Screener Control Bar -->
+            <div class="bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 p-4 sm:p-5 shadow-fintech dark:shadow-fintech-dark flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-grow">
+                    <div class="relative min-w-[260px] sm:min-w-[320px]">
+                        <select id="category-select" aria-label="Select Mutual Fund Category" class="w-full appearance-none pl-4 pr-10 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 cursor-pointer">
+                            <option value="">Select a mutual fund category...</option>
+                        </select>
+                        <svg class="w-4 h-4 text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+
+                    <div id="screener-search-wrap" class="relative hidden sm:w-64 lg:w-72">
+                        <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <input id="screener-search" type="text" placeholder="Filter by fund name..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand-500/50">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <!-- Selected funds action pill -->
+                    <div id="compare-action-bar" class="hidden items-center gap-2 bg-brand-500/10 border border-brand-500/30 rounded-xl pl-3 pr-1.5 py-1">
+                        <span id="compare-selected-count" class="text-xs font-semibold text-brand-600 dark:text-brand-400 tabular-nums">0 selected</span>
+                        <button onclick="launchCompareFromScreener()" class="px-3 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition-colors">
+                            Compare in Analyzer
+                        </button>
+                        <button onclick="clearScreenerSelection()" class="p-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white rounded-md" title="Clear selection">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+
+                    <button id="open-filter-btn" onclick="openFilterModal()" class="hidden items-center gap-2 px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 text-zinc-800 dark:text-zinc-200 font-semibold text-xs transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                        <span id="filter-btn-label">Rank Filters</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Screener Empty State -->
+            <div id="screener-empty" class="flex-grow flex flex-col items-center justify-center py-20 px-4 bg-grid-pattern rounded-[2rem] border border-zinc-200/70 dark:border-white/5">
+                <div class="bg-cardLight dark:bg-cardDark p-4 rounded-2xl shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 mb-5">
+                    <svg class="w-8 h-8 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"></path></svg>
+                </div>
+                <h2 class="text-xl font-bold text-zinc-900 dark:text-white tracking-tight mb-2">Screen Direct Plan Mutual Funds</h2>
+                <p class="text-sm text-zinc-500 dark:text-zinc-400 text-center max-w-md mb-6">Pick any category above to compare CAGRs, rolling consistency, Sortino, Ulcer Index, and drawdowns instantly. Click any fund to open its full Deep-Dive Terminal.</p>
+                <div id="quick-category-pills" class="flex flex-wrap justify-center gap-2 max-w-2xl"></div>
+            </div>
+
+            <!-- Screener Results Container -->
+            <div id="screener-results" class="hidden flex-col gap-4">
+                <!-- Category Meta + Benchmark Overlay Toggles -->
+                <div class="flex flex-col gap-3">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
+                        <div>
+                            <h2 id="screener-title" class="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white">Category</h2>
+                            <p id="screener-subtext" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5"></p>
+                        </div>
+                        <p id="screener-bench-meta" class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+                    </div>
+
+                    <!-- Overlay Benchmark Pills -->
+                    <div id="screener-benchmark-bar" class="bg-cardLight dark:bg-cardDark rounded-xl border border-zinc-200 dark:border-white/10 px-4 py-3 flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mr-1">Overlay Benchmarks:</span>
+                    </div>
+                </div>
+
+                <!-- Data Table Card -->
+                <div class="bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 shadow-fintech dark:shadow-fintech-dark overflow-hidden">
+                    <div class="overflow-x-auto max-h-[72vh]">
+                        <table id="screener-table" class="w-full border-collapse whitespace-nowrap text-sm tabular-nums">
+                            <thead>
+                                <tr class="bg-zinc-50 dark:bg-[#161618] text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-white/10">
+                                    <th class="sticky-col-check bg-zinc-50 dark:bg-[#161618] px-3 py-3.5 text-center">
+                                        <span class="sr-only">Compare</span>
+                                    </th>
+                                    <th class="sticky-col-name bg-zinc-50 dark:bg-[#161618] px-4 py-3.5 text-left cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none" data-col="name">
+                                        <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider">
+                                            <span>Fund Name</span>
+                                            <span class="sort-indicator text-[10px]">↕</span>
+                                        </div>
+                                        <div class="text-[11px] font-normal text-zinc-400 mt-0.5 normal-case tracking-normal">Click any fund for Deep-Dive</div>
+                                    </th>
+                                    <th class="px-4 py-3.5 text-right cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none" data-col="cagr1y">
+                                        <div class="flex items-center justify-end gap-1 text-[11px] font-bold uppercase tracking-wider"><span>1Y</span><span class="sort-indicator text-[10px]">↕</span></div>
+                                        <div class="text-[11px] font-medium text-zinc-400 mt-0.5" id="med-cagr1y"></div>
+                                    </th>
+                                    <th class="px-4 py-3.5 text-right cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none" data-col="cagr3y">
+                                        <div class="flex items-center justify-end gap-1 text-[11px] font-bold uppercase tracking-wider"><span>3Y</span><span class="sort-indicator text-[10px]">↕</span></div>
+                                        <div class="text-[11px] font-medium text-zinc-400 mt-0.5" id="med-cagr3y"></div>
+                                    </th>
+                                    <th class="px-4 py-3.5 text-right cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none" data-col="cagr5y">
+                                        <div class="flex items-center justify-end gap-1 text-[11px] font-bold uppercase tracking-wider"><span>5Y</span><span class="sort-indicator text-[10px]">↕</span></div>
+                                        <div class="text-[11px] font-medium text-zinc-400 mt-0.5" id="med-cagr5y"></div>
+                                    </th>
+                                    <th class="px-4 py-3.5 text-right cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none" data-col="cagr7y">
+                                        <div class="flex items-center justify-end gap-1 text-[11px] font-bold uppercase tracking-wider"><span>7Y</span><span class="sort-indicator text-[10px]">↕</span></div>
+                                        <div class="text-[11px] font-medium text-zinc-400 mt-0.5" id="med-cagr7y"></div>
+                                    </th>
+                                    <th class="px-4 py-3.5 text-right cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none" data-col="cagr10y">
+                                        <div class="flex items-center justify-end gap-1 text-[11px] font-bold uppercase tracking-wider"><span>10Y</span><span class="sort-indicator text-[10px]">↕</span></div>
+                                        <div class="text-[11px] font-medium text-zinc-400 mt-0.5" id="med-cagr10y"></div>
+                                    </th>
+                                    <th class="px-4 py-3.5 text-right cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none" data-col="consistency3y">
+                                        <div class="flex items-center justify-end gap-1 text-[11px] font-bold uppercase tracking-wider">
+                                            <span>3Y Consist</span>
+                                            <span class="info-tooltip text-zinc-400 cursor-help" data-tooltip="% of daily 3-year rolling windows where the fund beat its category benchmark (requires 5Y+ history)."><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+                                            <span class="sort-indicator text-[10px]">↕</span>
+                                        </div>
+                                        <div class="text-[11px] font-medium text-zinc-400 mt-0.5" id="med-consistency3y"></div>
+                                    </th>
+                                    <th class="px-4 py-3.5 text-right cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none" data-col="consistency5y">
+                                        <div class="flex items-center justify-end gap-1 text-[11px] font-bold uppercase tracking-wider">
+                                            <span>5Y Consist</span>
+                                            <span class="info-tooltip text-zinc-400 cursor-help" data-tooltip="% of daily 5-year rolling windows where the fund beat its category benchmark (requires 7Y+ history)."><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+                                            <span class="sort-indicator text-[10px]">↕</span>
+                                        </div>
+                                        <div class="text-[11px] font-medium text-zinc-400 mt-0.5" id="med-consistency5y"></div>
+                                    </th>
+                                    <th class="px-4 py-3.5 text-right cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none" data-col="sortino3y">
+                                        <div class="flex items-center justify-end gap-1 text-[11px] font-bold uppercase tracking-wider">
+                                            <span>3Y Sortino</span>
+                                            <span class="info-tooltip text-zinc-400 cursor-help" data-tooltip="Return above 6% risk-free rate per unit of downside volatility. Higher is better."><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+                                            <span class="sort-indicator text-[10px]">↕</span>
+                                        </div>
+                                        <div class="text-[11px] font-medium text-zinc-400 mt-0.5" id="med-sortino3y"></div>
+                                    </th>
+                                    <th class="px-4 py-3.5 text-right cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none" data-col="ulcerIndex3y">
+                                        <div class="flex items-center justify-end gap-1 text-[11px] font-bold uppercase tracking-wider">
+                                            <span>3Y Ulcer</span>
+                                            <span class="info-tooltip text-zinc-400 cursor-help" data-tooltip="Measures both depth and duration of drawdowns over 3 years. Lower is calmer and better."><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+                                            <span class="sort-indicator text-[10px]">↕</span>
+                                        </div>
+                                        <div class="text-[11px] font-medium text-zinc-400 mt-0.5" id="med-ulcerIndex3y"></div>
+                                    </th>
+                                    <th class="px-4 py-3.5 text-right cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none" data-col="ulcerIndex5y">
+                                        <div class="flex items-center justify-end gap-1 text-[11px] font-bold uppercase tracking-wider"><span>5Y Ulcer</span><span class="sort-indicator text-[10px]">↕</span></div>
+                                        <div class="text-[11px] font-medium text-zinc-400 mt-0.5" id="med-ulcerIndex5y"></div>
+                                    </th>
+                                    <th class="px-4 py-3.5 text-right cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none" data-col="ulcerIndex7y">
+                                        <div class="flex items-center justify-end gap-1 text-[11px] font-bold uppercase tracking-wider"><span>7Y Ulcer</span><span class="sort-indicator text-[10px]">↕</span></div>
+                                        <div class="text-[11px] font-medium text-zinc-400 mt-0.5" id="med-ulcerIndex7y"></div>
+                                    </th>
+                                    <th class="px-4 py-3.5 text-right cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none" data-col="maxDd5y">
+                                        <div class="flex items-center justify-end gap-1 text-[11px] font-bold uppercase tracking-wider">
+                                            <span>5Y Max DD</span>
+                                            <span class="info-tooltip text-zinc-400 cursor-help" data-tooltip="Largest peak-to-trough percentage drop over 5 years. Lower magnitude is better."><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+                                            <span class="sort-indicator text-[10px]">↕</span>
+                                        </div>
+                                        <div class="text-[11px] font-medium text-zinc-400 mt-0.5" id="med-maxDd5y"></div>
+                                    </th>
+                                    <th class="px-4 py-3.5 text-right cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none" data-col="maxDd7y">
+                                        <div class="flex items-center justify-end gap-1 text-[11px] font-bold uppercase tracking-wider"><span>7Y Max DD</span><span class="sort-indicator text-[10px]">↕</span></div>
+                                        <div class="text-[11px] font-medium text-zinc-400 mt-0.5" id="med-maxDd7y"></div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody id="screener-tbody" class="divide-y divide-zinc-100 dark:divide-white/5"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 px-1">NA indicates insufficient history for the period (3Y Consistency requires 5Y+; 5Y Consistency requires 7Y+). Ranks are calculated across funds in the category with valid data.</p>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- WORKSPACE 2: YIELDLENS DEEP-DIVE & COMPARE TERMINAL       -->
+        <!-- ========================================================= -->
+        <section id="workspace-analyzer" class="hidden flex-col gap-6 flex-grow">
+
+            <!-- Search & Selected Funds Header -->
+            <div class="relative w-full max-w-3xl mx-auto" id="search-container">
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <button onclick="switchWorkspace('screener')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        Back to Screener
+                    </button>
+                    <label class="cursor-pointer text-xs font-medium text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        Upload Custom Index CSV
+                        <input type="file" id="custom-index-upload" accept=".csv" class="hidden">
+                    </label>
+                </div>
+
+                <div class="relative flex items-center bg-cardLight dark:bg-cardDark rounded-2xl ring-1 ring-zinc-200 dark:ring-white/10 shadow-sm focus-within:ring-2 focus-within:ring-brand-500/50 transition-all">
+                    <svg class="absolute left-5 w-5 h-5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <input type="text" id="search-input" class="w-full pl-13 pr-5 py-3.5 bg-transparent border-0 text-zinc-900 dark:text-white placeholder-zinc-400 focus:ring-0 focus:outline-none text-sm sm:text-base font-medium" style="padding-left: 3.25rem;" placeholder="Add any direct fund to compare (e.g. Parag Parikh Flexi, Quant Small Cap)..." autocomplete="off">
+                </div>
+
+                <div id="suggestions" class="hidden absolute left-0 right-0 mt-2 bg-cardLight dark:bg-cardDark rounded-2xl shadow-xl ring-1 ring-zinc-200 dark:ring-white/10 z-50 overflow-hidden"></div>
+
+                <!-- Selected Funds Tags -->
+                <div id="selected-funds-tags" class="flex flex-wrap items-center justify-center gap-2 mt-4"></div>
+            </div>
+
+            <!-- Analyzer Empty State -->
+            <div id="analyzer-empty" class="flex-grow flex flex-col items-center justify-center py-20 px-4 bg-grid-pattern rounded-[2rem] border border-zinc-200/70 dark:border-white/5">
+                <div class="bg-cardLight dark:bg-cardDark p-4 rounded-2xl shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 mb-5">
+                    <svg class="w-8 h-8 text-zinc-400 dark:text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                </div>
+                <h2 class="text-xl font-bold text-zinc-900 dark:text-white tracking-tight mb-2">Build your deep-dive comparison</h2>
+                <p class="text-sm text-zinc-500 dark:text-zinc-400 text-center max-w-md">Search up to 7 direct funds above, or click any fund from the Screener to inspect SIP XIRR, Rolling Returns, Crash Drawdowns, Market Capture, and Correlations.</p>
+                <div class="mt-6 flex flex-wrap justify-center gap-2">
+                    <span class="px-3 py-1 bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 rounded-full text-xs font-medium border border-zinc-200 dark:border-white/10">SIP XIRR Simulator</span>
+                    <span class="px-3 py-1 bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 rounded-full text-xs font-medium border border-zinc-200 dark:border-white/10">Rolling Returns</span>
+                    <span class="px-3 py-1 bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 rounded-full text-xs font-medium border border-zinc-200 dark:border-white/10">Crash Stress Tests</span>
+                    <span class="px-3 py-1 bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 rounded-full text-xs font-medium border border-zinc-200 dark:border-white/10">Correlation Matrix</span>
+                </div>
+            </div>
+
+            <!-- Main YieldLens Analyzer Dashboard -->
+            <div id="dashboard" class="hidden flex-col bg-cardLight dark:bg-cardDark rounded-[2rem] shadow-fintech dark:shadow-fintech-dark ring-1 ring-zinc-200 dark:ring-white/10 overflow-hidden flex-grow relative min-h-[580px]">
+
+                <!-- Loading Overlay -->
+                <div id="chart-loading" class="absolute inset-0 bg-white/70 dark:bg-cardDark/75 z-20 hidden items-center justify-center backdrop-blur-sm">
+                    <div class="flex flex-col items-center gap-3">
+                        <div class="w-8 h-8 border-2 border-zinc-200 dark:border-zinc-800 border-t-brand-500 rounded-full animate-spin"></div>
+                        <span id="chart-loading-label" class="text-xs font-semibold tracking-wider uppercase text-zinc-500">Loading NAV History</span>
+                    </div>
+                </div>
+
+                <!-- Segmented Tabs & Benchmark Controls -->
+                <div class="flex flex-col gap-4 p-5 sm:p-7 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/50 dark:bg-[#161618]">
+                    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                        <!-- 5-Tab Segmented Control -->
+                        <div class="flex p-1 bg-zinc-200/60 dark:bg-black/40 rounded-xl overflow-x-auto scrollbar-hide ring-1 ring-zinc-900/5 dark:ring-white/5">
+                            <button id="btn-tab-performance" onclick="switchTab('performance')" class="px-5 py-2 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-all whitespace-nowrap">Overview</button>
+                            <button id="btn-tab-rolling" onclick="switchTab('rolling')" class="px-5 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Rolling</button>
+                            <button id="btn-tab-calendar" onclick="switchTab('calendar')" class="px-5 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Calendar</button>
+                            <button id="btn-tab-drawdown" onclick="switchTab('drawdown')" class="px-5 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Drawdowns</button>
+                            <button id="btn-tab-deepdive" onclick="switchTab('deepdive')" class="px-5 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Deepdive</button>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
+                            <label class="flex items-center justify-center gap-2 cursor-pointer text-sm font-semibold bg-white dark:bg-zinc-900 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-white/10 shadow-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+                                <input type="checkbox" id="nifty-toggle" checked class="rounded w-4 h-4 accent-emerald-500 cursor-pointer">
+                                <span>Benchmark</span>
+                            </label>
+                            <select id="benchmark-select" aria-label="Benchmark Index Fund" class="min-w-[230px] px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50"></select>
+                        </div>
+                    </div>
+
+                    <p id="history-scope-note" class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+
+                    <!-- Dynamic Tab Toolbars -->
+                    <div id="tools-performance" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p id="stat-date-range" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900/70 px-3 py-1.5 rounded-lg inline-flex w-fit tabular-nums">-</p>
+                        <div id="period-selectors" class="flex flex-wrap gap-1.5 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5"></div>
+                    </div>
+
+                    <div id="tools-rolling" class="hidden flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Continuous annualized performance across overlapping rolling windows</p>
+                        <div id="rolling-period-selectors" class="flex flex-wrap gap-1.5 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5"></div>
+                    </div>
+
+                    <div id="tools-calendar" class="hidden"><p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Discrete calendar year absolute returns</p></div>
+
+                    <div id="tools-drawdown" class="hidden flex-col gap-3 w-full">
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <span class="text-xs font-semibold text-zinc-400 w-24 shrink-0">Horizons</span>
+                            <div id="drawdown-horizon-selectors" class="flex gap-1.5 flex-wrap bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5"></div>
+                        </div>
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <span class="text-xs font-semibold text-zinc-400 w-24 shrink-0">Stress Tests</span>
+                            <div id="drawdown-crash-selectors" class="flex gap-1.5 flex-wrap bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5"></div>
+                        </div>
+                    </div>
+
+                    <div id="tools-deepdive" class="hidden"><p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Upside/Downside Market Capture, Pairwise Correlation Matrix, and Monthly Return Distribution</p></div>
+                </div>
+
+                <!-- Tab 1: Performance + SIP -->
+                <div id="view-performance" class="flex flex-col flex-grow">
+                    <div id="stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 p-5 sm:p-7 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/30 dark:bg-zinc-950/30"></div>
+                    <div class="flex-grow p-5 sm:p-7 w-full flex flex-col">
+                        <div class="relative w-full h-[390px]">
+                            <canvas id="equityChart"></canvas>
+                        </div>
+
+                        <div class="mt-10 pt-7 border-t border-zinc-200 dark:border-white/5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                                <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white">SIP Simulation</h3>
+                                <div class="flex items-center gap-3 bg-zinc-50 dark:bg-zinc-900/60 p-1.5 rounded-xl ring-1 ring-zinc-200 dark:ring-white/10">
+                                    <label for="sip-input" class="text-xs font-semibold text-zinc-500 pl-2.5">Monthly SIP:</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 font-medium text-sm">₹</span>
+                                        <input type="number" id="sip-input" value="10000" min="500" step="500" class="w-28 pl-7 pr-3 py-1.5 rounded-lg border-none bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white font-bold focus:ring-2 focus:ring-brand-500/50 focus:outline-none text-sm tabular-nums">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
+                                <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
+                                    <thead id="sip-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
+                                    <tbody id="sip-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Rolling Returns + Risk Ratios -->
+                <div id="view-rolling" class="hidden flex-col flex-grow p-5 sm:p-7">
+                    <div class="relative w-full h-[390px]">
+                        <canvas id="rollingChart"></canvas>
+                    </div>
+                    <div class="mt-8 overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
+                        <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
+                            <thead id="roll-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
+                            <tbody id="roll-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="mt-10 flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white">Risk-Adjusted Ratios</h3>
+                        <span class="text-xs font-semibold text-zinc-500 bg-zinc-100 dark:bg-zinc-800 px-3 py-1 rounded-md ring-1 ring-zinc-200 dark:ring-white/10">Rf = 6.5%</span>
+                    </div>
+                    <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
+                        <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
+                            <thead id="risk-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
+                            <tbody id="risk-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Calendar Year Heatmap -->
+                <div id="view-calendar" class="hidden flex-col flex-grow p-5 sm:p-7">
+                    <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
+                        <table class="w-full text-center text-sm whitespace-nowrap tabular-nums">
+                            <thead id="calendar-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
+                            <tbody id="calendar-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Drawdowns & Crash Tests -->
+                <div id="view-drawdown" class="hidden flex-col flex-grow p-5 sm:p-7">
+                    <div class="relative w-full h-[390px]">
+                        <canvas id="drawdownChart"></canvas>
+                    </div>
+                    <div class="mt-8 overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
+                        <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
+                            <thead id="dd-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
+                            <tbody id="dd-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 5: Deepdive -->
+                <div id="view-deepdive" class="hidden flex-col flex-grow p-5 sm:p-7">
+                    <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white mb-4">Market Capture</h3>
+                    <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10 mb-10">
+                        <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
+                            <thead id="capture-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
+                            <tbody id="capture-body"></tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white mb-4">Correlation Matrix</h3>
+                    <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10 mb-10">
+                        <table class="w-full text-center text-sm whitespace-nowrap tabular-nums">
+                            <thead id="corr-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
+                            <tbody id="corr-body"></tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white mb-4">Monthly Return Distribution</h3>
+                    <div class="relative w-full h-[380px] border border-zinc-200 dark:border-white/10 rounded-2xl p-4 bg-white dark:bg-zinc-900/30">
+                        <canvas id="histogramChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statutory SEBI & Non-Advisory Disclaimer Footer -->
+        <footer class="mt-auto pt-4">
+            <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/5 px-5 py-4 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                <p><strong class="text-zinc-800 dark:text-zinc-200">Statutory Risk Warning:</strong> Mutual Fund investments are subject to market risks, read all scheme related documents carefully.</p>
+                <p class="mt-1.5"><strong class="text-zinc-800 dark:text-zinc-200">Disclaimer:</strong> YieldLens is strictly an independent quantitative data and educational tool. It is not registered with SEBI as an Investment Adviser (IA) or Research Analyst (RA), and nothing displayed constitutes financial advice, a recommendation, or a solicitation to buy, hold, or sell any mutual fund scheme. Past performance is not indicative of future returns. Historical NAV data is compiled from publicly disclosed AMFI records; benchmarks use Direct-Plan Growth Index Mutual Funds as transparent public proxies and may differ slightly from official Total Return Index (TRI) values due to fund expenses and tracking error.</p>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Screener Percentile Filter Modal -->
+    <div id="filter-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#161618] flex items-center justify-between">
+                <h3 class="font-bold text-base text-zinc-900 dark:text-white">Filter by Category Rank Percentile</h3>
+                <button onclick="closeFilterModal()" class="p-1 text-zinc-400 hover:text-zinc-900 dark:hover:text-white rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="filter-modal-body" class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto"></div>
+            <div class="px-5 py-3.5 border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#161618] flex justify-end gap-2.5">
+                <button onclick="resetScreenerFilters()" class="px-4 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800">Reset</button>
+                <button onclick="applyScreenerFilters()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold">Apply Filters</button>
+            </div>
+        </div>
     </div>
+
+    <!-- Global Tooltip & Toast Container -->
+    <div id="global-tooltip" class="fixed z-[100] max-w-xs p-3 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs rounded-xl shadow-xl font-medium pointer-events-none opacity-0 transition-opacity duration-150 border border-white/10 dark:border-zinc-200 leading-relaxed" style="left:-999px;top:-999px;"></div>
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5"></div>
 
     <script>
-      const categorySelect = document.getElementById('categorySelect');
-      const analyzeBtn = document.getElementById('analyzeBtn');
-      const emptyState = document.getElementById('emptyState');
-      const loadingState = document.getElementById('loadingState');
-      const resultsContainer = document.getElementById('resultsContainer');
-      const tableBody = document.getElementById('tableBody');
-      const resultsTitle = document.getElementById('resultsTitle');
-      const resultsSubtext = document.getElementById('resultsSubtext');
-      const benchmarkMeta = document.getElementById('benchmarkMeta');
-      const dataFreshness = document.getElementById('dataFreshness');
+        // ============================================================
+        // SHARED STATE & UTILITIES
+        // ============================================================
+        const gid = id => document.getElementById(id);
+        const isDarkMode = () => document.documentElement.classList.contains('dark');
+        const formatC = v => '₹' + Math.round(v).toLocaleString('en-IN');
+        const safeStorage = {
+            getItem(k) { try { return localStorage.getItem(k); } catch { return null; } },
+            setItem(k, v) { try { localStorage.setItem(k, v); } catch {} }
+        };
 
-      const filterModal = document.getElementById('filterModal');
-      const openFilterBtn = document.getElementById('openFilterBtn');
-      const closeFilterBtn = document.getElementById('closeFilterBtn');
-      const applyFilterBtn = document.getElementById('applyFilterBtn');
-      const resetFilterBtn = document.getElementById('resetFilterBtn');
-      const filterBody = document.getElementById('filterBody');
-      const filterBtnLabel = document.getElementById('filterBtnLabel');
+        const METRICS_LIST = [
+            { id: 'cagr1y', label: '1Y Return', isPct: true },
+            { id: 'cagr3y', label: '3Y Return', isPct: true },
+            { id: 'cagr5y', label: '5Y Return', isPct: true },
+            { id: 'cagr7y', label: '7Y Return', isPct: true },
+            { id: 'cagr10y', label: '10Y Return', isPct: true },
+            { id: 'consistency3y', label: '3Y Consistency', isPct: true },
+            { id: 'consistency5y', label: '5Y Consistency', isPct: true },
+            { id: 'sortino3y', label: '3Y Sortino', isPct: false },
+            { id: 'ulcerIndex3y', label: '3Y Ulcer Index', isPct: false },
+            { id: 'ulcerIndex5y', label: '5Y Ulcer Index', isPct: false },
+            { id: 'ulcerIndex7y', label: '7Y Ulcer Index', isPct: false },
+            { id: 'maxDd5y', label: '5Y Max DD', isPct: true },
+            { id: 'maxDd7y', label: '7Y Max DD', isPct: true }
+        ];
 
-      const xrayModal = document.getElementById('xrayModal');
-      const closeXrayBtn = document.getElementById('closeXrayBtn');
-      const xrayTabs = document.querySelectorAll('.xray-tab');
-      const xrayTabContents = document.querySelectorAll('.xray-tab-content');
-      const benchmarkTogglesContainer = document.getElementById('benchmarkToggles');
+        const RISK_FREE = 6.5;
+        const CHART_COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4', '#ef4444'];
+        const PT_P = [{id:'3M',l:'3M'},{id:'6M',l:'6M'},{id:'1Y',l:'1Y'},{id:'2Y',l:'2Y'},{id:'3Y',l:'3Y'},{id:'5Y',l:'5Y'},{id:'7Y',l:'7Y'},{id:'10Y',l:'10Y'},{id:'MAX',l:'MAX'}];
+        const ROLL_P = [{id:1,l:'1Y'},{id:3,l:'3Y'},{id:5,l:'5Y'},{id:7,l:'7Y'},{id:10,l:'10Y'}];
+        const DD_PERIODS = [{id:'1Y',label:'1 Year',isRelative:1},{id:'3Y',label:'3 Years',isRelative:3},{id:'5Y',label:'5 Years',isRelative:5},{id:'7Y',label:'7 Years',isRelative:7},{id:'10Y',label:'10 Years',isRelative:10},{id:'MAX',label:'Since Inception',start:null,end:null}];
+        const CRASH_PERIODS = [
+            {id:'USIRAN2026',label:'US-Iran (2026)',start:new Date(2026,1,15),end:new Date(2026,3,15)},
+            {id:'MAR2025',label:'Correction (2025)',start:new Date(2025,1,1),end:new Date(2025,3,30)},
+            {id:'TECH',label:'Tech Crash (2022)',start:new Date(2022,0,1),end:new Date(2022,5,30)},
+            {id:'COVID',label:'COVID-19 (2020)',start:new Date(2020,1,1),end:new Date(2020,4,31)},
+            {id:'SMALLCAP',label:'Midcap Crash (2018)',start:new Date(2018,0,1),end:new Date(2018,11,31)},
+            {id:'CHINA2016',label:'China Fear (2016)',start:new Date(2016,0,1),end:new Date(2016,2,31)}
+        ];
 
-      const metricsList = [
-        { id: 'cagr1y', label: '1Y Return', isPct: true },
-        { id: 'cagr3y', label: '3Y Return', isPct: true },
-        { id: 'cagr5y', label: '5Y Return', isPct: true },
-        { id: 'cagr7y', label: '7Y Return', isPct: true },
-        { id: 'cagr10y', label: '10Y Return', isPct: true },
-        { id: 'consistency3y', label: '3Y Consistency', isPct: true },
-        { id: 'consistency5y', label: '5Y Consistency', isPct: true },
-        { id: 'sortino3y', label: '3Y Sortino', isPct: false },
-        { id: 'ulcerIndex3y', label: '3Y Ulcer Index', isPct: false },
-        { id: 'ulcerIndex5y', label: '5Y Ulcer Index', isPct: false },
-        { id: 'ulcerIndex7y', label: '7Y Ulcer Index', isPct: false },
-        { id: 'maxDd5y', label: '5Y Max DD', isPct: true },
-        { id: 'maxDd7y', label: '7Y Max DD', isPct: true }
-      ];
+        let activeWorkspace = 'screener';
+        let manifestData = null;
+        let precomputedBenchmarks = [];
+        let globalFundIndex = [];
+        const categoryDataCache = new Map();
+        const navParsedCache = new Map();
 
-      let manifestData = null;
-      let precomputedBenchmarks = [];
-      const categoryDataCache = new Map();
-      const navFileCache = new Map();
+        // Screener state
+        let currentCategoryPayload = null;
+        let screenerRows = [];
+        let screenerActiveBenchmarks = new Set();
+        let screenerCheckedFunds = new Map(); // isin -> { isin, name, benchmarkIsin }
+        let screenerSort = { col: 'cagr5y', asc: false };
+        let screenerSearchQuery = '';
 
-      let currentCategoryPayload = null;
-      let currentAnalysisResults = [];
-      let activeBenchmarks = new Set();
-      let sortState = { column: null, ascending: true };
+        // Analyzer (YieldLens) state
+        let selected = []; // [{ isin, name, color, dataParsed }]
+        let analyzerBenchIsin = 'INF789F01XA0';
+        let showNifty = true;
+        let historySeries = [];
+        let globalData = null;
+        let latestPtDataCache = null;
+        let tab = 'performance', ptP = 'MAX', rollP = 3, ddP = 'MAX';
+        let sipAmount = 10000;
+        let cPt = null, cRoll = null, cDd = null, cHist = null;
+        let expData = { ov:[], sip:[], roll:[], risk:[], cal:[], dd:[] };
+        let processVersion = 0;
+        let chartPromise = null, xlsxPromise = null;
+        let searchTimeout;
 
-      let currentXrayFund = null;
-      let activeTimeframe = '3Y';
-      let chartInstance = null;
-      const xrayNavCache = { fund: [], bench: [], benchName: '' };
-
-      // Populate Filter Modal
-      metricsList.forEach(m => {
-        const div = document.createElement('div');
-        div.className = 'filter-group';
-        div.innerHTML = `
-          <label>${m.label}</label>
-          <div class="select-wrapper">
-            <select class="metric-filter" data-metric="${m.id}">
-              <option value="All">All</option>
-              <option value="25">Top 25%</option>
-              <option value="50">Top 50%</option>
-              <option value="75">Top 75%</option>
-            </select>
-          </div>
-        `;
-        filterBody.appendChild(div);
-      });
-
-      openFilterBtn.addEventListener('click', () => filterModal.classList.add('active'));
-      closeFilterBtn.addEventListener('click', () => filterModal.classList.remove('active'));
-      filterModal.addEventListener('click', (e) => {
-        if (e.target === filterModal) filterModal.classList.remove('active');
-      });
-
-      applyFilterBtn.addEventListener('click', () => {
-        filterModal.classList.remove('active');
-        updateFilterBadge();
-        renderTable();
-      });
-
-      resetFilterBtn.addEventListener('click', () => {
-        document.querySelectorAll('.metric-filter').forEach(s => s.value = 'All');
-        filterModal.classList.remove('active');
-        updateFilterBadge();
-        renderTable();
-      });
-
-      function updateFilterBadge() {
-        let activeCount = 0;
-        document.querySelectorAll('.metric-filter').forEach(s => {
-          if (s.value !== 'All') activeCount++;
-        });
-        filterBtnLabel.textContent = activeCount > 0 ? `Filter Funds (${activeCount})` : 'Filter Funds';
-      }
-
-      // X-Ray Modal Controls
-      closeXrayBtn.addEventListener('click', () => xrayModal.classList.remove('active'));
-      xrayModal.addEventListener('click', (e) => {
-        if (e.target === xrayModal) xrayModal.classList.remove('active');
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          filterModal.classList.remove('active');
-          xrayModal.classList.remove('active');
-        }
-      });
-
-      xrayTabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-          xrayTabs.forEach(t => t.classList.remove('active'));
-          xrayTabContents.forEach(c => c.classList.remove('active'));
-          tab.classList.add('active');
-          document.getElementById(tab.dataset.target).classList.add('active');
-        });
-      });
-
-      document.querySelectorAll('.tf-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
-          e.target.classList.add('active');
-          activeTimeframe = e.target.dataset.tf;
-          renderEquityCurve();
-        });
-      });
-
-      function formatDateString(dateStr) {
-        if (!dateStr) return '';
-        const d = new Date(dateStr);
-        if (Number.isNaN(d.getTime())) return dateStr;
-        return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-      }
-
-      function formatFullDate(dateStr) {
-        if (!dateStr) return 'NA';
-        const d = new Date(dateStr);
-        if (Number.isNaN(d.getTime())) return dateStr;
-        return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-      }
-
-      async function loadNavSeries(isin) {
-        if (navFileCache.has(isin)) return navFileCache.get(isin);
-        try {
-          const res = await fetch(`data/navs/${isin}.json`);
-          if (!res.ok) return [];
-          const json = await res.json();
-          const series = (json.d || []).map((date, idx) => ({ navDate: date, nav: json.v[idx] }));
-          navFileCache.set(isin, series);
-          return series;
-        } catch {
-          return [];
-        }
-      }
-
-      async function initApp() {
-        try {
-          const [manifestRes, benchRes] = await Promise.all([
-            fetch('data/manifest.json'),
-            fetch('data/benchmarks.json')
-          ]);
-          if (!manifestRes.ok) throw new Error('Manifest not found. Run npm run update-data first.');
-          manifestData = await manifestRes.json();
-          precomputedBenchmarks = benchRes.ok ? await benchRes.json() : [];
-
-          const updatedDate = manifestData.updatedAt ? formatFullDate(manifestData.updatedAt) : 'Unknown';
-          dataFreshness.textContent = `${manifestData.totalFunds} Direct Growth Funds · Updated ${updatedDate}`;
-
-          manifestData.categories.forEach(cat => {
-            const option = document.createElement('option');
-            option.value = cat.slug;
-            option.textContent = `${cat.name} (${cat.count})`;
-            categorySelect.appendChild(option);
-          });
-
-          // Render Benchmark Overlay Checkboxes
-          precomputedBenchmarks.forEach(b => {
-            const lbl = document.createElement('label');
-            lbl.className = 'benchmark-chip';
-            const cb = document.createElement('input');
-            cb.type = 'checkbox';
-            cb.value = b.isin;
-            cb.addEventListener('change', (e) => handleBenchmarkToggle(e.target));
-            lbl.appendChild(cb);
-            lbl.appendChild(document.createTextNode(b.label || b.name));
-            benchmarkTogglesContainer.appendChild(lbl);
-          });
-
-          // Auto-select category from URL hash/query if present
-          const urlParams = new URLSearchParams(window.location.search);
-          const initialCat = urlParams.get('category');
-          if (initialCat && manifestData.categories.some(c => c.slug === initialCat)) {
-            categorySelect.value = initialCat;
-            await loadCategory(initialCat);
-          }
-        } catch (err) {
-          dataFreshness.textContent = 'Data unavailable';
-          emptyState.innerHTML = `<div class="empty-icon">⚠️</div><h3>Data Not Generated Yet</h3><p>${err.message}</p>`;
-        }
-      }
-
-      function computeRanks(data) {
-        const ranksMap = {};
-        metricsList.forEach(({ id: metric }) => {
-          const validFunds = data.filter(f => f[metric] !== null && f[metric] !== undefined && !isNaN(f[metric]));
-          const isLowerBetter = metric.startsWith('ulcer') || metric.startsWith('maxDd');
-          validFunds.sort((a, b) => isLowerBetter ? a[metric] - b[metric] : b[metric] - a[metric]);
-
-          const ranks = new Map();
-          let currentRank = 1;
-          for (let i = 0; i < validFunds.length; i++) {
-            if (i > 0 && validFunds[i][metric] !== validFunds[i - 1][metric]) {
-              currentRank = i + 1;
-            }
-            ranks.set(validFunds[i].isin, currentRank);
-          }
-          ranksMap[metric] = { total: validFunds.length, ranks };
-        });
-
-        data.forEach(f => {
-          f.ranks = {};
-          metricsList.forEach(({ id: metric }) => {
-            if (f[metric] !== null && f[metric] !== undefined && !isNaN(f[metric])) {
-              f.ranks[metric] = {
-                rank: ranksMap[metric].ranks.get(f.isin),
-                total: ranksMap[metric].total
-              };
-            } else {
-              f.ranks[metric] = null;
-            }
-          });
-        });
-      }
-
-      function getMedian(dataArray, metric) {
-        const validData = dataArray
-          .filter(f => !f.isBenchmark && f[metric] !== null && f[metric] !== undefined && !isNaN(f[metric]))
-          .map(f => f[metric])
-          .sort((a, b) => a - b);
-        if (validData.length === 0) return null;
-        const mid = Math.floor(validData.length / 2);
-        return validData.length % 2 === 0 ? (validData[mid - 1] + validData[mid]) / 2 : validData[mid];
-      }
-
-      function updateMedians(data) {
-        metricsList.forEach(({ id: m }) => {
-          const medianVal = getMedian(data, m);
-          const el = document.getElementById('median-' + m);
-          if (el) {
-            if (medianVal !== null) {
-              const isPct = m.startsWith('cagr') || m.startsWith('maxDd') || m.startsWith('consistency');
-              el.textContent = 'Med: ' + medianVal.toFixed(2) + (isPct ? '%' : '');
-            } else {
-              el.textContent = 'Med: NA';
-            }
-          }
-        });
-      }
-
-      async function loadCategory(slug) {
-        if (!slug) return;
-
-        // Reset benchmark toggles and filters
-        document.querySelectorAll('#benchmarkToggles input[type="checkbox"]').forEach(cb => cb.checked = false);
-        activeBenchmarks.clear();
-        document.querySelectorAll('.metric-filter').forEach(s => s.value = 'All');
-        updateFilterBadge();
-
-        emptyState.style.display = 'none';
-        if (!categoryDataCache.has(slug)) {
-          resultsContainer.style.display = 'none';
-          loadingState.style.display = 'flex';
+        function cleanCategoryLabel(raw) {
+            return raw.replace(/^Open Ended Schemes\(/i, '').replace(/\)$/, '').replace(/\s*-\s*/g, ' · ');
         }
 
-        try {
-          let payload = categoryDataCache.get(slug);
-          if (!payload) {
-            const res = await fetch(`data/categories/${slug}.json`);
-            if (!res.ok) throw new Error(`Failed to load ${slug}`);
-            payload = await res.json();
-            categoryDataCache.set(slug, payload);
-          }
-
-          currentCategoryPayload = payload;
-          currentAnalysisResults = payload.funds.map(f => ({ ...f }));
-          computeRanks(currentAnalysisResults);
-          updateMedians(currentAnalysisResults);
-
-          // Update URL cleanly without reload
-          const url = new URL(window.location);
-          url.searchParams.set('category', slug);
-          window.history.replaceState({}, '', url);
-
-          resultsTitle.textContent = payload.category;
-          benchmarkMeta.textContent = `Consistency Benchmark: ${payload.benchmarkName} · NAVs as of ${formatFullDate(payload.asOfDate)}`;
-
-          renderTable();
-
-          loadingState.style.display = 'none';
-          resultsContainer.style.display = 'block';
-          document.getElementById('exportCsvBtn').style.display = 'inline-flex';
-          benchmarkTogglesContainer.style.display = 'flex';
-        } catch (err) {
-          loadingState.style.display = 'none';
-          emptyState.style.display = 'flex';
-          emptyState.innerHTML = `<div class="empty-icon">⚠️</div><h3>Error Loading Category</h3><p>${err.message}</p>`;
+        function formatFullDate(dateStr) {
+            if (!dateStr) return 'NA';
+            const d = new Date(dateStr);
+            if (Number.isNaN(d.getTime())) return dateStr;
+            return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
         }
-      }
 
-      function handleBenchmarkToggle(checkbox) {
-        const isin = checkbox.value;
-        if (checkbox.checked) {
-          activeBenchmarks.add(isin);
-          const bench = precomputedBenchmarks.find(b => b.isin === isin);
-          if (bench && !currentAnalysisResults.some(f => f.isin === isin)) {
-            currentAnalysisResults.push({ ...bench });
-          }
-        } else {
-          activeBenchmarks.delete(isin);
-          currentAnalysisResults = currentAnalysisResults.filter(f => f.isin !== isin);
+        function getShortName(n) {
+            if (!n) return '';
+            if (n.includes('TER')) return n.substring(0, 26);
+            return n.replace(/⭐\s*/g, '').replace(/\b(Direct|Regular|Plan|Option|Growth|Gr|Fund|Mutual)\b/gi, '').replace(/[-_()]/g, ' ').replace(/\s{2,}/g, ' ').trim().substring(0, 26);
         }
-        computeRanks(currentAnalysisResults);
-        updateMedians(currentAnalysisResults);
-        renderTable();
-      }
 
-      function getRankColor(rank, total) {
-        if (total <= 1) return 'var(--text-secondary)';
-        const pct = (rank - 1) / (total - 1);
-        if (pct <= 0.33) return 'var(--success-color)';
-        if (pct <= 0.66) return '#f59e0b';
-        return 'var(--danger-color)';
-      }
-
-      function formatRankHtml(rankData) {
-        if (!rankData) return '';
-        const color = getRankColor(rankData.rank, rankData.total);
-        return `<div style="font-size: 0.75rem; color: ${color}; font-weight: 500; margin-top: 3px;">${rankData.rank} / ${rankData.total}</div>`;
-      }
-
-      function getFilteredData() {
-        let filtered = [...currentAnalysisResults];
-        document.querySelectorAll('.metric-filter').forEach(select => {
-          const metric = select.dataset.metric;
-          const val = select.value;
-          if (val !== 'All') {
-            const pctThreshold = parseInt(val, 10) / 100;
-            filtered = filtered.filter(f => {
-              if (f.isBenchmark) return true;
-              const rankData = f.ranks && f.ranks[metric];
-              if (!rankData) return false;
-              return (rankData.rank / rankData.total) <= pctThreshold;
+        function loadScriptOnce(src, globalName) {
+            if (window[globalName]) return Promise.resolve(window[globalName]);
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = src; s.async = true;
+                s.onload = () => resolve(window[globalName]);
+                s.onerror = () => reject(new Error(`Failed to load ${globalName}`));
+                document.head.appendChild(s);
             });
-          }
-        });
-        return filtered;
-      }
+        }
+        const ensureChart = () => window.Chart ? Promise.resolve(window.Chart) : (chartPromise ||= loadScriptOnce('https://cdn.jsdelivr.net/npm/chart.js', 'Chart'));
+        const ensureXlsx = () => window.XLSX ? Promise.resolve(window.XLSX) : (xlsxPromise ||= loadScriptOnce('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', 'XLSX'));
 
-      function renderTable() {
-        tableBody.innerHTML = '';
-        const data = getFilteredData();
-        const fundCountOnly = currentAnalysisResults.filter(f => !f.isBenchmark).length;
-        const shownFundsOnly = data.filter(f => !f.isBenchmark).length;
-
-        if (shownFundsOnly < fundCountOnly) {
-          resultsSubtext.innerHTML = `Showing <strong>${shownFundsOnly}</strong> of ${fundCountOnly} funds`;
-        } else {
-          resultsSubtext.textContent = `Comparing ${fundCountOnly} Direct Plan Growth funds`;
+        function showToast(msg, isError = false) {
+            const t = document.createElement('div');
+            t.className = `px-4 py-3 rounded-xl shadow-fintech-dark text-sm font-semibold transform transition-all translate-y-4 opacity-0 ${isError ? 'bg-rose-500 text-white' : 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 ring-1 ring-white/10 dark:ring-zinc-200'}`;
+            t.innerText = msg;
+            gid('toast-container')?.appendChild(t);
+            requestAnimationFrame(() => t.classList.remove('translate-y-4', 'opacity-0'));
+            setTimeout(() => { t.classList.add('translate-y-4', 'opacity-0'); setTimeout(() => t.remove(), 250); }, 3500);
         }
 
-        if (sortState.column) {
-          data.sort((a, b) => {
-            const valA = a[sortState.column];
-            const valB = b[sortState.column];
-            if ((valA === null || valA === undefined) && (valB === null || valB === undefined)) return 0;
-            if (valA === null || valA === undefined) return 1;
-            if (valB === null || valB === undefined) return -1;
-            if (typeof valA === 'string') return sortState.ascending ? valA.localeCompare(valB) : valB.localeCompare(valA);
-            return sortState.ascending ? valA - valB : valB - valA;
-          });
-        }
-
-        const formatCell = (fund, val, isPct, metricName, invertColors = false) => {
-          if (val === null || val === undefined || isNaN(val)) {
-            return '<div class="value-container"><span class="neutral">NA</span></div>';
-          }
-          let valStr = isPct ? val.toFixed(2) + '%' : val.toFixed(2);
-          let valColorClass = 'neutral';
-          if (isPct) {
-            if (val > 0) valColorClass = invertColors ? 'negative' : 'positive';
-            else if (val < 0) valColorClass = invertColors ? 'positive' : 'negative';
-          }
-          const rankHtml = formatRankHtml(fund.ranks ? fund.ranks[metricName] : null);
-          return `<div class="value-container"><span class="${valColorClass}">${valStr}</span>${rankHtml}</div>`;
-        };
-
-        data.forEach(fund => {
-          const tr = document.createElement('tr');
-          if (fund.isBenchmark) tr.className = 'benchmark-row';
-
-          const tdName = document.createElement('td');
-          const nameDiv = document.createElement('div');
-          nameDiv.className = 'fund-name';
-          nameDiv.textContent = fund.name;
-          if (fund.isBenchmark) {
-            nameDiv.style.cursor = 'default';
-            nameDiv.style.color = '#93c5fd';
-          } else {
-            nameDiv.addEventListener('click', () => openXRayModal(fund));
-          }
-          const incDiv = document.createElement('div');
-          incDiv.className = 'fund-inception';
-          incDiv.textContent = `Data since: ${fund.inceptionStr || 'Unknown'}`;
-          tdName.appendChild(nameDiv);
-          tdName.appendChild(incDiv);
-          tr.appendChild(tdName);
-
-          const cellsHtml = `
-            <td>${formatCell(fund, fund.cagr1y, true, 'cagr1y')}</td>
-            <td>${formatCell(fund, fund.cagr3y, true, 'cagr3y')}</td>
-            <td>${formatCell(fund, fund.cagr5y, true, 'cagr5y')}</td>
-            <td>${formatCell(fund, fund.cagr7y, true, 'cagr7y')}</td>
-            <td>${formatCell(fund, fund.cagr10y, true, 'cagr10y')}</td>
-            <td>${formatCell(fund, fund.consistency3y, true, 'consistency3y')}</td>
-            <td>${formatCell(fund, fund.consistency5y, true, 'consistency5y')}</td>
-            <td>${formatCell(fund, fund.sortino3y, false, 'sortino3y')}</td>
-            <td>${formatCell(fund, fund.ulcerIndex3y, false, 'ulcerIndex3y')}</td>
-            <td>${formatCell(fund, fund.ulcerIndex5y, false, 'ulcerIndex5y')}</td>
-            <td>${formatCell(fund, fund.ulcerIndex7y, false, 'ulcerIndex7y')}</td>
-            <td>${formatCell(fund, fund.maxDd5y, true, 'maxDd5y', true)}</td>
-            <td>${formatCell(fund, fund.maxDd7y, true, 'maxDd7y', true)}</td>
-          `;
-          tr.insertAdjacentHTML('beforeend', cellsHtml);
-          tableBody.appendChild(tr);
-        });
-
-        document.querySelectorAll('th.sortable').forEach(th => {
-          th.style.color = '';
-          const arrowSpan = th.querySelector('.sort-arrow');
-          if (arrowSpan) {
-            if (th.dataset.sort === sortState.column) {
-              th.style.color = 'var(--primary-color)';
-              arrowSpan.textContent = sortState.ascending ? ' ↑' : ' ↓';
-            } else {
-              arrowSpan.textContent = '';
-            }
-          }
-        });
-      }
-
-      async function openXRayModal(fund) {
-        currentXrayFund = fund;
-        document.getElementById('xrayFundName').textContent = fund.name;
-        document.getElementById('statFundName').textContent = fund.name.toUpperCase();
-
-        const benchIsin = currentCategoryPayload?.benchmarkIsin || 'INF789F01XA0';
-        const benchName = currentCategoryPayload?.benchmarkName || 'Nifty 50 (UTI Index Fund)';
-        xrayNavCache.benchName = benchName;
-        document.getElementById('statBenchTitle').textContent = benchName.toUpperCase();
-
-        // Populate Fund Summary Tab immediately
-        renderFundSummary(fund, benchName);
-
-        // Open on Equity Curve tab by default
-        xrayTabs[0].click();
-        xrayModal.classList.add('active');
-        document.getElementById('xrayEquityLoader').style.display = 'flex';
-        document.getElementById('xrayEquityData').style.display = 'none';
-
-        const [fundNavs, benchNavs] = await Promise.all([
-          loadNavSeries(fund.isin),
-          loadNavSeries(benchIsin)
-        ]);
-
-        xrayNavCache.fund = fundNavs;
-        xrayNavCache.bench = benchNavs;
-
-        document.getElementById('xrayEquityLoader').style.display = 'none';
-        document.getElementById('xrayEquityData').style.display = 'block';
-
-        activeTimeframe = '3Y';
-        document.querySelectorAll('.tf-btn').forEach(b => {
-          b.classList.toggle('active', b.dataset.tf === '3Y');
-        });
-        renderEquityCurve();
-      }
-
-      function renderFundSummary(fund, benchName) {
-        const profileEl = document.getElementById('xraySchemeProfile');
-        profileEl.innerHTML = `
-          <div class="kv-item"><span class="kv-label">Full Scheme Name</span><span class="kv-val">${fund.rawName || fund.name}</span></div>
-          <div class="kv-item"><span class="kv-label">Fund House</span><span class="kv-val">${fund.fundHouse || 'NA'}</span></div>
-          <div class="kv-item"><span class="kv-label">ISIN</span><span class="kv-val">${fund.isin}</span></div>
-          <div class="kv-item"><span class="kv-label">AMFI Scheme Code</span><span class="kv-val">${fund.schemeCode || 'NA'}</span></div>
-          <div class="kv-item"><span class="kv-label">Latest NAV</span><span class="kv-val">${fund.latestNav ? '₹' + fund.latestNav.toFixed(4) : 'NA'} (${formatFullDate(fund.latestNavDate)})</span></div>
-          <div class="kv-item"><span class="kv-label">History Available Since</span><span class="kv-val">${formatFullDate(fund.inceptionDate)}</span></div>
-          <div class="kv-item"><span class="kv-label">Category Benchmark</span><span class="kv-val">${benchName}</span></div>
-        `;
-
-        const snapEl = document.getElementById('xrayMetricsSnapshot');
-        const fmt = (val, isPct) => (val === null || val === undefined || isNaN(val)) ? 'NA' : `${val.toFixed(2)}${isPct ? '%' : ''}`;
-        const fmtRank = (r) => r ? ` <span style="color:var(--text-secondary);font-weight:400;font-size:0.78rem;">(#${r.rank}/${r.total})</span>` : '';
-
-        snapEl.innerHTML = metricsList.map(m => `
-          <div class="kv-item">
-            <span class="kv-label">${m.label}</span>
-            <span class="kv-val">${fmt(fund[m.id], m.isPct)}${fmtRank(fund.ranks ? fund.ranks[m.id] : null)}</span>
-          </div>
-        `).join('');
-      }
-
-      function renderEquityCurve() {
-        if (!xrayNavCache.fund.length) return;
-
-        const newestDate = new Date(xrayNavCache.fund[xrayNavCache.fund.length - 1].navDate);
-        let startDateStr = '2000-01-01';
-
-        if (activeTimeframe !== 'MAX') {
-          const d = new Date(newestDate);
-          const num = parseInt(activeTimeframe, 10);
-          const unit = activeTimeframe.slice(-1);
-          if (unit === 'M') d.setMonth(d.getMonth() - num);
-          if (unit === 'Y') d.setFullYear(d.getFullYear() - num);
-          startDateStr = d.toISOString().split('T')[0];
-        }
-
-        const fFiltered = xrayNavCache.fund.filter(d => d.navDate >= startDateStr);
-        if (fFiltered.length < 2) return;
-
-        const actualStartStr = fFiltered[0].navDate;
-        const bFiltered = xrayNavCache.bench.filter(d => d.navDate >= actualStartStr);
-
-        const firstF = fFiltered[0].nav;
-        const fMap = new Map(fFiltered.map(d => [d.navDate, (d.nav / firstF) * 100]));
-
-        const bMap = new Map();
-        if (bFiltered.length > 0) {
-          const firstB = bFiltered[0].nav;
-          bFiltered.forEach(d => bMap.set(d.navDate, (d.nav / firstB) * 100));
-        }
-
-        const labels = fFiltered.map(d => d.navDate);
-        const fundData = [];
-        const benchData = [];
-        let lastB = bFiltered.length > 0 ? 100 : null;
-
-        labels.forEach(dateStr => {
-          fundData.push(fMap.get(dateStr));
-          if (bMap.has(dateStr)) lastB = bMap.get(dateStr);
-          benchData.push(lastB);
-        });
-
-        const daysDiff = (new Date(labels[labels.length - 1]) - new Date(labels[0])) / (1000 * 60 * 60 * 24);
-        const years = daysDiff / 365;
-        const isCagr = years >= 1;
-
-        const calcRet = (finalVal) => {
-          if (finalVal === null || finalVal === undefined) return null;
-          return isCagr ? (Math.pow(finalVal / 100, 1 / years) - 1) * 100 : (finalVal - 100);
-        };
-
-        const fRet = calcRet(fundData[fundData.length - 1]);
-        const bRet = bFiltered.length > 1 ? calcRet(benchData[benchData.length - 1]) : null;
-
-        const updateStatCard = (prefix, retVal) => {
-          const valEl = document.getElementById(prefix + 'Cagr');
-          const lblEl = document.getElementById(prefix + 'CagrLabel');
-          const perEl = document.getElementById(prefix + 'Period');
-
-          if (retVal === null || isNaN(retVal)) {
-            valEl.textContent = 'NA';
-            valEl.className = 'equity-stat-val neutral';
-            lblEl.className = 'equity-stat-cagr neutral';
-          } else {
-            valEl.textContent = retVal.toFixed(2) + '%';
-            const cls = retVal > 0 ? 'positive' : (retVal < 0 ? 'negative' : 'neutral');
-            valEl.className = `equity-stat-val ${cls}`;
-            lblEl.className = `equity-stat-cagr ${cls}`;
-          }
-          lblEl.textContent = isCagr ? '(CAGR)' : '(ABS)';
-          perEl.textContent = `For ${activeTimeframe === 'MAX' ? 'Since ' + formatDateString(actualStartStr) : activeTimeframe}`;
-        };
-
-        updateStatCard('statFund', fRet);
-        updateStatCard('statBench', bRet);
-
-        const ctx = document.getElementById('equityChart').getContext('2d');
-        if (chartInstance) chartInstance.destroy();
-
-        chartInstance = new Chart(ctx, {
-          type: 'line',
-          data: {
-            labels: labels.map(d => formatDateString(d)),
-            datasets: [
-              {
-                label: currentXrayFund.name,
-                data: fundData,
-                borderColor: '#10b981',
-                borderWidth: 2,
-                pointRadius: 0,
-                pointHoverRadius: 4,
-                tension: 0.1
-              },
-              {
-                label: xrayNavCache.benchName,
-                data: benchData,
-                borderColor: '#94a3b8',
-                borderWidth: 1.5,
-                pointRadius: 0,
-                pointHoverRadius: 4,
-                tension: 0.1
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                titleColor: '#94a3b8',
-                bodyColor: '#f8fafc',
-                borderColor: '#334155',
-                borderWidth: 1,
-                callbacks: {
-                  label: (context) => context.parsed.y !== null ? `${context.dataset.label}: ₹${context.parsed.y.toFixed(2)}` : ''
+        function setupTooltips() {
+            const tt = gid('global-tooltip');
+            if (!tt) return;
+            const show = e => {
+                const t = e.target.closest('.info-tooltip');
+                if (!t) return;
+                tt.innerHTML = t.dataset.tooltip;
+                const r = t.getBoundingClientRect();
+                const top = Math.max(10, r.top - tt.offsetHeight - 8);
+                const left = Math.min(window.innerWidth - tt.offsetWidth - 12, Math.max(10, r.left - tt.offsetWidth / 2 + r.width / 2));
+                tt.style.top = top + 'px';
+                tt.style.left = left + 'px';
+                tt.classList.remove('opacity-0');
+            };
+            const hide = e => {
+                if (!e.relatedTarget || !e.relatedTarget.closest?.('.info-tooltip')) {
+                    tt.classList.add('opacity-0');
                 }
-              }
-            },
-            scales: {
-              x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', maxTicksLimit: 8 } },
-              y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
-            }
-          }
-        });
-      }
-
-      // Wire events
-      analyzeBtn.addEventListener('click', () => loadCategory(categorySelect.value));
-      categorySelect.addEventListener('change', () => {
-        if (categorySelect.value) loadCategory(categorySelect.value);
-      });
-
-      document.querySelectorAll('th.sortable').forEach(th => {
-        th.addEventListener('click', () => {
-          const column = th.dataset.sort;
-          if (sortState.column === column) sortState.ascending = !sortState.ascending;
-          else { sortState.column = column; sortState.ascending = false; }
-          renderTable();
-        });
-      });
-
-      document.getElementById('exportCsvBtn').addEventListener('click', () => {
-        const data = getFilteredData();
-        if (!data || data.length === 0) return;
-
-        if (sortState.column) {
-          data.sort((a, b) => {
-            const valA = a[sortState.column];
-            const valB = b[sortState.column];
-            if ((valA === null || valA === undefined) && (valB === null || valB === undefined)) return 0;
-            if (valA === null || valA === undefined) return 1;
-            if (valB === null || valB === undefined) return -1;
-            if (typeof valA === 'string') return sortState.ascending ? valA.localeCompare(valB) : valB.localeCompare(valA);
-            return sortState.ascending ? valA - valB : valB - valA;
-          });
+            };
+            document.addEventListener('mouseover', show);
+            document.addEventListener('mouseout', hide);
         }
 
-        const headers = ['Fund Name', 'ISIN', 'Data Since', '1Y Return', '3Y Return', '5Y Return', '7Y Return', '10Y Return', '3Y Consistency', '5Y Consistency', '3Y Sortino', '3Y Ulcer Index', '5Y Ulcer Index', '7Y Ulcer Index', '5Y Max DD (%)', '7Y Max DD (%)'];
-        let csvContent = headers.join(',') + '\n';
-        const fmt = (val) => (val === null || val === undefined || isNaN(val)) ? 'NA' : val.toFixed(2);
+        function initTheme() {
+            const stored = safeStorage.getItem('yieldlens-theme');
+            const dark = stored ? stored === 'dark' : true; // Default to refined dark mode
+            document.documentElement.classList.toggle('dark', dark);
+            renderThemeIcon(dark);
+            gid('theme-toggle').onclick = () => {
+                const nextDark = !isDarkMode();
+                document.documentElement.classList.toggle('dark', nextDark);
+                safeStorage.setItem('yieldlens-theme', nextDark ? 'dark' : 'light');
+                renderThemeIcon(nextDark);
+                updateChartThemes();
+            };
+        }
 
-        data.forEach(fund => {
-          const row = [
-            `"${fund.name.replace(/"/g, '""')}"`,
-            fund.isin,
-            fund.inceptionStr || 'Unknown',
-            fmt(fund.cagr1y),
-            fmt(fund.cagr3y),
-            fmt(fund.cagr5y),
-            fmt(fund.cagr7y),
-            fmt(fund.cagr10y),
-            fmt(fund.consistency3y),
-            fmt(fund.consistency5y),
-            fmt(fund.sortino3y),
-            fmt(fund.ulcerIndex3y),
-            fmt(fund.ulcerIndex5y),
-            fmt(fund.ulcerIndex7y),
-            fmt(fund.maxDd5y),
-            fmt(fund.maxDd7y)
-          ];
-          csvContent += row.join(',') + '\n';
-        });
+        function renderThemeIcon(dark) {
+            gid('theme-toggle').innerHTML = dark
+                ? '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>'
+                : '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>';
+        }
 
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `${currentCategoryPayload?.slug || 'mf'}_analysis.csv`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-      });
+        function updateChartThemes() {
+            const dark = isDarkMode(), tc = dark ? '#a1a1aa' : '#71717a', gc = dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+            [cPt, cRoll, cDd, cHist].forEach(c => {
+                if (!c) return;
+                if (c.options?.scales?.x) { c.options.scales.x.ticks.color = tc; if (c.options.scales.x.grid) c.options.scales.x.grid.color = gc; }
+                if (c.options?.scales?.y) { c.options.scales.y.ticks.color = tc; if (c.options.scales.y.grid) c.options.scales.y.grid.color = gc; }
+                if (c.options?.plugins?.legend?.labels) c.options.plugins.legend.labels.color = tc;
+                c.update();
+            });
+        }
 
-      initApp();
+        function switchWorkspace(ws) {
+            activeWorkspace = ws;
+            const isScreener = ws === 'screener';
+            gid('workspace-screener').classList.toggle('hidden', !isScreener);
+            gid('workspace-screener').classList.toggle('flex', isScreener);
+            gid('workspace-analyzer').classList.toggle('hidden', isScreener);
+            gid('workspace-analyzer').classList.toggle('flex', !isScreener);
+
+            const activeCls = 'px-4 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-all flex items-center gap-2';
+            const idleCls = 'px-4 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all flex items-center gap-2';
+            gid('nav-screener').className = isScreener ? activeCls : idleCls;
+            gid('nav-analyzer').className = !isScreener ? activeCls : idleCls;
+
+            gid('export-csv-btn').classList.toggle('hidden', !(isScreener && currentCategoryPayload));
+            gid('export-csv-btn').classList.toggle('inline-flex', isScreener && !!currentCategoryPayload);
+            gid('export-xlsx-btn').classList.toggle('hidden', !(!isScreener && selected.length > 0));
+            gid('export-xlsx-btn').classList.toggle('inline-flex', !isScreener && selected.length > 0);
+
+            if (!isScreener && globalData) {
+                requestAnimationFrame(() => {
+                    if (tab === 'performance') applyPt();
+                    else if (tab === 'rolling') applyRoll();
+                    else if (tab === 'drawdown') applyDd();
+                    else if (tab === 'deepdive') applyDeep();
+                });
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Load pre-computed compact NAV file -> sorted [{ dateStr, dateObj, nav }]
+        async function loadNavParsed(isin) {
+            if (navParsedCache.has(isin)) return navParsedCache.get(isin);
+            const res = await fetch(`data/navs/${isin}.json`);
+            if (!res.ok) throw new Error(`NAV history unavailable for ${isin}`);
+            const json = await res.json();
+            const parsed = [];
+            const dates = json.d || [];
+            const vals = json.v || [];
+            for (let i = 0; i < dates.length; i++) {
+                const [y, m, d] = dates[i].split('-').map(Number);
+                const nav = Number(vals[i]);
+                if (y && m && d && Number.isFinite(nav) && nav > 0) {
+                    parsed.push({ dateStr: dates[i], dateObj: new Date(y, m - 1, d), nav });
+                }
+            }
+            parsed.sort((a, b) => a.dateObj - b.dateObj);
+            navParsedCache.set(isin, parsed);
+            return parsed;
+        }
+
+        // ============================================================
+        // WORKSPACE 1: SCREENER LOGIC
+        // ============================================================
+        function buildFilterModalControls() {
+            const body = gid('filter-modal-body');
+            body.innerHTML = METRICS_LIST.map(m => `
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-xs font-semibold text-zinc-600 dark:text-zinc-400">${m.label}</label>
+                    <select class="metric-filter w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/50" data-metric="${m.id}">
+                        <option value="All">All</option>
+                        <option value="25">Top 25%</option>
+                        <option value="50">Top 50%</option>
+                        <option value="75">Top 75%</option>
+                    </select>
+                </div>
+            `).join('');
+        }
+
+        function openFilterModal() {
+            gid('filter-modal').classList.remove('hidden');
+            gid('filter-modal').classList.add('flex');
+        }
+        function closeFilterModal() {
+            gid('filter-modal').classList.add('hidden');
+            gid('filter-modal').classList.remove('flex');
+        }
+        function updateFilterBadge() {
+            let cnt = 0;
+            document.querySelectorAll('.metric-filter').forEach(s => { if (s.value !== 'All') cnt++; });
+            gid('filter-btn-label').textContent = cnt > 0 ? `Rank Filters (${cnt})` : 'Rank Filters';
+        }
+        function applyScreenerFilters() { closeFilterModal(); updateFilterBadge(); renderScreenerTable(); }
+        function resetScreenerFilters() {
+            document.querySelectorAll('.metric-filter').forEach(s => s.value = 'All');
+            closeFilterModal(); updateFilterBadge(); renderScreenerTable();
+        }
+
+        function computeScreenerRanks(data) {
+            const ranksMap = {};
+            METRICS_LIST.forEach(({ id: metric }) => {
+                const valid = data.filter(f => f[metric] !== null && f[metric] !== undefined && !isNaN(f[metric]));
+                const lowerBetter = metric.startsWith('ulcer') || metric.startsWith('maxDd');
+                valid.sort((a, b) => lowerBetter ? a[metric] - b[metric] : b[metric] - a[metric]);
+                const ranks = new Map();
+                let r = 1;
+                for (let i = 0; i < valid.length; i++) {
+                    if (i > 0 && valid[i][metric] !== valid[i - 1][metric]) r = i + 1;
+                    ranks.set(valid[i].isin, r);
+                }
+                ranksMap[metric] = { total: valid.length, ranks };
+            });
+            data.forEach(f => {
+                f.ranks = {};
+                METRICS_LIST.forEach(({ id: metric }) => {
+                    f.ranks[metric] = (f[metric] !== null && f[metric] !== undefined && !isNaN(f[metric]))
+                        ? { rank: ranksMap[metric].ranks.get(f.isin), total: ranksMap[metric].total }
+                        : null;
+                });
+            });
+        }
+
+        function updateScreenerMedians(data) {
+            METRICS_LIST.forEach(({ id: m, isPct }) => {
+                const vals = data.filter(f => !f.isBenchmark && f[m] !== null && f[m] !== undefined && !isNaN(f[m])).map(f => f[m]).sort((a, b) => a - b);
+                const el = gid('med-' + m);
+                if (!el) return;
+                if (!vals.length) { el.textContent = 'Med: NA'; return; }
+                const mid = Math.floor(vals.length / 2);
+                const med = vals.length % 2 === 0 ? (vals[mid - 1] + vals[mid]) / 2 : vals[mid];
+                el.textContent = `Med ${med.toFixed(2)}${isPct ? '%' : ''}`;
+            });
+        }
+
+        async function loadCategory(slug) {
+            if (!slug) return;
+            gid('category-select').value = slug;
+            document.querySelectorAll('#screener-benchmark-bar input[type="checkbox"]').forEach(cb => cb.checked = false);
+            screenerActiveBenchmarks.clear();
+            document.querySelectorAll('.metric-filter').forEach(s => s.value = 'All');
+            updateFilterBadge();
+            screenerSearchQuery = '';
+            if (gid('screener-search')) gid('screener-search').value = '';
+
+            try {
+                let payload = categoryDataCache.get(slug);
+                if (!payload) {
+                    const res = await fetch(`data/categories/${slug}.json`);
+                    if (!res.ok) throw new Error(`Could not load ${slug}`);
+                    payload = await res.json();
+                    categoryDataCache.set(slug, payload);
+                }
+                currentCategoryPayload = payload;
+                screenerRows = payload.funds.map(f => ({ ...f }));
+                computeScreenerRanks(screenerRows);
+                updateScreenerMedians(screenerRows);
+
+                gid('screener-empty').classList.add('hidden');
+                gid('screener-results').classList.remove('hidden');
+                gid('screener-results').classList.add('flex');
+                gid('screener-search-wrap').classList.remove('hidden');
+                gid('open-filter-btn').classList.remove('hidden');
+                gid('open-filter-btn').classList.add('inline-flex');
+                if (activeWorkspace === 'screener') {
+                    gid('export-csv-btn').classList.remove('hidden');
+                    gid('export-csv-btn').classList.add('inline-flex');
+                }
+
+                gid('screener-title').textContent = cleanCategoryLabel(payload.category);
+                gid('screener-bench-meta').textContent = `Consistency Benchmark: ${payload.benchmarkName} · NAVs as of ${formatFullDate(payload.asOfDate)}`;
+
+                const url = new URL(window.location);
+                url.searchParams.set('category', slug);
+                window.history.replaceState({}, '', url);
+
+                renderScreenerTable();
+            } catch (err) {
+                showToast(err.message, true);
+            }
+        }
+
+        function handleScreenerBenchmarkToggle(cb) {
+            const isin = cb.value;
+            if (cb.checked) {
+                screenerActiveBenchmarks.add(isin);
+                const b = precomputedBenchmarks.find(x => x.isin === isin);
+                if (b && !screenerRows.some(r => r.isin === isin)) screenerRows.push({ ...b });
+            } else {
+                screenerActiveBenchmarks.delete(isin);
+                screenerRows = screenerRows.filter(r => r.isin !== isin);
+            }
+            computeScreenerRanks(screenerRows);
+            updateScreenerMedians(screenerRows);
+            renderScreenerTable();
+        }
+
+        function getFilteredScreenerRows() {
+            let list = [...screenerRows];
+            if (screenerSearchQuery) {
+                const q = screenerSearchQuery.toLowerCase();
+                list = list.filter(f => f.isBenchmark || f.name.toLowerCase().includes(q));
+            }
+            document.querySelectorAll('.metric-filter').forEach(sel => {
+                const val = sel.value;
+                if (val !== 'All') {
+                    const metric = sel.dataset.metric;
+                    const pct = parseInt(val, 10) / 100;
+                    list = list.filter(f => {
+                        if (f.isBenchmark) return true;
+                        const r = f.ranks?.[metric];
+                        return r && (r.rank / r.total) <= pct;
+                    });
+                }
+            });
+            return list;
+        }
+
+        function getRankColorClass(rank, total) {
+            if (total <= 1) return 'text-zinc-400';
+            const pct = (rank - 1) / (total - 1);
+            if (pct <= 0.33) return 'text-emerald-600 dark:text-emerald-400';
+            if (pct <= 0.66) return 'text-amber-600 dark:text-amber-400';
+            return 'text-rose-600 dark:text-rose-400';
+        }
+
+        function updateCompareSelectionUI() {
+            const cnt = screenerCheckedFunds.size;
+            const bar = gid('compare-action-bar');
+            if (cnt > 0) {
+                bar.classList.remove('hidden');
+                bar.classList.add('inline-flex');
+                gid('compare-selected-count').textContent = `${cnt} selected`;
+            } else {
+                bar.classList.add('hidden');
+                bar.classList.remove('inline-flex');
+            }
+        }
+
+        function clearScreenerSelection() {
+            screenerCheckedFunds.clear();
+            updateCompareSelectionUI();
+            renderScreenerTable();
+        }
+
+        function toggleScreenerFundCheck(isin, name, checked) {
+            if (checked) {
+                if (screenerCheckedFunds.size >= 7) {
+                    showToast('Maximum 7 funds can be compared at once.', true);
+                    renderScreenerTable();
+                    return;
+                }
+                screenerCheckedFunds.set(isin, { isin, name, benchmarkIsin: currentCategoryPayload?.benchmarkIsin || 'INF789F01XA0' });
+            } else {
+                screenerCheckedFunds.delete(isin);
+            }
+            updateCompareSelectionUI();
+        }
+
+        // Click any fund name in Screener -> Open full YieldLens Deep-Dive Analyzer with that fund + category benchmark!
+        async function openFundInAnalyzer(fund) {
+            const benchIsin = currentCategoryPayload?.benchmarkIsin || 'INF789F01XA0';
+            selected = [];
+            setAnalyzerBenchmark(benchIsin);
+            switchWorkspace('analyzer');
+            await addFundByIsin(fund.isin, fund.name);
+        }
+
+        // Click "Compare in Analyzer" with ticked checkboxes -> Open YieldLens comparing ALL selected funds!
+        async function launchCompareFromScreener() {
+            const items = Array.from(screenerCheckedFunds.values());
+            if (!items.length) return;
+            const benchIsin = items[0].benchmarkIsin || currentCategoryPayload?.benchmarkIsin || 'INF789F01XA0';
+            selected = [];
+            setAnalyzerBenchmark(benchIsin);
+            switchWorkspace('analyzer');
+            await addMultipleFundsByIsin(items);
+        }
+
+        function renderScreenerTable() {
+            const tbody = gid('screener-tbody');
+            const data = getFilteredScreenerRows();
+            const totalFunds = screenerRows.filter(f => !f.isBenchmark).length;
+            const shownFunds = data.filter(f => !f.isBenchmark).length;
+
+            gid('screener-subtext').innerHTML = shownFunds < totalFunds
+                ? `Showing <strong class="text-zinc-900 dark:text-white">${shownFunds}</strong> of ${totalFunds} Direct Plan Growth funds`
+                : `Comparing ${totalFunds} Direct Plan Growth funds`;
+
+            if (screenerSort.col) {
+                data.sort((a, b) => {
+                    const va = a[screenerSort.col], vb = b[screenerSort.col];
+                    if ((va === null || va === undefined) && (vb === null || vb === undefined)) return 0;
+                    if (va === null || va === undefined) return 1;
+                    if (vb === null || vb === undefined) return -1;
+                    if (typeof va === 'string') return screenerSort.asc ? va.localeCompare(vb) : vb.localeCompare(va);
+                    return screenerSort.asc ? va - vb : vb - va;
+                });
+            }
+
+            // Update sort headers
+            document.querySelectorAll('#screener-table thead th[data-col]').forEach(th => {
+                const ind = th.querySelector('.sort-indicator');
+                if (th.dataset.col === screenerSort.col) {
+                    th.dataset.sort = screenerSort.asc ? 'asc' : 'desc';
+                    if (ind) ind.textContent = screenerSort.asc ? '▲' : '▼';
+                    th.classList.add('text-zinc-900', 'dark:text-white');
+                } else {
+                    th.dataset.sort = 'none';
+                    if (ind) ind.textContent = '↕';
+                    th.classList.remove('text-zinc-900', 'dark:text-white');
+                }
+            });
+
+            // Clean unboxed colored metric cell (strictly no translucent background boxes around numbers)
+            const fmtCell = (fund, val, isPct, metricId, invert = false) => {
+                if (val === null || val === undefined || isNaN(val)) {
+                    return '<div class="flex flex-col items-end"><span class="text-zinc-400 dark:text-zinc-600 font-medium">NA</span></div>';
+                }
+                const str = isPct ? `${val.toFixed(2)}%` : val.toFixed(2);
+                let colorCls = 'text-zinc-700 dark:text-zinc-200';
+                if (isPct) {
+                    if (val > 0) colorCls = invert ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400';
+                    else if (val < 0) colorCls = invert ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+                }
+                const r = fund.ranks?.[metricId];
+                const rankHtml = r ? `<span class="text-[11px] font-medium mt-0.5 ${getRankColorClass(r.rank, r.total)}">${r.rank}/${r.total}</span>` : '';
+                return `<div class="flex flex-col items-end leading-tight"><span class="font-semibold ${colorCls}">${str}</span>${rankHtml}</div>`;
+            };
+
+            tbody.innerHTML = '';
+            data.forEach(fund => {
+                const tr = document.createElement('tr');
+                const isBench = !!fund.isBenchmark;
+                const rowBg = isBench
+                    ? 'bg-brand-500/[0.06] dark:bg-brand-500/[0.08]'
+                    : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors';
+                const stickyBg = isBench
+                    ? 'bg-[#effaf5] dark:bg-[#111d1a]'
+                    : 'bg-cardLight dark:bg-cardDark group-hover:bg-zinc-50 dark:group-hover:bg-[#1a1a1e]';
+                tr.className = `group ${rowBg}`;
+
+                const tdCheck = document.createElement('td');
+                tdCheck.className = `sticky-col-check px-3 py-3 text-center ${stickyBg}`;
+                if (!isBench) {
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.className = 'w-4 h-4 rounded accent-emerald-500 cursor-pointer';
+                    cb.checked = screenerCheckedFunds.has(fund.isin);
+                    cb.addEventListener('change', e => toggleScreenerFundCheck(fund.isin, fund.name, e.target.checked));
+                    tdCheck.appendChild(cb);
+                }
+                tr.appendChild(tdCheck);
+
+                const tdName = document.createElement('td');
+                tdName.className = `sticky-col-name px-4 py-3 ${stickyBg}`;
+                const nameWrap = document.createElement('div');
+                nameWrap.className = 'truncate max-w-[260px] sm:max-w-[290px]';
+                if (isBench) {
+                    nameWrap.innerHTML = `<div class="font-bold text-brand-600 dark:text-brand-400 truncate" title="${fund.name}">${fund.name}</div><div class="text-[11px] text-zinc-400 mt-0.5">Index Fund Benchmark · Since ${fund.inceptionStr || 'NA'}</div>`;
+                } else {
+                    const btn = document.createElement('button');
+                    btn.className = 'font-semibold text-zinc-900 dark:text-zinc-100 hover:text-brand-600 dark:hover:text-brand-400 transition-colors text-left truncate max-w-full block';
+                    btn.textContent = fund.name;
+                    btn.title = `${fund.name} — Click to open full Deep-Dive Analyzer`;
+                    btn.addEventListener('click', () => openFundInAnalyzer(fund));
+                    const sub = document.createElement('div');
+                    sub.className = 'text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5';
+                    sub.textContent = `Since ${fund.inceptionStr || 'NA'}`;
+                    nameWrap.appendChild(btn);
+                    nameWrap.appendChild(sub);
+                }
+                tdName.appendChild(nameWrap);
+                tr.appendChild(tdName);
+
+                tr.insertAdjacentHTML('beforeend', `
+                    <td class="px-4 py-3 text-right">${fmtCell(fund, fund.cagr1y, true, 'cagr1y')}</td>
+                    <td class="px-4 py-3 text-right">${fmtCell(fund, fund.cagr3y, true, 'cagr3y')}</td>
+                    <td class="px-4 py-3 text-right">${fmtCell(fund, fund.cagr5y, true, 'cagr5y')}</td>
+                    <td class="px-4 py-3 text-right">${fmtCell(fund, fund.cagr7y, true, 'cagr7y')}</td>
+                    <td class="px-4 py-3 text-right">${fmtCell(fund, fund.cagr10y, true, 'cagr10y')}</td>
+                    <td class="px-4 py-3 text-right">${fmtCell(fund, fund.consistency3y, true, 'consistency3y')}</td>
+                    <td class="px-4 py-3 text-right">${fmtCell(fund, fund.consistency5y, true, 'consistency5y')}</td>
+                    <td class="px-4 py-3 text-right">${fmtCell(fund, fund.sortino3y, false, 'sortino3y')}</td>
+                    <td class="px-4 py-3 text-right">${fmtCell(fund, fund.ulcerIndex3y, false, 'ulcerIndex3y')}</td>
+                    <td class="px-4 py-3 text-right">${fmtCell(fund, fund.ulcerIndex5y, false, 'ulcerIndex5y')}</td>
+                    <td class="px-4 py-3 text-right">${fmtCell(fund, fund.ulcerIndex7y, false, 'ulcerIndex7y')}</td>
+                    <td class="px-4 py-3 text-right">${fmtCell(fund, fund.maxDd5y, true, 'maxDd5y', true)}</td>
+                    <td class="px-4 py-3 text-right">${fmtCell(fund, fund.maxDd7y, true, 'maxDd7y', true)}</td>
+                `);
+                tbody.appendChild(tr);
+            });
+        }
+
+        function exportScreenerCsv() {
+            const data = getFilteredScreenerRows();
+            if (!data.length) return;
+            const headers = ['Fund Name', 'ISIN', 'Data Since', '1Y Return', '3Y Return', '5Y Return', '7Y Return', '10Y Return', '3Y Consistency', '5Y Consistency', '3Y Sortino', '3Y Ulcer Index', '5Y Ulcer Index', '7Y Ulcer Index', '5Y Max DD (%)', '7Y Max DD (%)'];
+            const fmt = v => (v === null || v === undefined || isNaN(v)) ? 'NA' : v.toFixed(2);
+            let csv = headers.join(',') + '\n';
+            data.forEach(f => {
+                csv += [`"${f.name.replace(/"/g, '""')}"`, f.isin, f.inceptionStr || 'NA', fmt(f.cagr1y), fmt(f.cagr3y), fmt(f.cagr5y), fmt(f.cagr7y), fmt(f.cagr10y), fmt(f.consistency3y), fmt(f.consistency5y), fmt(f.sortino3y), fmt(f.ulcerIndex3y), fmt(f.ulcerIndex5y), fmt(f.ulcerIndex7y), fmt(f.maxDd5y), fmt(f.maxDd7y)].join(',') + '\n';
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${currentCategoryPayload?.slug || 'screener'}_yieldlens.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ============================================================
+        // WORKSPACE 2: YIELDLENS DEEP-DIVE & COMPARE ENGINE
+        // ============================================================
+        function setAnalyzerBenchmark(isin) {
+            if (precomputedBenchmarks.some(b => b.isin === isin)) {
+                analyzerBenchIsin = isin;
+                const sel = gid('benchmark-select');
+                if (sel) sel.value = isin;
+            }
+        }
+
+        function updateAnalyzerNavBadge() {
+            const badge = gid('nav-compare-badge');
+            if (selected.length > 0) {
+                badge.textContent = selected.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+            if (activeWorkspace === 'analyzer') {
+                gid('export-xlsx-btn').classList.toggle('hidden', selected.length === 0);
+                gid('export-xlsx-btn').classList.toggle('inline-flex', selected.length > 0);
+            }
+        }
+
+        function sortAnalyzerTable(th, tbodyId, idx) {
+            const tbody = gid(tbodyId); if (!tbody) return;
+            const rows = Array.from(tbody.rows); if (rows.length < 2) return;
+            const asc = th.dataset.sort === 'asc', dir = asc ? -1 : 1;
+            th.closest('tr').querySelectorAll('th').forEach(t => { t.dataset.sort = 'none'; const i = t.querySelector('.sort-indicator'); if (i) i.innerText = '↕'; });
+            th.dataset.sort = asc ? 'desc' : 'asc';
+            const ind = th.querySelector('.sort-indicator'); if (ind) ind.innerText = asc ? '▼' : '▲';
+            rows.sort((a, b) => {
+                const na = parseFloat(a.cells[idx].innerText.replace(/[^0-9.-]/g, ''));
+                const nb = parseFloat(b.cells[idx].innerText.replace(/[^0-9.-]/g, ''));
+                return (!isNaN(na) && !isNaN(nb)) ? (na - nb) * dir : a.cells[idx].innerText.localeCompare(b.cells[idx].innerText) * dir;
+            });
+            tbody.append(...rows);
+        }
+
+        function reSort(tbodyId) {
+            const t = gid(tbodyId); if (!t) return;
+            const h = t.previousElementSibling?.querySelector('th[data-sort="asc"], th[data-sort="desc"]');
+            if (h) { h.dataset.sort = h.dataset.sort === 'asc' ? 'desc' : 'asc'; sortAnalyzerTable(h, tbodyId, Array.from(h.parentNode.children).indexOf(h)); }
+        }
+
+        function buildTh(headId, bodyId, cols) {
+            const h = gid(headId); if (!h) return;
+            h.innerHTML = `<tr>${cols.map((c, i) => `<th class="px-5 py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-left select-none border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#161618]" onclick="sortAnalyzerTable(this, '${bodyId}', ${i})"><div class="flex items-center gap-1.5 ${i > 0 ? 'justify-end' : ''}"><span>${c.label}</span>${c.tip ? `<span class="info-tooltip text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-help" data-tooltip="${c.tip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>` : ''}<span class="sort-indicator text-zinc-400 text-[10px] ml-0.5">↕</span></div></th>`).join('')}</tr>`;
+        }
+
+        function buildAnalyzerHeaders() {
+            buildTh('sip-head', 'sip-body', [{label:'Fund'},{label:'Invested'},{label:'Final Val'},{label:'Gained'},{label:'XIRR',tip:'Annualized SIP Internal Rate of Return'}]);
+            buildTh('roll-head', 'roll-body', [{label:'Fund'},{label:'Avg Return'},{label:'Best'},{label:'Worst'},{label:'Positive %',tip:'% of rolling windows with return > 0%.'},{label:'Beat Benchmark %',tip:'% of rolling windows outperforming the selected Index Fund benchmark.'}]);
+            buildTh('risk-head', 'risk-body', [{label:'Fund'},{label:'Std Dev',tip:'Annualized daily return volatility.'},{label:'Sharpe',tip:'Excess return above 6.5% Rf per unit of total volatility.'},{label:'Sortino',tip:'Excess return above 6.5% Rf per unit of downside volatility.'}]);
+            buildTh('dd-head', 'dd-body', [{label:'Fund'},{label:'Max DD',tip:'Maximum peak-to-trough percentage drop.'},{label:'Time UW',tip:'% of trading days spent below previous all-time high.'},{label:'Calmar',tip:'Annualized Return divided by Absolute Max Drawdown.'},{label:'Ulcer',tip:'Depth and duration of drawdowns combined. Lower is better.'}]);
+            buildTh('capture-head', 'capture-body', [{label:'Fund'},{label:'Up Capture',tip:'% of benchmark gains captured during positive months (>100% is strong).'},{label:'Down Capture',tip:'% of benchmark losses suffered during negative months (<100% is better protection).'}]);
+        }
+
+        const fundCell = s => `<div class="flex items-center gap-3"><div class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${s.color}"></div><span class="font-semibold text-zinc-900 dark:text-zinc-100 truncate max-w-[160px] md:max-w-[240px]" title="${s.name}">${getShortName(s.name)}</span></div>`;
+        const valCell = (v, pct = true, inv = false) => {
+            const n = parseFloat(v); if (isNaN(n)) return v;
+            const cls = (inv ? n < 0 : n > 0) ? 'text-emerald-600 dark:text-emerald-400' : (n === 0 ? 'text-zinc-500' : 'text-rose-600 dark:text-rose-400');
+            return `<span class="font-semibold ${cls}">${v}${pct ? '%' : ''}</span>`;
+        };
+        const moneyCell = v => {
+            const cls = v > 0 ? 'text-emerald-600 dark:text-emerald-400' : (v === 0 ? 'text-zinc-500' : 'text-rose-600 dark:text-rose-400');
+            return `<span class="font-semibold ${cls}">${formatC(v)}</span>`;
+        };
+        const trRow = cells => `<tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors border-b border-zinc-100 dark:border-white/5 last:border-0">${cells.map((c, i) => `<td class="px-5 py-3.5 ${i > 0 ? 'text-right' : ''}">${c}</td>`).join('')}</tr>`;
+
+        function drawLineChart(ctxId, inst, labels, ds, yLab, tooltipCb, log = false) {
+            if (inst) inst.destroy();
+            const dark = isDarkMode(), tc = dark ? '#a1a1aa' : '#71717a', gc = dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+            const ctxEl = gid(ctxId); if (!ctxEl) return null;
+            return new Chart(ctxEl.getContext('2d'), {
+                type: 'line',
+                data: { labels, datasets: ds },
+                options: {
+                    animation: false,
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { labels: { usePointStyle: true, padding: 20, color: tc, font: { family: 'Inter', size: 12, weight: '600' } } },
+                        tooltip: {
+                            backgroundColor: dark ? 'rgba(24, 24, 27, 0.96)' : 'rgba(255, 255, 255, 0.96)',
+                            titleColor: dark ? '#f4f4f5' : '#18181b',
+                            bodyColor: dark ? '#d4d4d8' : '#3f3f46',
+                            borderColor: dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)',
+                            borderWidth: 1, padding: 12, boxPadding: 6, usePointStyle: true,
+                            bodyFont: { family: 'Inter', size: 12, weight: '500' },
+                            titleFont: { family: 'Inter', size: 13, weight: 'bold' },
+                            callbacks: { label: tooltipCb || (ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}`) }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: tc, maxTicksLimit: 8, font: { family: 'Inter', size: 11 } } },
+                        y: { type: log ? 'logarithmic' : 'linear', grace: '5%', title: { display: true, text: yLab, color: tc, font: { family: 'Inter', weight: '600', size: 11 } }, border: { display: false }, grid: { color: gc }, ticks: { color: tc, font: { family: 'Inter', size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        function switchTab(t) {
+            tab = t;
+            ['performance', 'rolling', 'calendar', 'drawdown', 'deepdive'].forEach(id => {
+                const b = gid('btn-tab-' + id), v = gid('view-' + id), to = gid('tools-' + id);
+                if (b) b.className = id === t
+                    ? 'px-5 py-2 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-all whitespace-nowrap'
+                    : 'px-5 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap';
+                if (v) { v.classList.toggle('hidden', id !== t); v.classList.toggle('flex', id === t); }
+                if (to) { to.classList.toggle('hidden', id !== t); to.classList.toggle('flex', id === t); }
+            });
+            if (globalData) {
+                if (t === 'performance') applyPt();
+                if (t === 'rolling') applyRoll();
+                if (t === 'calendar') applyCal();
+                if (t === 'drawdown') applyDd();
+                if (t === 'deepdive') applyDeep();
+            }
+        }
+
+        async function addFundByIsin(isin, name) {
+            if (selected.some(s => s.isin === isin)) return showToast('Fund already in comparison.');
+            if (selected.length >= 7) return showToast('Maximum 7 funds allowed for comparison.', true);
+
+            if (gid('search-input')) gid('search-input').value = '';
+            gid('suggestions')?.classList.add('hidden');
+            gid('chart-loading')?.classList.remove('hidden');
+            gid('chart-loading')?.classList.add('flex');
+
+            try {
+                const [dataParsed] = await Promise.all([loadNavParsed(isin), ensureChart()]);
+                if (dataParsed.length < 2) throw new Error('Insufficient NAV history for this fund.');
+                const color = CHART_COLORS.find(col => !selected.some(s => s.color === col)) || '#10b981';
+                selected.push({ isin, name, color, dataParsed });
+                renderTags();
+                await processAnalyzer();
+            } catch (err) {
+                showToast(err.message, true);
+                gid('chart-loading')?.classList.add('hidden');
+                gid('chart-loading')?.classList.remove('flex');
+            }
+        }
+
+        async function addMultipleFundsByIsin(items) {
+            gid('chart-loading')?.classList.remove('hidden');
+            gid('chart-loading')?.classList.add('flex');
+            try {
+                await ensureChart();
+                const loaded = await Promise.all(items.slice(0, 7).map(async it => ({ ...it, dataParsed: await loadNavParsed(it.isin) })));
+                loaded.forEach(it => {
+                    if (it.dataParsed.length >= 2 && !selected.some(s => s.isin === it.isin)) {
+                        const color = CHART_COLORS.find(col => !selected.some(s => s.color === col)) || '#10b981';
+                        selected.push({ isin: it.isin, name: it.name, color, dataParsed: it.dataParsed });
+                    }
+                });
+                renderTags();
+                await processAnalyzer();
+            } catch (err) {
+                showToast(err.message, true);
+                gid('chart-loading')?.classList.add('hidden');
+                gid('chart-loading')?.classList.remove('flex');
+            }
+        }
+
+        function renderTags() {
+            gid('selected-funds-tags').innerHTML = selected.map(f => `
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-cardLight dark:bg-zinc-800/90 shadow-sm ring-1 ring-zinc-200 dark:ring-white/10" style="color:${f.color}">
+                    <span class="truncate max-w-[220px]">${getShortName(f.name)}</span>
+                    <button class="hover:bg-zinc-100 dark:hover:bg-white/10 rounded-md p-0.5 text-zinc-400 hover:text-rose-500 transition-colors" onclick="removeAnalyzerFund('${f.isin}')">
+                        <svg class="w-3 h-3" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            `).join('');
+            updateAnalyzerNavBadge();
+        }
+
+        function removeAnalyzerFund(isin) {
+            selected = selected.filter(f => f.isin !== isin);
+            renderTags();
+            if (selected.length) processAnalyzer();
+            else {
+                processVersion++; globalData = null; latestPtDataCache = null;
+                gid('dashboard').classList.add('hidden'); gid('dashboard').classList.remove('flex');
+                gid('analyzer-empty').classList.remove('hidden');
+            }
+        }
+
+        async function processAnalyzer() {
+            if (!selected.length) return;
+            await ensureChart();
+            const version = ++processVersion;
+            gid('analyzer-empty').classList.add('hidden');
+            gid('dashboard').classList.remove('hidden');
+            gid('dashboard').classList.add('flex');
+            updateAnalyzerNavBadge();
+
+            const active = [...selected];
+            if (showNifty) {
+                try {
+                    const bObj = precomputedBenchmarks.find(b => b.isin === analyzerBenchIsin) || precomputedBenchmarks[0];
+                    if (bObj) {
+                        const bParsed = await loadNavParsed(bObj.isin);
+                        active.push({ isin: `B_${bObj.isin}`, name: `${bObj.label || bObj.name} (Bench)`, color: isDarkMode() ? '#71717a' : '#a1a1aa', dataParsed: bParsed, isBenchmark: true });
+                    }
+                } catch (err) {
+                    console.warn('Benchmark unavailable:', err);
+                }
+            }
+            historySeries = active;
+
+            let minT = 0, maxT = Infinity;
+            active.forEach(s => {
+                if (s.dataParsed.length) {
+                    minT = Math.max(minT, s.dataParsed[0].dateObj.getTime());
+                    maxT = Math.min(maxT, s.dataParsed[s.dataParsed.length - 1].dateObj.getTime());
+                }
+            });
+            const dateLabel = t => new Date(t).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+            gid('history-scope-note').textContent = `Overview starts when all selected funds have begun; Rolling, Calendar, Drawdowns, and Deepdive use the shared period: ${dateLabel(minT)} – ${dateLabel(maxT)}.`;
+
+            if (minT >= maxT) {
+                gid('dashboard').classList.add('hidden');
+                gid('analyzer-empty').classList.remove('hidden');
+                gid('chart-loading').classList.add('hidden');
+                return showToast('No overlapping dates between selected funds!', true);
+            }
+
+            const dateSet = new Set();
+            active.forEach(s => s.dataParsed.forEach(d => {
+                const t = d.dateObj.getTime();
+                if (t >= minT && t <= maxT) dateSet.add(t);
+            }));
+            const tMs = Array.from(dateSet).sort((a, b) => a - b);
+            const dObjs = tMs.map(t => new Date(t));
+
+            globalData = {
+                dObjs,
+                labs: dObjs.map(d => d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })),
+                series: active.map(s => {
+                    const navs = []; let idx = 0, last = s.dataParsed[0].nav;
+                    while (idx < s.dataParsed.length && s.dataParsed[idx].dateObj.getTime() < minT) { last = s.dataParsed[idx].nav; idx++; }
+                    for (const t of tMs) {
+                        while (idx < s.dataParsed.length && s.dataParsed[idx].dateObj.getTime() <= t) { last = s.dataParsed[idx].nav; idx++; }
+                        navs.push(last);
+                    }
+                    return { ...s, navs };
+                }),
+                yrs: (dObjs[dObjs.length - 1] - dObjs[0]) / 31557600000
+            };
+
+            expData = { ov: [], sip: [], roll: [], risk: [], cal: [], dd: [] };
+            applyPt();
+            gid('chart-loading').classList.add('hidden');
+            gid('chart-loading').classList.remove('flex');
+
+            const jobs = [applyRoll, applyCal, applyDd, applyDeep];
+            const runNext = () => {
+                if (version !== processVersion || !jobs.length) return;
+                jobs.shift()();
+                if (jobs.length) setTimeout(runNext, 0);
+            };
+            requestAnimationFrame(() => setTimeout(runNext, 0));
+        }
+
+        // Math Engine (preserved verbatim from YieldLens)
+        function getCAGR(s, e, d1, d2, raw = false) {
+            const y = (d2 - d1) / 31557600000;
+            if (y <= 0) return raw ? 0 : '0%';
+            const r = y < 1 ? (e - s) / s * 100 : (Math.pow(e / s, 1 / y) - 1) * 100;
+            return raw ? r : `${r.toFixed(2)}% <span class="text-[11px] font-semibold text-zinc-400 ml-1">${y < 1 ? 'Abs' : 'CAGR'}</span>`;
+        }
+        function getXIRR(cfs) {
+            if (cfs.length < 2) return 0;
+            let g = 0.1, t0 = cfs[0].d;
+            for (let i = 0; i < 50; i++) {
+                let npv = 0, dnpv = 0;
+                for (const c of cfs) {
+                    const y = (c.d - t0) / 31557600000, d = Math.pow(1 + g, y);
+                    npv += c.a / d;
+                    dnpv -= (y * c.a) / (d * (1 + g));
+                }
+                if (!Number.isFinite(npv) || !Number.isFinite(dnpv) || Math.abs(dnpv) < 1e-9) return Number.isFinite(g) ? g * 100 : 0;
+                const n = Math.max(-0.999, g - npv / dnpv);
+                if (!Number.isFinite(n)) return 0;
+                if (Math.abs(n - g) < 1e-5) return n * 100;
+                g = n;
+            }
+            return Number.isFinite(g) ? g * 100 : 0;
+        }
+        function getStart(end, p) {
+            const d = new Date(end);
+            if (p.includes('M')) d.setMonth(d.getMonth() - parseInt(p, 10));
+            else if (p.includes('Y')) d.setFullYear(d.getFullYear() - parseInt(p, 10));
+            else return new Date(0);
+            return d;
+        }
+
+        function renderPeriodButtons(contId, periods, curr, fn, data) {
+            const el = gid(contId); if (!el) return;
+            el.innerHTML = periods.map(p => {
+                let dis = false;
+                if (p.id !== 'MAX' && data) {
+                    if (p.isRelative) dis = data.yrs < p.isRelative;
+                    else if (p.start) dis = data.dObjs[data.dObjs.length - 1] < p.start || data.dObjs[0] > p.end;
+                    else if (typeof p.id === 'string' && (p.id.includes('M') || p.id.includes('Y'))) {
+                        const d = new Date(data.dObjs[data.dObjs.length - 1]);
+                        if (p.id.includes('M')) d.setMonth(d.getMonth() - parseInt(p.id, 10));
+                        else d.setFullYear(d.getFullYear() - parseInt(p.id, 10));
+                        dis = d < data.dObjs[0];
+                    } else if (typeof p.id === 'number') dis = data.yrs < p.id;
+                }
+                const arg = typeof p.id === 'number' ? p.id : `'${p.id}'`;
+                return `<button onclick="${fn}(${arg})" ${dis ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset ${dis ? 'opacity-30 cursor-not-allowed ring-zinc-200 dark:ring-white/5 text-zinc-400 bg-transparent' : (curr === p.id ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 ring-zinc-900 dark:ring-white shadow-sm' : 'bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700')}">${p.l || p.label}</button>`;
+            }).join('');
+        }
+
+        function applyPt(p = ptP) {
+            if (!historySeries.length) return;
+            ptP = p;
+            const earliest = new Date(Math.max(...selected.map(s => s.dataParsed[0].dateObj.getTime())));
+            const latest = new Date(Math.min(...historySeries.map(s => s.dataParsed.at(-1).dateObj.getTime())));
+            if (ptP !== 'MAX' && (!PT_P.some(period => period.id === ptP) || getStart(latest, ptP) < earliest)) ptP = 'MAX';
+            renderPeriodButtons('period-selectors', PT_P, ptP, 'applyPt', { dObjs: [earliest, latest], yrs: (latest - earliest) / 31557600000 });
+            expData.ov = [];
+            const ts = ptP === 'MAX' ? earliest : getStart(latest, ptP);
+            const series = historySeries.map(s => {
+                const pts = s.dataParsed.filter(d => d.dateObj >= ts && d.dateObj <= latest);
+                return { ...s, dObjs: pts.map(d => d.dateObj), pNavs: pts.map(d => d.nav) };
+            }).filter(s => s.pNavs.length > 1);
+            if (!series.length) return;
+
+            const times = [...new Set(series.flatMap(s => s.dObjs.map(d => d.getTime())))].sort((a, b) => a - b);
+            const dObjs = times.map(t => new Date(t));
+            latestPtDataCache = { dObjs, labs: dObjs.map(d => d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })), series };
+
+            gid('stat-date-range').innerText = `${dObjs[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} → ${dObjs.at(-1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}`;
+
+            gid('stats-grid').innerHTML = series.map(s => {
+                const c = getCAGR(s.pNavs[0], s.pNavs.at(-1), s.dObjs[0], s.dObjs.at(-1));
+                const cn = getCAGR(s.pNavs[0], s.pNavs.at(-1), s.dObjs[0], s.dObjs.at(-1), true);
+                if (!s.isBenchmark) expData.ov.push({ 'Fund Name': s.name, 'Return': cn.toFixed(2) + '%' });
+                return `<div class="flex flex-col p-5 rounded-2xl bg-white dark:bg-[#161618] shadow-sm ring-1 ring-zinc-200 dark:ring-white/5 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1" style="background-color:${s.color}"></div>
+                    <span class="text-xs text-zinc-500 dark:text-zinc-400 font-semibold truncate mb-2.5" title="${s.name}">${getShortName(s.name)}</span>
+                    <span class="text-2xl sm:text-3xl tracking-tight font-extrabold tabular-nums ${cn >= 0 ? 'text-zinc-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}">${c}</span>
+                    <span class="text-xs text-zinc-400 mt-1.5 tabular-nums">${s.dObjs[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} – ${s.dObjs.at(-1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
+                </div>`;
+            }).join('');
+
+            const ds = series.map((s, i) => {
+                let j = 0;
+                const data = times.map(t => {
+                    if (t < s.dObjs[0].getTime() || t > s.dObjs.at(-1).getTime()) return null;
+                    while (j + 1 < s.dObjs.length && s.dObjs[j + 1].getTime() <= t) j++;
+                    return (s.pNavs[j] / s.pNavs[0]) * 100;
+                });
+                return { label: s.name, data, borderColor: s.color, borderWidth: s.isBenchmark ? 1.75 : 2, fill: false, pointRadius: 0, order: s.isBenchmark ? 99 : i, tension: 0, spanGaps: false };
+            });
+
+            const tooltipCb = ctx => {
+                const startD = latestPtDataCache.series[ctx.datasetIndex].dObjs[0], currD = latestPtDataCache.dObjs[ctx.dataIndex];
+                const y = (currD - startD) / 31557600000;
+                const val = ctx.parsed.y, ret = val - 100;
+                let str = `${ret > 0 ? '+' : ''}${ret.toFixed(2)}% Abs`;
+                if (y >= 1) {
+                    const cg = (Math.pow(val / 100, 1 / y) - 1) * 100;
+                    str = `${cg > 0 ? '+' : ''}${cg.toFixed(2)}% CAGR`;
+                }
+                return `${getShortName(ctx.dataset.label)}: ₹${val.toFixed(2)} (${str})`;
+            };
+            cPt = drawLineChart('equityChart', cPt, latestPtDataCache.labs, ds, 'Value of ₹100 Invested (Log)', tooltipCb, true);
+            renderSip(latestPtDataCache);
+        }
+
+        function renderSip(d) {
+            expData.sip = [];
+            const rows = [];
+            const amt = sipAmount;
+            d.series.forEach(s => {
+                const dates = s.dObjs;
+                let u = 0, inv = 0, cfs = [], td = new Date(dates[0]);
+                for (let i = 0; i < dates.length; i++) {
+                    if (dates[i] >= td) {
+                        u += amt / s.pNavs[i];
+                        inv += amt;
+                        cfs.push({ d: dates[i].getTime(), a: -amt });
+                        td.setMonth(td.getMonth() + 1);
+                    }
+                }
+                const f = u * s.pNavs.at(-1), w = f - inv, x = getXIRR([...cfs, { d: dates.at(-1).getTime(), a: f }]);
+                if (!s.isBenchmark) expData.sip.push({ Fund: s.name, Invested: inv, Final: Math.round(f), XIRR: x.toFixed(2) + '%' });
+                rows.push(trRow([fundCell(s), formatC(inv), formatC(f), moneyCell(w), valCell(x.toFixed(2))]));
+            });
+            gid('sip-body').innerHTML = rows.join('');
+            reSort('sip-body');
+        }
+
+        function applyRoll(p = rollP) {
+            if (!globalData) return;
+            rollP = p;
+            if (globalData.yrs < rollP) {
+                const valid = ROLL_P.filter(x => globalData.yrs >= x.id);
+                if (valid.length) rollP = valid[valid.length - 1].id;
+            }
+            renderPeriodButtons('rolling-period-selectors', ROLL_P, rollP, 'applyRoll', globalData);
+            const wMs = rollP * 31557600000, idxs = [];
+            let j = 0;
+            for (let i = 0; i < globalData.dObjs.length; i++) {
+                while (j + 1 < i && Math.abs(globalData.dObjs[i] - globalData.dObjs[j + 1] - wMs) <= Math.abs(globalData.dObjs[i] - globalData.dObjs[j] - wMs)) j++;
+                if (Math.abs(globalData.dObjs[i] - globalData.dObjs[j] - wMs) <= 1728000000) idxs.push({ s: j, e: i });
+            }
+
+            expData.roll = []; expData.risk = [];
+            const rowsR = [], rowsRisk = [], ds = [];
+            const benchSeries = globalData.series.find(s => s.isBenchmark);
+            const benchCr = benchSeries ? idxs.map(i => {
+                const yrs = (globalData.dObjs[i.e] - globalData.dObjs[i.s]) / 31557600000;
+                return (Math.pow(benchSeries.navs[i.e] / benchSeries.navs[i.s], 1 / yrs) - 1) * 100;
+            }) : [];
+
+            globalData.series.forEach((s, k) => {
+                const cr = idxs.map(i => {
+                    const yrs = (globalData.dObjs[i.e] - globalData.dObjs[i.s]) / 31557600000;
+                    return (Math.pow(s.navs[i.e] / s.navs[i.s], 1 / yrs) - 1) * 100;
+                });
+                let avg = 0, bst = 0, wst = 0, positive = 0, beat = null, std = 0, shp = 0, srt = 0;
+                if (cr.length) {
+                    avg = cr.reduce((a, b) => a + b, 0) / cr.length;
+                    bst = Math.max(...cr);
+                    wst = Math.min(...cr);
+                    positive = (cr.filter(v => v > 0).length / cr.length) * 100;
+                    if (!s.isBenchmark && benchCr.length) {
+                        beat = (cr.filter((v, idx2) => v > benchCr[idx2]).length / cr.length) * 100;
+                    }
+                    const sdDate = new Date(globalData.dObjs.at(-1)); sdDate.setFullYear(sdDate.getFullYear() - rollP);
+                    let si = globalData.dObjs.findIndex(d => d >= sdDate); if (si === -1) si = 0;
+                    const dy = []; for (let i = si + 1; i < s.navs.length; i++) dy.push((s.navs[i] - s.navs[i - 1]) / s.navs[i - 1]);
+                    if (dy.length > 1) {
+                        const dAvg = dy.reduce((a, b) => a + b, 0) / dy.length;
+                        std = Math.sqrt(dy.reduce((a, v) => a + (v - dAvg) ** 2, 0) / (dy.length - 1)) * Math.sqrt(252) * 100;
+                        const ddv = Math.sqrt(dy.filter(r => r < 0).reduce((a, v) => a + v ** 2, 0) / dy.length) * Math.sqrt(252) * 100;
+                        const cagr = getCAGR(s.navs[si], s.navs.at(-1), globalData.dObjs[si], globalData.dObjs.at(-1), true);
+                        shp = std > 0 ? (cagr - RISK_FREE) / std : 0;
+                        srt = ddv > 0 ? (cagr - RISK_FREE) / ddv : 0;
+                    }
+                }
+                if (!s.isBenchmark) {
+                    expData.roll.push({ Fund: s.name, Avg: avg.toFixed(2), Best: bst.toFixed(2), Worst: wst.toFixed(2), 'Positive %': positive.toFixed(2), 'Beat Bench %': beat !== null ? beat.toFixed(2) : '-' });
+                    expData.risk.push({ Fund: s.name, StdDev: std.toFixed(2), Sharpe: shp.toFixed(2), Sortino: srt.toFixed(2) });
+                }
+                const beatStr = beat !== null
+                    ? `<span class="font-semibold ${beat >= 50 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${beat.toFixed(2)}%</span>`
+                    : '<span class="text-zinc-400">-</span>';
+                rowsR.push(trRow([fundCell(s), cr.length ? valCell(avg.toFixed(2)) : '<span class="text-zinc-400">NA</span>', cr.length ? valCell(bst.toFixed(2)) : '<span class="text-zinc-400">NA</span>', cr.length ? valCell(wst.toFixed(2)) : '<span class="text-zinc-400">NA</span>', cr.length ? valCell(positive.toFixed(2)) : '<span class="text-zinc-400">NA</span>', beatStr]));
+                rowsRisk.push(trRow([fundCell(s), valCell(std.toFixed(2)), valCell(shp.toFixed(2), false), valCell(srt.toFixed(2), false)]));
+                ds.push({ label: s.name, data: cr, borderColor: s.color, borderWidth: s.isBenchmark ? 1.75 : 2, fill: false, pointRadius: 0, order: s.isBenchmark ? 99 : k, tension: 0 });
+            });
+            gid('roll-body').innerHTML = rowsR.join(''); reSort('roll-body');
+            gid('risk-body').innerHTML = rowsRisk.join(''); reSort('risk-body');
+            cRoll = drawLineChart('rollingChart', cRoll, idxs.map(i => globalData.labs[i.e]), ds, `${rollP}Y Rolling Annualized Return (%)`, ctx => `${getShortName(ctx.dataset.label)}: ${ctx.parsed.y.toFixed(2)}%`);
+        }
+
+        function applyCal() {
+            if (!globalData) return;
+            const ys = [...new Set(globalData.dObjs.map(d => d.getFullYear()))].sort((a, b) => b - a);
+            expData.cal = []; let mx = 0;
+            gid('calendar-head').innerHTML = `<tr><th class="px-5 py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-left border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#161618]" onclick="sortAnalyzerTable(this, 'calendar-body', 0)">Fund <span class="sort-indicator ml-1">↕</span></th>${ys.map((y, i) => `<th class="px-4 py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-center border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#161618]" onclick="sortAnalyzerTable(this, 'calendar-body', ${i + 1})">${y} <span class="sort-indicator ml-1">↕</span></th>`).join('')}</tr>`;
+            const calData = globalData.series.map(s => {
+                const yr = {};
+                ys.forEach(y => {
+                    const ids = [];
+                    globalData.dObjs.forEach((d, i) => { if (d.getFullYear() === y) ids.push(i); });
+                    if (ids.length > 1) {
+                        yr[y] = ((s.navs[ids.at(-1)] - s.navs[ids[0]]) / s.navs[ids[0]]) * 100;
+                        mx = Math.max(mx, Math.abs(yr[y]));
+                    } else yr[y] = null;
+                });
+                return { s, yr };
+            });
+            gid('calendar-body').innerHTML = calData.map(d => {
+                if (!d.s.isBenchmark) {
+                    const row = { Fund: d.s.name };
+                    ys.forEach(y => row[y] = d.yr[y] !== null ? d.yr[y].toFixed(1) + '%' : '-');
+                    expData.cal.push(row);
+                }
+                return `<tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40 border-b border-zinc-100 dark:border-white/5 last:border-0"><td class="px-5 py-3.5">${fundCell(d.s)}</td>${ys.map(y => {
+                    if (d.yr[y] === null) return '<td class="px-2 py-2.5 text-center text-zinc-400">-</td>';
+                    const a = Math.min(Math.abs(d.yr[y]) / (mx || 1) * 0.78, 0.78);
+                    const bg = d.yr[y] >= 0 ? `rgba(16,185,129,${a})` : `rgba(225,29,72,${a})`;
+                    return `<td class="px-2 py-2.5"><div class="rounded-lg px-2 py-1 text-center font-bold ${a > 0.5 ? 'text-white' : (d.yr[y] >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400')}" style="background:${bg}">${d.yr[y].toFixed(1)}%</div></td>`;
+                }).join('')}</tr>`;
+            }).join('');
+        }
+
+        function applyDd(p = ddP) {
+            if (!globalData) return;
+            ddP = p;
+            renderPeriodButtons('drawdown-horizon-selectors', DD_PERIODS, ddP, 'applyDd', globalData);
+            renderPeriodButtons('drawdown-crash-selectors', CRASH_PERIODS, ddP, 'applyDd', globalData);
+            const cp = DD_PERIODS.find(c => c.id === ddP) || CRASH_PERIODS.find(c => c.id === ddP);
+            if (!cp) return;
+            let si = 0, ei = globalData.dObjs.length - 1;
+            if (cp.isRelative) {
+                const td = new Date(globalData.dObjs[ei]); td.setFullYear(td.getFullYear() - cp.isRelative);
+                si = globalData.dObjs.findIndex(d => d >= td); if (si === -1) si = 0;
+            } else if (cp.start) {
+                si = globalData.dObjs.findIndex(d => d >= cp.start);
+                ei = globalData.dObjs.findIndex(d => d >= cp.end);
+                if (si === -1) si = 0; if (ei === -1) ei = globalData.dObjs.length - 1;
+            }
+            if (si >= ei) return;
+
+            expData.dd = [];
+            const rows = [], ds = [];
+            globalData.series.forEach((s, k) => {
+                const sn = s.navs.slice(si, ei + 1), sd = globalData.dObjs.slice(si, ei + 1);
+                let dds = [], pk = -Infinity, mx = 0, tuw = 0, sq = 0;
+                sn.forEach(n => {
+                    if (n > pk) { pk = n; dds.push(0); }
+                    else { const d = ((n - pk) / pk) * 100; if (d < mx) mx = d; dds.push(d); sq += d * d; tuw++; }
+                });
+                const ul = Math.sqrt(sq / sn.length), tp = (tuw / sn.length) * 100;
+                const cg = getCAGR(sn[0], sn.at(-1), sd[0], sd.at(-1), true);
+                const cl = mx < 0 ? cg / Math.abs(mx) : 0;
+                if (!s.isBenchmark) expData.dd.push({ Fund: s.name, MaxDD: mx.toFixed(2), TimeUW: tp.toFixed(1), Calmar: cl.toFixed(2), Ulcer: ul.toFixed(2) });
+                rows.push(trRow([fundCell(s), valCell(mx.toFixed(2)), valCell(tp.toFixed(1), true, true), valCell(cl.toFixed(2), false), valCell(ul.toFixed(2), false, true)]));
+                ds.push({ label: s.name, data: dds, borderColor: s.color, borderWidth: s.isBenchmark ? 1.5 : 2.25, fill: !s.isBenchmark, backgroundColor: s.isBenchmark ? 'transparent' : s.color + '15', pointRadius: 0, order: s.isBenchmark ? 99 : k, tension: 0 });
+            });
+            gid('dd-body').innerHTML = rows.join(''); reSort('dd-body');
+            cDd = drawLineChart('drawdownChart', cDd, globalData.labs.slice(si, ei + 1), ds, 'Drawdown from Peak (%)', ctx => `${getShortName(ctx.dataset.label)}: ${ctx.parsed.y.toFixed(2)}%`);
+        }
+
+        function applyDeep() {
+            if (!globalData) return;
+            const b = globalData.series.find(s => s.isBenchmark);
+            const emi = [];
+            for (let i = 0; i < globalData.dObjs.length - 1; i++) {
+                if (globalData.dObjs[i].getMonth() !== globalData.dObjs[i + 1].getMonth()) emi.push(i);
+            }
+            emi.push(globalData.dObjs.length - 1);
+
+            if (b && emi.length > 2) {
+                const br = [];
+                for (let k = 1; k < emi.length; k++) br.push((b.navs[emi[k]] - b.navs[emi[k - 1]]) / b.navs[emi[k - 1]]);
+                const rows = [];
+                globalData.series.forEach(s => {
+                    if (s.isBenchmark) return;
+                    let ufs = 0, ubs = 0, dfs = 0, dbs = 0;
+                    for (let k = 1; k < emi.length; k++) {
+                        const r = (s.navs[emi[k]] - s.navs[emi[k - 1]]) / s.navs[emi[k - 1]];
+                        if (br[k - 1] > 0) { ufs += r; ubs += br[k - 1]; }
+                        else { dfs += r; dbs += br[k - 1]; }
+                    }
+                    const upCap = ubs !== 0 ? (ufs / ubs) * 100 : 0;
+                    const dnCap = dbs !== 0 ? (dfs / dbs) * 100 : 0;
+                    const upCls = upCap >= 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-700 dark:text-zinc-300';
+                    const dnCls = dnCap <= 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+                    rows.push(trRow([fundCell(s), `<span class="font-semibold ${upCls}">${upCap.toFixed(1)}%</span>`, `<span class="font-semibold ${dnCls}">${dnCap.toFixed(1)}%</span>`]));
+                });
+                gid('capture-body').innerHTML = rows.join(''); reSort('capture-body');
+            } else {
+                gid('capture-body').innerHTML = '<tr><td colspan="3" class="px-5 py-4 text-center text-zinc-500">Enable a Benchmark to view Market Capture.</td></tr>';
+            }
+
+            // Pairwise Daily Return Correlation Matrix
+            const dy = globalData.series.map(s => {
+                const r = []; for (let i = 1; i < s.navs.length; i++) r.push((s.navs[i] - s.navs[i - 1]) / s.navs[i - 1]); return r;
+            });
+            gid('corr-head').innerHTML = `<tr><th class="px-5 py-3.5 bg-zinc-50/90 dark:bg-[#161618] text-left border-b border-zinc-200 dark:border-white/5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Fund</th>${globalData.series.map(s => `<th class="px-4 py-3.5 bg-zinc-50/90 dark:bg-[#161618] text-center truncate max-w-[110px] border-b border-zinc-200 dark:border-white/5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">${getShortName(s.name)}</th>`).join('')}</tr>`;
+            gid('corr-body').innerHTML = globalData.series.map((s1, i) => `<tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40 border-b border-zinc-100 dark:border-white/5 last:border-0"><td class="px-5 py-3.5">${fundCell(s1)}</td>${globalData.series.map((s2, j) => {
+                if (i === j) return '<td class="px-2 py-2 text-center text-zinc-400">-</td>';
+                let sx = 0, sy = 0, sxy = 0, sx2 = 0, sy2 = 0, n = dy[0].length;
+                for (let k = 0; k < n; k++) { sx += dy[i][k]; sy += dy[j][k]; sxy += dy[i][k] * dy[j][k]; sx2 += dy[i][k] ** 2; sy2 += dy[j][k] ** 2; }
+                const denom = Math.sqrt((n * sx2 - sx * sx) * (n * sy2 - sy * sy));
+                const r = denom > 0 ? ((n * sxy) - (sx * sy)) / denom : 0;
+                const a = Math.max(0, r);
+                return `<td class="px-2 py-2"><div class="rounded-lg px-2 py-1 text-center font-bold ${a > 0.6 ? 'text-white' : 'text-zinc-800 dark:text-zinc-200'}" style="background:rgba(16,185,129,${a * 0.78})">${r.toFixed(2)}</div></td>`;
+            }).join('')}</tr>`).join('');
+
+            // Monthly Return Distribution Histogram
+            const hLab = ['<-10%', '-10 to -5%', '-5 to 0%', '0 to 5%', '5 to 10%', '>10%'];
+            const ds = globalData.series.map((s, i) => {
+                const bins = [0, 0, 0, 0, 0, 0];
+                for (let k = 1; k < emi.length; k++) {
+                    const r = ((s.navs[emi[k]] - s.navs[emi[k - 1]]) / s.navs[emi[k - 1]]) * 100;
+                    if (r < -10) bins[0]++; else if (r < -5) bins[1]++; else if (r < 0) bins[2]++; else if (r < 5) bins[3]++; else if (r < 10) bins[4]++; else bins[5]++;
+                }
+                return { label: getShortName(s.name), data: bins, backgroundColor: s.isBenchmark ? '#71717a' : s.color, borderRadius: 6, borderSkipped: false, order: s.isBenchmark ? 99 : i };
+            });
+            if (cHist) cHist.destroy();
+            const dark = isDarkMode(), tc = dark ? '#a1a1aa' : '#71717a', gc = dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+            cHist = new Chart(gid('histogramChart').getContext('2d'), {
+                type: 'bar',
+                data: { labels: hLab, datasets: ds },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { usePointStyle: true, padding: 20, color: tc, font: { family: 'Inter', size: 12, weight: '600' } } },
+                        tooltip: {
+                            backgroundColor: dark ? 'rgba(24,24,27,0.96)' : 'rgba(255,255,255,0.96)',
+                            titleColor: dark ? '#f4f4f5' : '#18181b', bodyColor: dark ? '#d4d4d8' : '#3f3f46',
+                            borderColor: dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)', borderWidth: 1, padding: 12,
+                            callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} Months` }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: tc, font: { family: 'Inter', size: 11 } } },
+                        y: { title: { display: true, text: 'Number of Months', color: tc, font: { family: 'Inter', weight: '600', size: 11 } }, border: { display: false }, grid: { color: gc }, ticks: { color: tc, stepSize: 1, font: { family: 'Inter', size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        async function exportToExcel() {
+            if (!selected.length) return showToast('No funds selected for export.', true);
+            try { await ensureXlsx(); } catch { return showToast('Could not load Excel exporter.', true); }
+            applyRoll(); applyCal(); applyDd(); applyDeep();
+            const wb = XLSX.utils.book_new();
+            if (expData.ov.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.ov), 'Lumpsum Overview');
+            if (expData.sip.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.sip), 'SIP Performance');
+            if (expData.roll.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.roll), 'Rolling Returns');
+            if (expData.risk.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.risk), 'Risk Ratios');
+            if (expData.cal.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.cal), 'Calendar Years');
+            if (expData.dd.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.dd), 'Drawdowns');
+            XLSX.writeFile(wb, 'YieldLens_Analysis.xlsx');
+        }
+
+        // ============================================================
+        // INITIALIZATION & EVENT WIRING
+        // ============================================================
+        async function initApp() {
+            initTheme();
+            setupTooltips();
+            buildFilterModalControls();
+            buildAnalyzerHeaders();
+
+            try {
+                const [manifestRes, benchRes, idxRes] = await Promise.all([
+                    fetch('data/manifest.json'),
+                    fetch('data/benchmarks.json'),
+                    fetch('data/fund-index.json')
+                ]);
+                if (!manifestRes.ok) throw new Error('Data manifest missing.');
+                manifestData = await manifestRes.json();
+                precomputedBenchmarks = benchRes.ok ? await benchRes.json() : [];
+                globalFundIndex = idxRes.ok ? (await idxRes.json()).map(f => ({
+                    ...f,
+                    searchStr: `${f.name} ${f.rawName} ${f.category}`.toLowerCase().replace(/&/g, 'and')
+                })) : [];
+
+                gid('data-freshness').textContent = `${manifestData.totalFunds} Direct Growth Funds · Updated ${formatFullDate(manifestData.updatedAt)}`;
+
+                // Populate Screener category dropdown & quick pills
+                const catSelect = gid('category-select');
+                manifestData.categories.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.slug;
+                    opt.textContent = `${cleanCategoryLabel(c.name)} (${c.count})`;
+                    catSelect.appendChild(opt);
+                });
+
+                const featuredSlugs = ['equity-scheme-flexi-cap-fund', 'equity-scheme-small-cap-fund', 'equity-scheme-mid-cap-fund', 'equity-scheme-large-cap-fund', 'equity-scheme-elss', 'hybrid-scheme-aggressive-hybrid-fund'];
+                gid('quick-category-pills').innerHTML = manifestData.categories
+                    .filter(c => featuredSlugs.includes(c.slug))
+                    .map(c => `<button onclick="loadCategory('${c.slug}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cardLight dark:bg-zinc-800/90 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-white/10 shadow-sm transition-colors">${cleanCategoryLabel(c.name).replace(/^Equity · |^Hybrid · /, '')}</button>`)
+                    .join('');
+
+                // Populate Screener overlay benchmark chips + Analyzer benchmark dropdown
+                const benchBar = gid('screener-benchmark-bar');
+                const benchSel = gid('benchmark-select');
+                precomputedBenchmarks.forEach(b => {
+                    const lbl = document.createElement('label');
+                    lbl.className = 'inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 px-2.5 py-1.5 rounded-lg select-none transition-colors';
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.value = b.isin;
+                    cb.className = 'w-3.5 h-3.5 accent-emerald-500 cursor-pointer';
+                    cb.addEventListener('change', e => handleScreenerBenchmarkToggle(e.target));
+                    lbl.appendChild(cb);
+                    lbl.appendChild(document.createTextNode(b.label || b.name));
+                    benchBar.appendChild(lbl);
+
+                    const opt = document.createElement('option');
+                    opt.value = b.isin;
+                    opt.textContent = b.label || b.name;
+                    benchSel.appendChild(opt);
+                });
+
+                // Wire Screener events
+                catSelect.addEventListener('change', e => { if (e.target.value) loadCategory(e.target.value); });
+                gid('screener-search').addEventListener('input', e => { screenerSearchQuery = e.target.value.trim(); renderScreenerTable(); });
+                document.querySelectorAll('#screener-table thead th[data-col]').forEach(th => {
+                    th.addEventListener('click', () => {
+                        const col = th.dataset.col;
+                        if (screenerSort.col === col) screenerSort.asc = !screenerSort.asc;
+                        else { screenerSort.col = col; screenerSort.asc = (col === 'name' || col.startsWith('ulcer') || col.startsWith('maxDd')); }
+                        renderScreenerTable();
+                    });
+                });
+
+                // Wire Analyzer events
+                gid('nifty-toggle').addEventListener('change', async e => {
+                    showNifty = e.target.checked;
+                    gid('benchmark-select').disabled = !showNifty;
+                    if (selected.length) await processAnalyzer();
+                });
+                gid('benchmark-select').addEventListener('change', async e => {
+                    analyzerBenchIsin = e.target.value;
+                    if (showNifty && selected.length) await processAnalyzer();
+                });
+                gid('sip-input').addEventListener('input', e => {
+                    const v = parseInt(e.target.value, 10);
+                    if (v > 0) { sipAmount = v; if (latestPtDataCache) renderSip(latestPtDataCache); }
+                });
+
+                // Global Fund Search inside Analyzer
+                gid('search-input').addEventListener('input', e => {
+                    clearTimeout(searchTimeout);
+                    const q = e.target.value.toLowerCase().replace(/&/g, 'and').trim();
+                    const box = gid('suggestions');
+                    if (q.length < 2) { box.classList.add('hidden'); return; }
+                    searchTimeout = setTimeout(() => {
+                        const words = q.split(/\s+/).filter(w => w.length > 1 && !['and', 'fund', 'direct', 'growth', 'plan'].includes(w));
+                        const matches = globalFundIndex.filter(f => words.every(w => f.searchStr.includes(w))).slice(0, 40);
+                        box.innerHTML = matches.length
+                            ? `<ul class="max-h-80 overflow-auto py-1.5 scrollbar-hide">${matches.map(m => `<li class="px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 border-b border-zinc-100 dark:border-white/5 last:border-0 cursor-pointer transition-colors flex items-center justify-between gap-3" onclick="addFundByIsin('${m.isin}','${m.name.replace(/'/g, "\\'")}')"><span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">${m.name}</span><span class="text-[11px] font-medium text-zinc-400 shrink-0">${cleanCategoryLabel(m.category).replace(/^Equity · |^Hybrid · /, '')}</span></li>`).join('')}</ul>`
+                            : '<div class="p-4 text-sm text-zinc-500">No direct funds matched.</div>';
+                        box.classList.remove('hidden');
+                    }, 120);
+                });
+                document.addEventListener('click', e => { if (!e.target.closest('#search-container')) gid('suggestions')?.classList.add('hidden'); });
+                document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFilterModal(); });
+                gid('filter-modal').addEventListener('click', e => { if (e.target === gid('filter-modal')) closeFilterModal(); });
+
+                // Custom CSV Index Upload (-0.5% TER simulation)
+                gid('custom-index-upload').addEventListener('change', e => {
+                    const f = e.target.files[0]; if (!f) return;
+                    const r = new FileReader();
+                    r.onload = async evt => {
+                        const raw = [];
+                        const lines = evt.target.result.split('\n').map(l => l.trim()).filter(Boolean);
+                        if (lines.length < 2) return showToast('Invalid CSV format.', true);
+                        let dateCol = 0, valCol = 1;
+                        const headers = lines[0].toLowerCase().split(',').map(h => h.replace(/[^a-z]/g, ''));
+                        headers.forEach((h, idx) => {
+                            if (h.includes('date')) dateCol = idx;
+                            if (h.includes('return') || h.includes('nav') || h.includes('value') || h.includes('close') || h.includes('index')) valCol = idx;
+                        });
+                        if (headers.length > 2 && headers[1].includes('name')) valCol = 2;
+                        const ms = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+                        for (let i = 1; i < lines.length; i++) {
+                            const c = lines[i].split(',');
+                            if (c.length <= Math.max(dateCol, valCol)) continue;
+                            const dStr = c[dateCol].replace(/^["'\s]+|["'\s]+$/g, '');
+                            const vStr = c[valCol].replace(/^["'\s]+|["'\s]+$/g, '');
+                            let d = null;
+                            if (/^\d{4}-\d{2}-\d{2}$/.test(dStr)) {
+                                const [yy, mm, dd] = dStr.split('-').map(Number); d = new Date(yy, mm - 1, dd);
+                            } else {
+                                const p = dStr.split(/[-\s/]+/);
+                                if (p.length >= 3 && isNaN(parseInt(p[1], 10))) {
+                                    let y = parseInt(p[2], 10); if (y < 100) y += 2000;
+                                    d = new Date(y, ms[p[1].toLowerCase().substring(0, 3)], parseInt(p[0], 10));
+                                } else if (p.length >= 3) {
+                                    let y = parseInt(p[2], 10); if (y < 100) y += 2000;
+                                    d = new Date(y, parseInt(p[1], 10) - 1, parseInt(p[0], 10));
+                                } else d = new Date(dStr);
+                            }
+                            const v = parseFloat(vStr.replace(/[^0-9.-]/g, ''));
+                            if (!isNaN(v) && v > 0 && d && !isNaN(d.getTime())) raw.push({ dateObj: d, nav: v });
+                        }
+                        if (raw.length < 2) return showToast('Could not parse valid dates/values from CSV.', true);
+                        raw.sort((a, b) => a.dateObj - b.dateObj);
+                        const pNav = [{ dateStr: '', dateObj: raw[0].dateObj, nav: raw[0].nav }];
+                        for (let i = 1; i < raw.length; i++) {
+                            const ret = (raw[i].nav - raw[i - 1].nav) / raw[i - 1].nav;
+                            const days = (raw[i].dateObj - raw[i - 1].dateObj) / 86400000;
+                            pNav.push({ dateStr: '', dateObj: raw[i].dateObj, nav: pNav[i - 1].nav * (1 + ret - (0.005 / 365.25) * days) });
+                        }
+                        let n = f.name.replace(/\.csv$/i, '') + ' (-0.5% TER)';
+                        if (n.length > 28) n = n.substring(0, 25) + '...';
+                        const color = CHART_COLORS.find(col => !selected.some(s => s.color === col)) || '#10b981';
+                        selected.push({ isin: 'C_' + Date.now(), name: n, color, dataParsed: pNav });
+                        e.target.value = '';
+                        renderTags();
+                        await processAnalyzer();
+                    };
+                    r.readAsText(f);
+                });
+
+                // Restore category from URL if present
+                const urlParams = new URLSearchParams(window.location.search);
+                const initCat = urlParams.get('category');
+                if (initCat && manifestData.categories.some(c => c.slug === initCat)) {
+                    await loadCategory(initCat);
+                }
+            } catch (err) {
+                gid('data-freshness').textContent = 'Data unavailable';
+                showToast(err.message, true);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
     </script>
-  </body>
+</body>
 </html>

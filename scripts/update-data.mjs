@@ -661,6 +661,31 @@ async function main() {
 
   await fs.writeFile(path.join(PUBLIC_DATA_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2));
 
+  // Build compact global fund search index across all generated categories
+  const globalFundMap = new Map();
+  for (const cat of finalCategories) {
+    try {
+      const catJson = JSON.parse(await fs.readFile(path.join(CATEGORIES_DIR, `${cat.slug}.json`), 'utf8'));
+      for (const f of catJson.funds || []) {
+        if (!globalFundMap.has(f.isin)) {
+          globalFundMap.set(f.isin, {
+            isin: f.isin,
+            name: f.name,
+            rawName: f.rawName || f.name,
+            category: cat.name,
+            slug: cat.slug,
+            benchmarkIsin: cat.benchmarkIsin,
+            inceptionDate: f.inceptionDate
+          });
+        }
+      }
+    } catch {
+      // skip missing category file
+    }
+  }
+  const fundIndex = Array.from(globalFundMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+  await fs.writeFile(path.join(PUBLIC_DATA_DIR, 'fund-index.json'), JSON.stringify(fundIndex));
+
   const elapsedSec = ((Date.now() - startTime) / 1000).toFixed(1);
   console.log(`\nDone in ${elapsedSec}s! FinAPI: ${finApiHits}, mfapi.in fallback: ${mfApiFallbacks}, Failed: ${failedFetches}`);
 }
