@@ -826,12 +826,12 @@
                             </div>
                             <div class="mt-4 flex items-baseline justify-between gap-4">
                                 <div>
-                                    <div class="text-2xl font-extrabold tracking-tight tabular-nums ${cat.medianCagr3y >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${med3}</div>
-                                    <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">3Y median</div>
+                                    <div class="text-2xl font-extrabold tracking-tight tabular-nums ${cat.medianCagr5y === null || cat.medianCagr5y === undefined ? 'text-zinc-400' : (cat.medianCagr5y >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400')}">${med5}</div>
+                                    <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">5Y median</div>
                                 </div>
                                 <div class="text-right">
-                                    <div class="text-sm font-bold tabular-nums text-zinc-700 dark:text-zinc-300">${med5}</div>
-                                    <div class="text-[11px] font-medium text-zinc-400 mt-0.5">5Y median</div>
+                                    <div class="text-sm font-bold tabular-nums text-zinc-700 dark:text-zinc-300">${med3}</div>
+                                    <div class="text-[11px] font-medium text-zinc-400 mt-0.5">3Y median</div>
                                 </div>
                             </div>
                         </div>
