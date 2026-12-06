@@ -966,15 +966,19 @@ function avgNonNull(arr) {
   return valid.reduce((a, b) => a + b, 0) / valid.length;
 }
 
-function weightedAvgNonNull(pairs) {
-  let sum = 0, wSum = 0;
+function bayesianWeightedAvg(pairs, prior = 50, priorStrength = 0.40) {
+  let obsSum = 0, obsW = 0, missW = 0;
   for (const [val, w] of pairs) {
     if (val !== null && val !== undefined && Number.isFinite(val)) {
-      sum += val * w;
-      wSum += w;
+      obsSum += val * w;
+      obsW += w;
+    } else {
+      missW += w;
     }
   }
-  return wSum > 0 ? Math.round(sum / wSum) : null;
+  if (obsW <= 0) return null;
+  const effMiss = missW * priorStrength;
+  return Math.round((obsSum + effMiss * prior) / (obsW + effMiss));
 }
 
 function computeManagerReliabilityScore(yrs) {
@@ -1000,6 +1004,7 @@ function enrichCategoryScoresAndStyle(funds, catMeta, portfolioMap) {
   const catMedPb = computePercentileValue(pbVals, 0.5);
   const catRoeP70 = computePercentileValue(roeVals, 0.7);
   const isDebt = catMeta.group === 'Debt';
+  const hasConsistencyInCat = funds.some((x) => x.consistency3y !== null || x.consistency5y !== null);
 
   for (const f of funds) {
     // Strictly require >= 3Y NAV history for scores
@@ -1009,17 +1014,31 @@ function enrichCategoryScoresAndStyle(funds, catMeta, portfolioMap) {
     let managerScore = null;
 
     if (eligible3y && f.ranks) {
-      const p3 = rankObjToPercentile(f.ranks.cagr3y);
-      const p5 = rankObjToPercentile(f.ranks.cagr5y);
-      const p7 = rankObjToPercentile(f.ranks.cagr7y);
-      const pCons = avgNonNull([rankObjToPercentile(f.ranks.consistency3y), rankObjToPercentile(f.ranks.consistency5y)]);
-      returnScore = weightedAvgNonNull([[p3, 25], [p5, 30], [p7, 20], [pCons, 25]]);
+      // Return Score: Bayesian shrinkage (prior=50, strength=0.40) prevents untested young funds from leapfrogging proven leaders
+      const retPairs = hasConsistencyInCat
+        ? [
+            [rankObjToPercentile(f.ranks.cagr3y), 25],
+            [rankObjToPercentile(f.ranks.cagr5y), 30],
+            [rankObjToPercentile(f.ranks.cagr7y), 20],
+            [rankObjToPercentile(f.ranks.consistency3y), 10],
+            [rankObjToPercentile(f.ranks.consistency5y), 15]
+          ]
+        : [
+            [rankObjToPercentile(f.ranks.cagr3y), 35],
+            [rankObjToPercentile(f.ranks.cagr5y), 40],
+            [rankObjToPercentile(f.ranks.cagr7y), 25]
+          ];
+      returnScore = bayesianWeightedAvg(retPairs, 50, 0.40);
 
-      const pDd = avgNonNull([rankObjToPercentile(f.ranks.maxDd3y), rankObjToPercentile(f.ranks.maxDd5y), rankObjToPercentile(f.ranks.maxDd7y)]);
-      const pUlc = avgNonNull([rankObjToPercentile(f.ranks.ulcerIndex3y), rankObjToPercentile(f.ranks.ulcerIndex5y), rankObjToPercentile(f.ranks.ulcerIndex7y)]);
-      const pSrt = avgNonNull([rankObjToPercentile(f.ranks.sortino3y), rankObjToPercentile(f.ranks.sortino5y)]);
-      const pShp = avgNonNull([rankObjToPercentile(f.ranks.sharpe3y), rankObjToPercentile(f.ranks.sharpe5y)]);
-      safetyScore = weightedAvgNonNull([[pDd, 40], [pUlc, 25], [pSrt, 20], [pShp, 15]]);
+      // Safety Score: Pure downside protection (55% Worst Fall + 45% Ulcer Index across 3Y/5Y/7Y, zero return contamination)
+      safetyScore = bayesianWeightedAvg([
+        [rankObjToPercentile(f.ranks.maxDd3y), 20],
+        [rankObjToPercentile(f.ranks.maxDd5y), 25],
+        [rankObjToPercentile(f.ranks.maxDd7y), 10],
+        [rankObjToPercentile(f.ranks.ulcerIndex3y), 15],
+        [rankObjToPercentile(f.ranks.ulcerIndex5y), 20],
+        [rankObjToPercentile(f.ranks.ulcerIndex7y), 10]
+      ], 50, 0.40);
 
       managerScore = computeManagerReliabilityScore(f.maxManagerTenureYrs);
     }

@@ -131,7 +131,8 @@
           <thead>
             <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
               <th class="py-2 pr-4 font-semibold">Component</th>
-              <th class="py-2 pr-4 font-semibold">Weight</th>
+              <th class="py-2 pr-4 font-semibold">Weight (Equity / Hybrid)</th>
+              <th class="py-2 pr-4 font-semibold">Weight (Debt / FoF)</th>
               <th class="py-2 font-semibold">What It Measures</th>
             </tr>
           </thead>
@@ -139,34 +140,47 @@
             <tr>
               <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">5-Year CAGR Percentile</td>
               <td class="py-2.5 pr-4 font-bold text-emerald-600 dark:text-emerald-400">30%</td>
+              <td class="py-2.5 pr-4 font-bold text-emerald-600 dark:text-emerald-400">40%</td>
               <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Core full-cycle compounding vs category peers</td>
             </tr>
             <tr>
               <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">3-Year CAGR Percentile</td>
               <td class="py-2.5 pr-4 font-bold text-emerald-600 dark:text-emerald-400">25%</td>
-              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Medium-term return momentum vs category peers</td>
-            </tr>
-            <tr>
-              <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">Rolling Consistency Percentile</td>
-              <td class="py-2.5 pr-4 font-bold text-emerald-600 dark:text-emerald-400">25%</td>
-              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Average percentile of 3Y &amp; 5Y daily rolling % of days beating the category benchmark</td>
+              <td class="py-2.5 pr-4 font-bold text-emerald-600 dark:text-emerald-400">35%</td>
+              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Medium-term return strength vs category peers</td>
             </tr>
             <tr>
               <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">7-Year CAGR Percentile</td>
               <td class="py-2.5 pr-4 font-bold text-emerald-600 dark:text-emerald-400">20%</td>
+              <td class="py-2.5 pr-4 font-bold text-emerald-600 dark:text-emerald-400">25%</td>
               <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Long-term staying power across bull and bear cycles</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">5-Year Rolling Consistency</td>
+              <td class="py-2.5 pr-4 font-bold text-emerald-600 dark:text-emerald-400">15%</td>
+              <td class="py-2.5 pr-4 text-zinc-400">&mdash;</td>
+              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">% of 5Y rolling periods beating the category benchmark</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">3-Year Rolling Consistency</td>
+              <td class="py-2.5 pr-4 font-bold text-emerald-600 dark:text-emerald-400">10%</td>
+              <td class="py-2.5 pr-4 text-zinc-400">&mdash;</td>
+              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">% of 3Y rolling periods beating the category benchmark</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/70 space-y-1.5 text-xs">
-        <div class="font-semibold text-zinc-800 dark:text-zinc-200">Proportional Re-Weighting &amp; Worked Example</div>
+        <div class="font-semibold text-zinc-800 dark:text-zinc-200">Fair Handling of Newer Funds (Bayesian Shrinkage Toward 50)</div>
         <p class="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-          If a 4-year-old fund doesn&rsquo;t have a 5Y or 7Y CAGR yet, the remaining available weights scale proportionally so it is never penalized for missing history.
+          If a newer 3.5-year-old fund hasn&rsquo;t completed 5Y or 7Y yet, we do <strong>not</strong> blindly extrapolate its 3Y score onto 100% of the formula (which would let an untested fund unfairly jump ahead of a 10-year leader). Instead, any missing long-term horizon pulls gently toward the category midpoint (<strong>50</strong>) at <strong>40% weight strength</strong>:
         </p>
-        <p class="text-zinc-600 dark:text-zinc-400 font-mono text-[11.5px] pt-1">
-          Example: 3Y=88th, 5Y=96th, 7Y=92nd, Consistency=95th &rarr; (88&times;0.25) + (96&times;0.30) + (92&times;0.20) + (95&times;0.25) = <strong>93</strong>
+        <div class="mt-1 px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 font-mono text-[11.5px] text-emerald-700 dark:text-emerald-400">
+          Score = (ObservedWeightedSum + 50 &times; 0.40 &times; MissingWeight) / (ObservedWeight + 0.40 &times; MissingWeight)
+        </div>
+        <p class="text-zinc-600 dark:text-zinc-400 text-[11.5px] pt-1">
+          A strong 3.5-year-old fund still scores a solid <strong>70–75</strong>, while proven 7–10Y category leaders can reach <strong>90–100</strong>.
         </p>
       </div>
     </section>
@@ -175,10 +189,10 @@
     <section id="safety-score" class="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
       <div class="flex items-center justify-between gap-3 flex-wrap">
         <h2 class="text-lg font-bold text-zinc-900 dark:text-white">3. Safety Score (0 – 100)</h2>
-        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800/60">Downside Protection + Smooth Ride</span>
+        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800/60">Pure Downside Protection &amp; Smooth Ride</span>
       </div>
       <p class="text-xs sm:text-[13.5px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
-        Measures how well a fund protects your downside and delivers a calmer investor experience relative to peers in the same category. Higher score = shallower crashes, faster recoveries, and better risk-adjusted returns.
+        Measures purely how well a fund protects your downside and recovers from market falls compared to peers in the same category. We deliberately keep returns (and return-driven ratios like Sharpe/Sortino) <strong>out</strong> of the Safety Score so a riskier bull-market winner can never outscore a genuinely calmer fund on safety.
       </p>
 
       <div class="overflow-x-auto">
@@ -187,36 +201,27 @@
             <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
               <th class="py-2 pr-4 font-semibold">Component</th>
               <th class="py-2 pr-4 font-semibold">Weight</th>
-              <th class="py-2 font-semibold">How It&rsquo;s Averaged</th>
+              <th class="py-2 font-semibold">Horizon Split &amp; Meaning</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/70 tabular-nums">
             <tr>
               <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">Worst Fall (Max Drawdown)</td>
-              <td class="py-2.5 pr-4 font-bold text-sky-600 dark:text-sky-400">40%</td>
-              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Average same-period percentile across 3Y, 5Y &amp; 7Y (smaller fall = higher percentile)</td>
+              <td class="py-2.5 pr-4 font-bold text-sky-600 dark:text-sky-400">55%</td>
+              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">3Y (20%) + 5Y (25%) + 7Y (10%) &mdash; smaller peak-to-trough crash = higher percentile</td>
             </tr>
             <tr>
               <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">Ulcer Index</td>
-              <td class="py-2.5 pr-4 font-bold text-sky-600 dark:text-sky-400">25%</td>
-              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Depth &amp; duration of drawdowns averaged across 3Y, 5Y &amp; 7Y (lower Ulcer = higher percentile)</td>
-            </tr>
-            <tr>
-              <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">Sortino Ratio</td>
-              <td class="py-2.5 pr-4 font-bold text-sky-600 dark:text-sky-400">20%</td>
-              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Return earned per unit of <em>downside</em> volatility (3Y &amp; 5Y average percentile)</td>
-            </tr>
-            <tr>
-              <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">Sharpe Ratio</td>
-              <td class="py-2.5 pr-4 font-bold text-sky-600 dark:text-sky-400">15%</td>
-              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Return earned per unit of total volatility above 6% risk-free rate (3Y &amp; 5Y average)</td>
+              <td class="py-2.5 pr-4 font-bold text-sky-600 dark:text-sky-400">45%</td>
+              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">3Y (15%) + 5Y (20%) + 7Y (10%) &mdash; measures both depth and duration of falls; calmer recovery = higher percentile</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/70 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-        <strong class="text-zinc-800 dark:text-zinc-200">Note on Category Relativity:</strong> A Small Cap fund with a Safety Score of 85 is safer <em>than other Small Cap funds</em> — it will still fall more in a crash than a Large Cap or Liquid fund. Always check the fund&rsquo;s actual Worst Fall (%) alongside its score.
+      <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/70 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed space-y-1.5">
+        <p>Uses the same <strong>40% Bayesian shrinkage toward 50</strong> for missing 5Y/7Y horizons so newer funds that never lived through major bear markets don&rsquo;t unfairly beat proven defensive veterans.</p>
+        <p><strong class="text-zinc-800 dark:text-zinc-200">Note on Category Relativity:</strong> A Small Cap fund with a Safety Score of 85 is safer <em>than other Small Cap funds</em> &mdash; it will still fall more in a crash than a Large Cap or Liquid fund. Always check the fund&rsquo;s actual Worst Fall (%) alongside its score.</p>
       </div>
     </section>
 
