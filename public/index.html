@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FundPulse — Indian Mutual Fund Screener &amp; Analytics Terminal</title>
-    <meta name="description" content="Screen 770+ Direct Plan Growth Indian Mutual Funds against Nifty 50, Midcap 150, Smallcap 250, and Nifty 500 with rolling consistency, Sharpe, Sortino, Ulcer Index, SIP XIRR, and crash drawdowns.">
+    <title>FundPulse by Alex &amp; Allen — Indian Mutual Fund Screener &amp; Analytics</title>
+    <meta name="description" content="Screen 1,760+ Direct Plan Growth Indian Mutual Funds with FundPulse Scores, Style Matrix, Portfolio Overlap, SIP XIRR, rolling returns, and crash drawdowns — by Alex &amp; Allen.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -80,8 +80,11 @@
                     <svg class="w-4 h-4 text-emerald-400 dark:text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M3 12h4l3-7 4 14 3-7h4"></path></svg>
                 </div>
                 <div class="flex flex-col">
-                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-white leading-none">FundPulse</h1>
-                    <span id="data-freshness" class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">Loading catalog...</span>
+                    <div class="flex items-baseline gap-1.5 leading-none">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-white leading-none">FundPulse</h1>
+                        <span class="text-[11px] sm:text-xs font-semibold text-brand-600 dark:text-brand-400 leading-none">by Alex &amp; Allen</span>
+                    </div>
+                    <span id="data-freshness" class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-1">Loading catalog...</span>
                 </div>
             </button>
 
@@ -573,7 +576,17 @@
         <footer class="mt-auto pt-4">
             <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/5 px-5 py-4 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
                 <p><strong class="text-zinc-800 dark:text-zinc-200">Statutory Risk Warning:</strong> Mutual Fund investments are subject to market risks, read all scheme related documents carefully.</p>
-                <p class="mt-1.5"><strong class="text-zinc-800 dark:text-zinc-200">Disclaimer:</strong> FundPulse is strictly an independent quantitative data and educational screening tool. It is not registered with SEBI as an Investment Adviser (IA) or Research Analyst (RA), and nothing displayed constitutes financial advice, a recommendation, or a solicitation to buy, hold, or sell any mutual fund scheme. Past performance is not indicative of future returns. Historical NAV data is compiled from publicly disclosed AMFI records; benchmarks use Direct-Plan Growth Index Mutual Funds as transparent public proxies and may differ slightly from official Total Return Index (TRI) values due to fund expenses and tracking error.</p>
+                <p class="mt-1.5"><strong class="text-zinc-800 dark:text-zinc-200">Disclaimer:</strong> FundPulse by Alex &amp; Allen is strictly an independent quantitative data and educational screening tool. It is not registered with SEBI as an Investment Adviser (IA) or Research Analyst (RA), and nothing displayed constitutes financial advice, a recommendation, or a solicitation to buy, hold, or sell any mutual fund scheme. Past performance is not indicative of future returns. Historical NAV data is compiled from publicly disclosed AMFI records; benchmarks use Direct-Plan Growth Index Mutual Funds as transparent public proxies and may differ slightly from official Total Return Index (TRI) values due to fund expenses and tracking error.</p>
+                <div class="mt-3 pt-3 border-t border-zinc-200/70 dark:border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <span class="font-semibold text-zinc-700 dark:text-zinc-300">FundPulse by Alex &amp; Allen</span>
+                    <div class="flex items-center gap-4">
+                        <a href="methodology.html" target="_blank" rel="noopener" class="text-zinc-500 hover:text-brand-600 dark:hover:text-brand-400 font-medium transition-colors">Methodology ↗</a>
+                        <a href="https://www.youtube.com/@finalexnallen/videos" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-semibold text-rose-600 dark:text-rose-400 hover:underline">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                            Watch on YouTube (@finalexnallen) ↗
+                        </a>
+                    </div>
+                </div>
             </div>
         </footer>
     </main>
