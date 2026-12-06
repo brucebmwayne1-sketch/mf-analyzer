@@ -641,6 +641,14 @@
       "name": "LIC MF Liquid Fund"
     },
     {
+      "isin": "INF247L01734",
+      "name": "Motilal Oswal Liquid Fund"
+    },
+    {
+      "isin": "INF959L01GF1",
+      "name": "Navi Liquid Fund"
+    },
+    {
       "isin": "INF204K01ZH0",
       "name": "Nippon India Liquid Fund"
     },
@@ -1227,6 +1235,10 @@
       "name": "HDFC Short Term Fund"
     },
     {
+      "isin": "INF917K01IQ4",
+      "name": "HSBC Short Term Fund"
+    },
+    {
       "isin": "INF205K01UH8",
       "name": "Invesco India Short Term Fund"
     },
@@ -1331,6 +1343,10 @@
     {
       "isin": "INF090I01XL4",
       "name": "Franklin India Ultra Short Term Fund"
+    },
+    {
+      "isin": "INF336L01OR1",
+      "name": "HSBC Ultra Short Term Fund"
     },
     {
       "isin": "INF205K01TH0",
@@ -2119,6 +2135,10 @@
       "name": "LIC MF Large Cap Fund"
     },
     {
+      "isin": "INF247L01CE3",
+      "name": "Motilal Oswal Large Cap Fund"
+    },
+    {
       "isin": "INF204K01XI3",
       "name": "Nippon India Large Cap Fund"
     },
@@ -2239,6 +2259,10 @@
     {
       "isin": "INF397L01JK8",
       "name": "LIC MF Mid Cap Fund"
+    },
+    {
+      "isin": "INF247L01445",
+      "name": "Motilal Oswal Midcap Fund"
     },
     {
       "isin": "INF204K01E54",
@@ -2377,6 +2401,10 @@
     {
       "isin": "INF767K01RK7",
       "name": "LIC MF Multi Cap Fund"
+    },
+    {
+      "isin": "INF247L01CL8",
+      "name": "Motilal Oswal Multi Cap Fund"
     },
     {
       "isin": "INF663L01Z03",
@@ -2877,6 +2905,14 @@
       "name": "Motilal Oswal Active Momentum Fund"
     },
     {
+      "isin": "INF247L01DG6",
+      "name": "Motilal Oswal Business Cycle Fund"
+    },
+    {
+      "isin": "INF247L01GA2",
+      "name": "Motilal Oswal Consumption Fund"
+    },
+    {
       "isin": "INF247L01DN2",
       "name": "Motilal Oswal Digital India Fund"
     },
@@ -2895,6 +2931,10 @@
     {
       "isin": "INF247L01EJ8",
       "name": "Motilal Oswal Innovation Opportunities Fund"
+    },
+    {
+      "isin": "INF247L01DA9",
+      "name": "Motilal Oswal Manufacturing Fund"
     },
     {
       "isin": "INF247L01CS3",
@@ -3595,6 +3635,10 @@
       "name": "Helios Small Cap Fund"
     },
     {
+      "isin": "INF917K01QA1",
+      "name": "HSBC Small Cap Fund"
+    },
+    {
       "isin": "INF109K015M0",
       "name": "ICICI Prudential Small Cap Fund"
     },
@@ -3624,6 +3668,10 @@
     }
   ],
   "Open Ended Schemes(Equity Scheme - Value Fund)": [
+    {
+      "isin": "INF209K01WQ7",
+      "name": "Aditya Birla Sun Life Value Fund"
+    },
     {
       "isin": "INF194K01Z85",
       "name": "Bandhan Value Fund"
@@ -3841,6 +3889,10 @@
     {
       "isin": "INF336L01IJ0",
       "name": "HSBC Multi Asset Active FOF (erstwhile HSBC Managed Solutions India - Moderate Fund)"
+    },
+    {
+      "isin": "INF109K1A641",
+      "name": "ICICI Prudential Dynamic Asset Allocation Passive FOF"
     },
     {
       "isin": "INF205K01NJ9",
@@ -4275,6 +4327,14 @@
       "name": "Motilal Oswal Gold and Silver Passive Fund of Funds"
     },
     {
+      "isin": "INF247L01AL2",
+      "name": "Motilal Oswal Multi Asset Passive Fund of Fund"
+    },
+    {
+      "isin": "INF247L01GT2",
+      "name": "Motilal Oswal Multi Factor Passive Fund of Funds"
+    },
+    {
       "isin": "INF204KB16X6",
       "name": "Nippon India Diversified Equity Flexicap Passive FoF"
     },
@@ -4547,6 +4607,10 @@
       "name": "Old Bridge Arbitrage Fund"
     },
     {
+      "isin": "INF223J013N7",
+      "name": "PGIM India Arbitrage Fund"
+    },
+    {
       "isin": "INF879O01225",
       "name": "Parag Parikh Arbitrage Fund"
     },
@@ -4651,6 +4715,10 @@
     {
       "isin": "INF200KB1CA5",
       "name": "SBI Balanced Hybrid Fund"
+    },
+    {
+      "isin": "INF789F1AH18",
+      "name": "UTI Balanced Hybrid Fund"
     },
     {
       "isin": "INF03VN01829",
@@ -5667,6 +5735,10 @@
       "name": "UTI Nifty 200 Quality 30 Index Fund"
     },
     {
+      "isin": "INF789F1AG92",
+      "name": "UTI Nifty 500 Index Fund"
+    },
+    {
       "isin": "INF789F1AYN0",
       "name": "UTI Nifty 500 Value 50 Index Fund"
     },
@@ -6455,6 +6527,26 @@
       "name": "Motilal Oswal BSE Clean Environment Index Fund"
     },
     {
+      "isin": "INF247L01BF2",
+      "name": "Motilal Oswal BSE Enhanced Value Index Fund"
+    },
+    {
+      "isin": "INF247L01BC9",
+      "name": "Motilal Oswal BSE Financials ex Bank 30 Index Fund"
+    },
+    {
+      "isin": "INF247L01AY5",
+      "name": "Motilal Oswal BSE Low Volatility Index Fund"
+    },
+    {
+      "isin": "INF247L01HE2",
+      "name": "Motilal Oswal BSE Midcap 150 Momentum 30 Index Fund"
+    },
+    {
+      "isin": "INF247L01BI6",
+      "name": "Motilal Oswal BSE Quality Index Fund"
+    },
+    {
       "isin": "INF247L01AV1",
       "name": "Motilal Oswal Nifty 200 Momentum 30 Index Fund"
     },
@@ -6503,6 +6595,10 @@
       "name": "Motilal Oswal Nifty MidSmall India Consumption Index Fund"
     },
     {
+      "isin": "INF247L01DY9",
+      "name": "Motilal Oswal Nifty MidSmall IT and Telecom Index Fund"
+    },
+    {
       "isin": "INF247L01AC1",
       "name": "Motilal Oswal Nifty Next 50 Index Fund"
     },
@@ -6533,6 +6629,10 @@
     {
       "isin": "INF959L01GD6",
       "name": "Navi Nifty India Manufacturing Index Fund"
+    },
+    {
+      "isin": "INF959L01FX6",
+      "name": "Navi Nifty Midcap 150 Index Fund"
     },
     {
       "isin": "INF959L01HR4",

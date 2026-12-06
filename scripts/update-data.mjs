@@ -293,6 +293,7 @@ function computeMaxManagerTenureYrs(managerDetails) {
 async function fetchGrowwSearchIndex() {
   const bySchemeCode = new Map();
   const byNormName = new Map();
+  const directGrowthCodes = new Set();
   try {
     for (let page = 0; page < 8; page++) {
       const url = `https://groww.in/v1/api/search/v1/derived/scheme?doc_type=scheme&page=${page}&plan_type=Direct&q=&size=500&sort_by=3`;
@@ -305,17 +306,21 @@ async function fetchGrowwSearchIndex() {
         const sid = it.search_id || it.direct_search_id || it.id;
         if (!sid) continue;
         const entry = { sid, logoUrl: it.logo_url || '' };
-        if (it.scheme_code) bySchemeCode.set(String(it.scheme_code).trim(), entry);
+        if (it.scheme_code) {
+          const sc = String(it.scheme_code).trim();
+          bySchemeCode.set(sc, entry);
+          if (it.scheme_type === 'Growth' && it.plan_type === 'Direct') directGrowthCodes.add(sc);
+        }
         const nk = normalizeSchemeKey(it.direct_scheme_name || it.scheme_name || it.fund_name);
         if (nk && !byNormName.has(nk)) byNormName.set(nk, entry);
       }
       if (items.length < 500) break;
     }
-    console.log(`Loaded Groww scheme index: ${bySchemeCode.size} by schemeCode, ${byNormName.size} by name.`);
+    console.log(`Loaded Groww scheme index: ${bySchemeCode.size} by schemeCode (${directGrowthCodes.size} Direct Growth), ${byNormName.size} by name.`);
   } catch (err) {
     console.warn(`Warning: Failed to fetch Groww scheme index (${err.message}).`);
   }
-  return { bySchemeCode, byNormName };
+  return { bySchemeCode, byNormName, directGrowthCodes };
 }
 
 async function fetchGrowwSchemeExtras(searchId, expectedIsin, retries = 2) {
@@ -425,10 +430,11 @@ async function fetchKuveraManagers(code, expectedIsin) {
   }
 }
 
-async function fetchAmfiLiveCatalogAndMeta() {
+async function fetchAmfiLiveCatalogAndMeta(directGrowthCodes = new Set()) {
   const metaMap = new Map();
   const categoriesMap = {};
   const seenIsin = new Set();
+  let recoveredBlankPlan = 0;
   try {
     const res = await fetch('https://portal.amfiindia.com/spages/NAVAll.txt');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -470,18 +476,21 @@ async function fetchAmfiLiveCatalogAndMeta() {
       const mappedCat = mapAmfiCategoryHeader(currentCategory);
       if (!mappedCat) continue;
       const fullLabel = `${schemeName} ${planStr} ${optStr}`;
-      const isDirect = /\bdirect\b/i.test(fullLabel) && !/\bregular\b/i.test(fullLabel);
-      const isGrowth = /\bgrowth\b/i.test(fullLabel);
       const isExcluded = /\b(idcw|bonus|payout|reinvest|institutional|unclaimed|segregated|retail\s*plan)\b/i.test(fullLabel)
         || /\bdividend(?!\s*yield)\b/i.test(fullLabel);
-      if (!isDirect || !isGrowth || isExcluded) continue;
+      if (isExcluded) continue;
+      const isDirectByText = /\bdirect\b/i.test(fullLabel) && !/\bregular\b/i.test(fullLabel);
+      const isGrowthByText = /\bgrowth\b/i.test(fullLabel);
+      const isRecoveredByCode = !planStr && !optStr && directGrowthCodes.has(schemeCode);
+      if (!(isDirectByText && isGrowthByText) && !isRecoveredByCode) continue;
+      if (isRecoveredByCode && !(isDirectByText && isGrowthByText)) recoveredBlankPlan++;
 
       seenIsin.add(isin1);
       if (!categoriesMap[mappedCat]) categoriesMap[mappedCat] = [];
       categoriesMap[mappedCat].push({ isin: isin1, name: schemeName });
     }
     const catCount = Object.keys(categoriesMap).length;
-    console.log(`Loaded AMFI live catalog: ${seenIsin.size} Direct Growth funds across ${catCount} categories (metadata for ${metaMap.size} ISINs).`);
+    console.log(`Loaded AMFI live catalog: ${seenIsin.size} Direct Growth funds across ${catCount} categories (recovered ${recoveredBlankPlan} blank-plan AMFI schemes, metadata for ${metaMap.size} ISINs).`);
   } catch (err) {
     console.warn(`Warning: Failed to fetch AMFI NAVAll.txt (${err.message}).`);
   }
@@ -979,9 +988,10 @@ async function main() {
   const fetchStartStr = makeCutoff(11);
   const dateCutoffs = { y3: makeCutoff(3), y5: makeCutoff(5), y7: makeCutoff(7) };
 
+  const growwIndex = (enrichManagers || syncMissing) ? await fetchGrowwSearchIndex() : { bySchemeCode: new Map(), byNormName: new Map(), directGrowthCodes: new Set() };
   const liveAmfi = (fromCache && !syncMissing && !enrichManagers)
     ? { metaMap: new Map(), categoriesMap: null }
-    : await fetchAmfiLiveCatalogAndMeta();
+    : await fetchAmfiLiveCatalogAndMeta(growwIndex.directGrowthCodes);
   const amfiMetaMap = liveAmfi.metaMap;
   let categoriesMap = liveAmfi.categoriesMap;
   if (categoriesMap) {
@@ -991,7 +1001,6 @@ async function main() {
     categoriesMap = JSON.parse(amfiRaw);
   }
 
-  const growwIndex = enrichManagers ? await fetchGrowwSearchIndex() : { bySchemeCode: new Map(), byNormName: new Map() };
   const kuveraIndex = enrichManagers ? await fetchKuveraNameIndex() : new Map();
   const navMemoryCache = new Map();
   const proMemoryCache = new Map();
@@ -1050,7 +1059,8 @@ async function main() {
       if (pro) proCacheHits++;
     }
 
-    if (pro?.portfolio && enrichManagers) {
+    const needsGrowwForThisFund = enrichManagers && (!syncMissing || fetchedLivePro || !pro?.portfolio?.logoUrl || !Array.isArray(pro?.portfolio?.managerDetails));
+    if (pro?.portfolio && needsGrowwForThisFund) {
       const p = pro.portfolio;
       if (Array.isArray(p.managers) && p.managers.length > 0) {
         const cleaned = p.managers.map(cleanManagerName).filter(Boolean);
