@@ -149,13 +149,13 @@
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-1">
                         <div>
                             <h3 class="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white">Explore Categories</h3>
-                            <p id="home-cat-subtitle" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Sorted by highest 5Y average return. Click any category to open its screener.</p>
+                            <p id="home-cat-subtitle" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Ordered by investor popularity. Click any category to open its screener.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2.5">
                             <div class="flex items-center gap-1 p-1 bg-zinc-200/60 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10" id="home-sort-tabs">
-                                <button onclick="setHomeSort('5y')" data-sort="5y" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white transition-all">Highest 5Y</button>
+                                <button onclick="setHomeSort('popular')" data-sort="popular" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white transition-all">Popular</button>
+                                <button onclick="setHomeSort('5y')" data-sort="5y" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Highest 5Y</button>
                                 <button onclick="setHomeSort('3y')" data-sort="3y" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Highest 3Y</button>
-                                <button onclick="setHomeSort('popular')" data-sort="popular" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Popular</button>
                             </div>
                             <div class="flex p-1 bg-zinc-200/60 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10 w-fit flex-wrap" id="home-group-tabs"></div>
                         </div>
@@ -327,10 +327,10 @@
 
                         <div class="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
                             <label class="flex items-center justify-center gap-2 cursor-pointer text-sm font-semibold bg-white dark:bg-zinc-900 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-white/10 shadow-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
-                                <input type="checkbox" id="nifty-toggle" checked class="rounded w-4 h-4 accent-emerald-500 cursor-pointer">
+                                <input type="checkbox" id="nifty-toggle" class="rounded w-4 h-4 accent-emerald-500 cursor-pointer">
                                 <span>Benchmark</span>
                             </label>
-                            <select id="benchmark-select" aria-label="Benchmark Index Fund" class="min-w-[210px] px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50"></select>
+                            <select id="benchmark-select" disabled aria-label="Benchmark Index Fund" class="min-w-[210px] px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 disabled:opacity-45 disabled:cursor-not-allowed"></select>
                         </div>
                     </div>
 
@@ -660,7 +660,7 @@
         let discoverSpotlightGroup = 'All';
         let discoverActiveScreen = 'indexBeaters';
         let homeGroupFilter = 'All';
-        let homeSortMode = '5y'; // '5y' | '3y' | 'popular'
+        let homeSortMode = 'popular'; // 'popular' | '5y' | '3y'
         let manifestData = null;
         let precomputedBenchmarks = [];
         let globalFundIndex = [];
@@ -679,6 +679,9 @@
         let minTenureFilter = 0; // minimum maxManagerTenureYrs (0 = Any)
         let minRatingFilter = 0; // minimum Morningstar rating (0 = Any, 1..5)
         let minAumFilter = 0; // minimum AUM in Cr (0 = Any)
+        let minReturnScoreFilter = 0;
+        let minSafetyScoreFilter = 0;
+        let minManagerScoreFilter = 0;
         let isRestoringRoute = false;
 
         // Decluttered column toggles + 3Y default horizon
@@ -703,7 +706,7 @@
         // Analyzer state
         let selected = [];
         let analyzerBenchIsin = 'INF789F01XA0';
-        let showNifty = true;
+        let showNifty = false;
         let historySeries = [];
         let globalData = null;
         let latestPtDataCache = null;
@@ -1310,37 +1313,35 @@
             renderCategoryCards();
         }
 
-        function riskBadgeCls(label) {
-            const l = (label || '').toLowerCase();
-            if (l.includes('very high')) return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20';
-            if (l === 'high') return 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20';
-            if (l.includes('moderately high')) return 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20';
-            if (l.includes('low to moderate')) return 'bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20';
-            if (l.includes('low')) return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20';
-            return 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20';
-        }
+        const HYBRID_MANDATES = {
+            'hybrid-scheme-aggressive-hybrid-fund': { eq: 72, db: 28, oth: 0, lines: [{ dot: 'bg-emerald-500', txt: 'Equity 65–80%' }, { dot: 'bg-sky-400', txt: 'Debt 20–35%' }] },
+            'hybrid-scheme-balanced-hybrid-fund': { eq: 50, db: 50, oth: 0, lines: [{ dot: 'bg-emerald-500', txt: 'Equity 40–60%' }, { dot: 'bg-sky-400', txt: 'Debt 40–60%' }] },
+            'hybrid-scheme-conservative-hybrid-fund': { eq: 18, db: 82, oth: 0, lines: [{ dot: 'bg-emerald-500', txt: 'Equity 10–25%' }, { dot: 'bg-sky-400', txt: 'Debt 75–90%' }] },
+            'hybrid-scheme-dynamic-asset-allocation-or-balanced-advantage': { eq: 50, db: 50, oth: 0, lines: [{ dot: 'bg-emerald-500', txt: 'Dynamic 0–100% Eq' }, { dot: 'bg-sky-400', txt: '0–100% Debt' }] },
+            'hybrid-scheme-multi-asset-allocation': { eq: 34, db: 33, oth: 33, lines: [{ dot: 'bg-emerald-500', txt: '≥10% Equity' }, { dot: 'bg-sky-400', txt: '≥10% Debt' }, { dot: 'bg-amber-400', txt: '≥10% Gold/Other' }] },
+            'hybrid-scheme-arbitrage-fund': { eq: 65, db: 35, oth: 0, lines: [{ dot: 'bg-emerald-500', txt: '≥65% Hedged Eq' }, { dot: 'bg-sky-400', txt: '0–35% Debt' }] },
+            'hybrid-scheme-equity-savings': { eq: 65, db: 35, oth: 0, lines: [{ dot: 'bg-emerald-500', txt: '≥65% Eq + Arb' }, { dot: 'bg-sky-400', txt: '≥10% Debt' }] }
+        };
 
-        function renderHybridMiniDonut(alloc) {
-            if (!alloc) return '';
+        function renderHybridMandateDonut(slug) {
+            const m = HYBRID_MANDATES[slug];
+            if (!m) return '';
             const r = 13;
             const c = 2 * Math.PI * r;
-            const eqLen = (alloc.equity / 100) * c;
-            const dbLen = (alloc.debt / 100) * c;
+            const eqLen = (m.eq / 100) * c;
+            const dbLen = (m.db / 100) * c;
             const othLen = Math.max(0, c - eqLen - dbLen);
-            const eqLabel = alloc.isHedged ? 'Hedged Eq' : 'Equity';
             return `
                 <div class="mt-3 flex items-center gap-2.5 p-2 rounded-xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/5">
                     <svg class="w-9 h-9 -rotate-90 shrink-0" viewBox="0 0 36 36">
                         <circle cx="18" cy="18" r="${r}" fill="none" stroke="currentColor" stroke-width="4.5" class="text-zinc-200 dark:text-zinc-800"></circle>
-                        <circle cx="18" cy="18" r="${r}" fill="none" stroke="#10b981" stroke-width="4.5" stroke-dasharray="${eqLen.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="0" style="transition:stroke-dasharray 0.6s ease"></circle>
-                        <circle cx="18" cy="18" r="${r}" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-dasharray="${dbLen.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${(-eqLen).toFixed(1)}" style="transition:stroke-dasharray 0.6s ease"></circle>
-                        ${alloc.other >= 3 ? `<circle cx="18" cy="18" r="${r}" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-dasharray="${othLen.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${(-(eqLen + dbLen)).toFixed(1)}"></circle>` : ''}
+                        <circle cx="18" cy="18" r="${r}" fill="none" stroke="#10b981" stroke-width="4.5" stroke-dasharray="${eqLen.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="0"></circle>
+                        <circle cx="18" cy="18" r="${r}" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-dasharray="${dbLen.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${(-eqLen).toFixed(1)}"></circle>
+                        ${m.oth > 0 ? `<circle cx="18" cy="18" r="${r}" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-dasharray="${othLen.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${(-(eqLen + dbLen)).toFixed(1)}"></circle>` : ''}
                     </svg>
                     <div class="text-[11px] leading-snug text-zinc-600 dark:text-zinc-300 tabular-nums">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="inline-flex items-center gap-1 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${eqLabel} ${alloc.equity}%</span>
-                            <span class="inline-flex items-center gap-1 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Debt ${alloc.debt}%</span>
-                            ${alloc.other >= 3 ? `<span class="inline-flex items-center gap-1 text-zinc-400"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Other ${alloc.other}%</span>` : ''}
+                        <div class="flex items-center gap-x-2.5 gap-y-0.5 flex-wrap">
+                            ${m.lines.map(l => `<span class="inline-flex items-center gap-1 font-semibold"><span class="w-1.5 h-1.5 rounded-full ${l.dot} shrink-0"></span>${l.txt}</span>`).join('')}
                         </div>
                     </div>
                 </div>
@@ -1374,12 +1375,8 @@
                 const secStr = primaryIs3y ? avg5Str : avg3Str;
                 const secLbl = primaryIs3y ? '5Y avg' : '3Y avg';
 
-                const riskHtml = cat.riskLabel
-                    ? `<span class="inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full border ${riskBadgeCls(cat.riskLabel)} mt-1.5 w-fit">${cat.riskLabel} Risk</span>`
-                    : '';
-
-                const extraVisual = cat.group === 'Hybrid' && cat.hybridAlloc
-                    ? renderHybridMiniDonut(cat.hybridAlloc)
+                const extraVisual = cat.group === 'Hybrid'
+                    ? renderHybridMandateDonut(cat.slug)
                     : (cat.group === 'Debt' && cat.debtSummary
                         ? `<div class="mt-3 px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/5 text-[11px] text-zinc-600 dark:text-zinc-300 leading-snug">${cat.debtSummary}</div>`
                         : '');
@@ -1404,8 +1401,7 @@
                                 <h4 class="text-base font-bold text-zinc-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors leading-snug">${cat.displayName}</h4>
                                 <span class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 shrink-0 tabular-nums">${cat.count} funds</span>
                             </div>
-                            ${riskHtml}
-                            <div class="mt-3.5 flex items-baseline justify-between gap-4">
+                            <div class="mt-4 flex items-baseline justify-between gap-4">
                                 <div>
                                     <div class="text-2xl font-extrabold tracking-tight tabular-nums ${mainVal === null || mainVal === undefined ? 'text-zinc-400' : (mainVal >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400')}">${mainStr}</div>
                                     <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">${mainLbl}</div>
@@ -1441,13 +1437,13 @@
                 cols.push({ id: 'aaaSovPct', label: 'Credit Quality', isCredit: true, hideMedian: true, tip: 'Percentage of the debt portfolio held in top-rated Sovereign (Government) and AAA / A1+ securities. Higher means lower credit risk.' });
             }
             if (colToggles.returnScore) {
-                cols.push({ id: 'returnScore', label: 'Return Score', isScore: true, hideMedian: true, tip: 'Scores the fund out of 100 based on past multi-year returns and consistency in beating its benchmark. Higher is better. Click for detailed formula →', tipLink: 'methodology.html#return-score' });
+                cols.push({ id: 'returnScore', label: 'Return Score', labelHtml: 'Return<br>Score', isScore: true, hideMedian: true, tip: 'Scores the fund out of 100 based on past multi-year returns and consistency in beating its benchmark. Higher is better. Click for detailed formula →', tipLink: 'methodology.html#return-score' });
             }
             if (colToggles.safetyScore) {
-                cols.push({ id: 'safetyScore', label: 'Safety Score', isScore: true, hideMedian: true, tip: 'Scores the fund out of 100 based on crash protection and downside risk metrics. Higher score means the fund has historically fallen less and recovered faster. Click for detailed formula →', tipLink: 'methodology.html#safety-score' });
+                cols.push({ id: 'safetyScore', label: 'Safety Score', labelHtml: 'Safety<br>Score', isScore: true, hideMedian: true, tip: 'Scores the fund out of 100 based on crash protection and downside risk metrics. Higher score means the fund has historically fallen less and recovered faster. Click for detailed formula →', tipLink: 'methodology.html#safety-score' });
             }
             if (colToggles.managerScore) {
-                cols.push({ id: 'managerScore', label: 'FM Reliability', isScore: true, hideMedian: true, tip: 'Scores the fund out of 100 based on how long the current fund manager has been managing this fund. Longer tenure = higher score. Click for detailed formula →', tipLink: 'methodology.html#fm-score' });
+                cols.push({ id: 'managerScore', label: 'FM Reliability', labelHtml: 'FM<br>Reliability', isScore: true, hideMedian: true, tip: 'Scores the fund out of 100 based on how long the current fund manager has been managing this fund. Longer tenure = higher score. Click for detailed formula →', tipLink: 'methodology.html#fm-score' });
             }
             if (colToggles.consistency) {
                 cols.push({ id: 'consistency3y', label: '3Y Consist', isPct: true, tip: 'How often this fund beat the benchmark across every 3-year rolling period. Example: 80% means it beat the benchmark 8 out of 10 times. Higher is better.' });
@@ -1457,7 +1453,7 @@
                 cols.push({ id: `maxDd${riskHorizon}`, label: `Worst Fall`, isPct: true, invert: true, hideMedian: true, hasHorizonToggle: true, tip: `Maximum fall from peak (Maximum Drawdown) over the last ${hLabel}. Example: 20% means ₹1,00,000 fell to ₹80,000 at its worst point. Lower is better.` });
             }
             if (colToggles.expenseRatio) {
-                cols.push({ id: 'expenseRatio', label: 'Exp. Ratio', isPct: true, neutralColor: true, lowerBetter: true, hideMedian: true, tip: 'Yearly fee charged by the fund house (already deducted from returns). Example: 0.70% means ₹70 per year on ₹10,000. Lower is better.' });
+                cols.push({ id: 'expenseRatio', label: 'Exp. Ratio', labelHtml: 'Exp.<br>Ratio', isPct: true, neutralColor: true, lowerBetter: true, hideMedian: true, tip: 'Yearly fee charged by the fund house (already deducted from returns). Example: 0.70% means ₹70 per year on ₹10,000. Lower is better.' });
             }
             if (colToggles.aum) {
                 cols.push({ id: 'aumCr', label: 'AUM', isAum: true, neutralColor: true, hideMedian: true, tip: 'Total money managed by this fund (Assets Under Management in ₹ Crores).' });
@@ -1469,7 +1465,7 @@
                 cols.push({ id: 'roe', label: 'ROE', isPct: true, neutralColor: true, hideMedian: true, tip: 'Return on Equity of the companies owned by this fund. Higher ROE generally signals more profitable, capital-efficient businesses.' });
             }
             if (colToggles.divYield && !isDebtCat) {
-                cols.push({ id: 'divYield', label: 'Div. Yield', isPct: true, neutralColor: true, hideMedian: true, tip: 'Average dividend yield of the stocks held by this fund. Value-oriented funds tend to have higher dividend yields.' });
+                cols.push({ id: 'divYield', label: 'Div. Yield', labelHtml: 'Div.<br>Yield', isPct: true, neutralColor: true, hideMedian: true, tip: 'Average dividend yield of the stocks held by this fund. Value-oriented funds tend to have higher dividend yields.' });
             }
             if (colToggles.ulcer) {
                 cols.push({ id: `ulcerIndex${riskHorizon}`, label: `${hLabel} Ulcer`, isPct: false, lowerBetter: true, hasHorizonToggle: !colToggles.maxDd, tip: `Measures the depth and duration of falls from peak (${hLabel}). A calm fund that recovers quickly scores low. Lower is better.` });
@@ -1481,7 +1477,7 @@
                 cols.push({ id: `sharpe${riskHorizon}`, label: `${hLabel} Sharpe`, isPct: false, tip: `Extra return earned for the ups and downs the fund took (${hLabel}). Higher is better.` });
             }
             if (colToggles.morningstar) {
-                cols.push({ id: 'morningStarRating', label: 'Morningstar Rating', isStars: true, hideMedian: true, tip: 'Independent Morningstar Star Rating (1 to 5 stars). More stars indicate stronger historical risk-adjusted performance within its category.' });
+                cols.push({ id: 'morningStarRating', label: 'Morningstar Rating', labelHtml: 'Morningstar<br>Rating', isStars: true, hideMedian: true, tip: 'Independent Morningstar Star Rating (1 to 5 stars). More stars indicate stronger historical risk-adjusted performance within its category.' });
             }
             return cols;
         }
@@ -1560,8 +1556,60 @@
                 { v: 10000, l: '₹10,000 Cr & above' },
                 { v: 20000, l: '₹20,000 Cr & above' }
             ];
+            const scoreOpts = [
+                { v: 0, l: 'Any score' },
+                { v: 80, l: '80+ (Top Tier)' },
+                { v: 70, l: '70+ (Strong)' },
+                { v: 60, l: '60+ (Above Avg)' },
+                { v: 50, l: '50+ (Top Half)' }
+            ];
+            const fmScoreOpts = [
+                { v: 0, l: 'Any score' },
+                { v: 85, l: '85+ (7+ yrs veteran)' },
+                { v: 75, l: '75+ (5+ yrs steady)' },
+                { v: 55, l: '55+ (3+ yrs proven)' }
+            ];
             const mkInfo = (tip) => `<span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="${tip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>`;
+            const starBadge = `<svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`;
             const topFiltersHtml = `
+                <div class="sm:col-span-2 p-3.5 rounded-2xl bg-emerald-50/75 dark:bg-emerald-950/25 border border-emerald-300/70 dark:border-emerald-700/50 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-800 dark:text-emerald-300 tracking-tight">
+                            ${starBadge}
+                            <span>FundPulse Scores</span>
+                        </div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-600/15 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300">Unique to FundPulse</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div class="flex flex-col gap-1">
+                            <div class="flex items-center gap-1">
+                                <label class="text-[11px] font-bold text-emerald-900 dark:text-emerald-200">★ Return Score</label>
+                                ${mkInfo('Scores the fund out of 100 based on past multi-year returns and consistency in beating its benchmark.')}
+                            </div>
+                            <select id="filter-min-ret-score" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-300/70 dark:border-emerald-700/60 text-zinc-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+                                ${scoreOpts.map(o => `<option value="${o.v}" ${minReturnScoreFilter === o.v ? 'selected' : ''}>${o.l}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <div class="flex items-center gap-1">
+                                <label class="text-[11px] font-bold text-emerald-900 dark:text-emerald-200">★ Safety Score</label>
+                                ${mkInfo('Scores the fund out of 100 based on crash protection and risk metrics. Higher = historically smaller falls.')}
+                            </div>
+                            <select id="filter-min-saf-score" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-300/70 dark:border-emerald-700/60 text-zinc-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+                                ${scoreOpts.map(o => `<option value="${o.v}" ${minSafetyScoreFilter === o.v ? 'selected' : ''}>${o.l}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <div class="flex items-center gap-1">
+                                <label class="text-[11px] font-bold text-emerald-900 dark:text-emerald-200">★ FM Reliability</label>
+                                ${mkInfo('Scores the fund out of 100 based on how long the current fund manager has run this scheme.')}
+                            </div>
+                            <select id="filter-min-fm-score" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-300/70 dark:border-emerald-700/60 text-zinc-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+                                ${fmScoreOpts.map(o => `<option value="${o.v}" ${minManagerScoreFilter === o.v ? 'selected' : ''}>${o.l}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                </div>
                 <div class="flex flex-col gap-1.5 pb-3 border-b border-zinc-200 dark:border-white/10">
                     <div class="flex items-center gap-1.5">
                         <label class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Morningstar Rating</label>
@@ -1619,7 +1667,9 @@
             gid('filter-modal').classList.remove('flex');
         }
         function updateFilterBadge() {
-            const cnt = Object.values(activeMetricFilters).filter(v => v && v !== 'All').length + (minTenureFilter > 0 ? 1 : 0) + (minRatingFilter > 0 ? 1 : 0) + (minAumFilter > 0 ? 1 : 0);
+            const cnt = Object.values(activeMetricFilters).filter(v => v && v !== 'All').length
+                + (minTenureFilter > 0 ? 1 : 0) + (minRatingFilter > 0 ? 1 : 0) + (minAumFilter > 0 ? 1 : 0)
+                + (minReturnScoreFilter > 0 ? 1 : 0) + (minSafetyScoreFilter > 0 ? 1 : 0) + (minManagerScoreFilter > 0 ? 1 : 0);
             gid('filter-btn-label').textContent = cnt > 0 ? `Filters (${cnt})` : 'Filters';
         }
         function applyScreenerFilters() {
@@ -1630,6 +1680,9 @@
             minTenureFilter = parseFloat(gid('filter-min-tenure')?.value || '0') || 0;
             minRatingFilter = parseInt(gid('filter-min-rating')?.value || '0', 10) || 0;
             minAumFilter = parseFloat(gid('filter-min-aum')?.value || '0') || 0;
+            minReturnScoreFilter = parseInt(gid('filter-min-ret-score')?.value || '0', 10) || 0;
+            minSafetyScoreFilter = parseInt(gid('filter-min-saf-score')?.value || '0', 10) || 0;
+            minManagerScoreFilter = parseInt(gid('filter-min-fm-score')?.value || '0', 10) || 0;
             closeFilterModal();
             updateFilterBadge();
             renderScreenerTable();
@@ -1639,6 +1692,9 @@
             minTenureFilter = 0;
             minRatingFilter = 0;
             minAumFilter = 0;
+            minReturnScoreFilter = 0;
+            minSafetyScoreFilter = 0;
+            minManagerScoreFilter = 0;
             closeFilterModal();
             updateFilterBadge();
             renderScreenerTable();
@@ -1668,11 +1724,10 @@
             });
         }
 
-        function getCategoryMedian(funds, metricId) {
-            const vals = funds.filter(f => f[metricId] !== null && f[metricId] !== undefined && !isNaN(f[metricId])).map(f => f[metricId]).sort((a, b) => a - b);
+        function getCategoryAverage(funds, metricId) {
+            const vals = funds.filter(f => f[metricId] !== null && f[metricId] !== undefined && !isNaN(f[metricId])).map(f => f[metricId]);
             if (!vals.length) return null;
-            const mid = Math.floor(vals.length / 2);
-            return vals.length % 2 === 0 ? (vals[mid - 1] + vals[mid]) / 2 : vals[mid];
+            return vals.reduce((a, b) => a + b, 0) / vals.length;
         }
 
         function syncBenchmarkCheckboxes() {
@@ -1694,6 +1749,10 @@
             minTenureFilter = 0;
             minRatingFilter = 0;
             minAumFilter = 0;
+            minReturnScoreFilter = 0;
+            minSafetyScoreFilter = 0;
+            minManagerScoreFilter = 0;
+            screenerSort = { col: 'cagr5y', asc: false };
             updateFilterBadge();
             screenerSearchQuery = '';
             if (gid('screener-search')) gid('screener-search').value = '';
@@ -1712,9 +1771,8 @@
                 screenerFunds = payload.funds.map(f => ({ ...f }));
                 computeScreenerRanks(screenerFunds);
 
-                // Auto-tick the category's default benchmark and pin it at the top!
+                // Keep benchmarks unloaded by default (users can tick any benchmark in the bar above)
                 screenerActiveBenchmarks.clear();
-                if (payload.benchmarkIsin) screenerActiveBenchmarks.add(payload.benchmarkIsin);
                 syncBenchmarkCheckboxes();
 
                 // Switch from Homepage to Screener Table view
@@ -1767,6 +1825,15 @@
             }
             if (minAumFilter > 0) {
                 list = list.filter(f => f.aumCr !== null && f.aumCr !== undefined && f.aumCr >= minAumFilter);
+            }
+            if (minReturnScoreFilter > 0) {
+                list = list.filter(f => f.returnScore !== null && f.returnScore !== undefined && f.returnScore >= minReturnScoreFilter);
+            }
+            if (minSafetyScoreFilter > 0) {
+                list = list.filter(f => f.safetyScore !== null && f.safetyScore !== undefined && f.safetyScore >= minSafetyScoreFilter);
+            }
+            if (minManagerScoreFilter > 0) {
+                list = list.filter(f => f.managerScore !== null && f.managerScore !== undefined && f.managerScore >= minManagerScoreFilter);
             }
             Object.entries(activeMetricFilters).forEach(([metric, val]) => {
                 if (val && val !== 'All') {
@@ -1870,8 +1937,8 @@
                         <div class="text-[11px] font-normal text-zinc-400 mt-1 normal-case tracking-normal leading-none">Click any fund for Deep-Dive</div>
                     </th>
                     ${cols.map(c => {
-                        const med = c.hideMedian ? null : getCategoryMedian(screenerFunds, c.id);
-                        const medTxt = c.hideMedian ? '' : (med !== null ? (c.isAum ? `Med ${formatAum(med)}` : `Med ${med.toFixed(2)}${c.isPct ? '%' : ''}`) : 'Med NA');
+                        const avg = c.hideMedian ? null : getCategoryAverage(screenerFunds, c.id);
+                        const avgTxt = c.hideMedian ? '' : (avg !== null ? (c.isAum ? `Avg ${formatAum(avg)}` : `Avg ${avg.toFixed(2)}${c.isPct ? '%' : ''}`) : 'Avg NA');
                         const tipHtml = c.tip
                             ? (c.tipLink
                                 ? `<a href="${c.tipLink}" target="_blank" rel="noopener" class="info-tooltip inline-flex items-center shrink-0 text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 cursor-pointer" data-tooltip="${c.tip}" onclick="event.stopPropagation()" aria-label="View formula"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></a>`
@@ -1882,10 +1949,11 @@
                             : '';
                         const alignCls = c.alignLeft ? 'text-left' : 'text-right';
                         const flexJustify = c.alignLeft ? 'justify-start' : 'justify-end';
+                        const lblRendered = c.labelHtml ? `<span class="whitespace-normal leading-[1.15] ${c.alignLeft ? 'text-left' : 'text-right'}">${c.labelHtml}</span>` : `<span>${c.label}</span>`;
                         return `<th class="align-top bg-zinc-50 dark:bg-[#161618] border-b border-zinc-200 dark:border-white/10 px-2.5 py-3 ${alignCls} cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none ${activeTextCls(c.id)}" data-sort="${sortStateAttr(c.id)}" onclick="onScreenerHeaderClick('${c.id}')">
-                            <div class="flex items-center ${flexJustify} gap-1 h-4 text-[11px] font-bold uppercase tracking-wider leading-none">${c.alignLeft ? `<span>${c.label}</span>${tipHtml}<span class="sort-indicator text-[10px]">${sortArrow(c.id)}</span>` : `<span class="sort-indicator text-[10px]">${sortArrow(c.id)}</span><span>${c.label}</span>${tipHtml}`}</div>
+                            <div class="flex items-center ${flexJustify} gap-1 text-[11px] font-bold uppercase tracking-wider leading-tight">${c.alignLeft ? `${lblRendered}${tipHtml}<span class="sort-indicator text-[10px] shrink-0">${sortArrow(c.id)}</span>` : `<span class="sort-indicator text-[10px] shrink-0">${sortArrow(c.id)}</span>${lblRendered}${tipHtml}`}</div>
                             ${horizonInline}
-                            ${medTxt ? `<div class="text-[11px] font-medium text-zinc-400 mt-1 leading-none">${medTxt}</div>` : ''}
+                            ${avgTxt ? `<div class="text-[11px] font-medium text-zinc-400 mt-1 leading-none">${avgTxt}</div>` : ''}
                         </th>`;
                     }).join('')}
                 </tr>
@@ -2575,40 +2643,45 @@
                     ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/60'
                     : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/60');
 
-            // Dynamic Venn geometry (Dezerv-inspired overlapping circles)
-            const r = 68;
-            const cy = 92;
-            const dist = 128 - (pct / 100) * 102; // 0% -> 128px apart, 50% -> 77px, 100% -> 26px
-            const cxA = 170 - dist / 2;
-            const cxB = 170 + dist / 2;
-            const leftLblX = Math.max(46, cxA - r * 0.44);
-            const rightLblX = Math.min(294, cxB + r * 0.44);
+            // Dynamic large Venn geometry (Dezerv-inspired hero visual)
+            const r = 114;
+            const cy = 158;
+            const dist = 212 - (pct / 100) * 168; // 0% -> 212px apart, 30% -> 162px, 50% -> 128px, 100% -> 44px
+            const cxA = 240 - dist / 2;
+            const cxB = 240 + dist / 2;
+            const leftLblX = Math.max(66, cxA - r * 0.44);
+            const rightLblX = Math.min(414, cxB + r * 0.44);
             const clipId = `venn-clip-${i}-${j}`;
+            const gradAId = `venn-grad-a-${i}-${j}`;
+            const gradBId = `venn-grad-b-${i}-${j}`;
+            const gradMidId = `venn-grad-mid-${i}-${j}`;
 
             const totA = A.p.equityHoldingsCount ?? A.p.holdings?.length ?? 0;
             const totB = B.p.equityHoldingsCount ?? B.p.holdings?.length ?? 0;
             const uniqCntA = Math.max(0, totA - ov.commonCount);
             const uniqCntB = Math.max(0, totB - ov.commonCount);
+            const shortA = getShortName(A.fund.name);
+            const shortB = getShortName(B.fund.name);
 
             const shownCommon = showAllCommon ? ov.common : ov.common.slice(0, 10);
             const leftTableHtml = ov.common.length > 0 ? `
-                <div class="lg:col-span-7 overflow-hidden rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#141417]">
+                <div class="lg:col-span-6 overflow-hidden rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#141417]">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
                             <thead class="bg-zinc-50/90 dark:bg-[#161618] text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-white/5">
                                 <tr>
                                     <th class="px-4 py-3">Common Stocks (${ov.commonCount})</th>
-                                    <th class="px-3.5 py-3 text-right">${getShortName(A.fund.name)}</th>
-                                    <th class="px-3.5 py-3 text-right">${getShortName(B.fund.name)}</th>
+                                    <th class="px-3 py-3 text-right">${shortA}</th>
+                                    <th class="px-3 py-3 text-right">${shortB}</th>
                                     <th class="px-4 py-3 text-right">Overlap %</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-zinc-100 dark:divide-white/5">
                                 ${shownCommon.map(s => `
                                     <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
-                                        <td class="px-4 py-2.5 font-semibold text-zinc-900 dark:text-zinc-100 max-w-[220px] truncate" title="${s.name.replace(/"/g, '&quot;')}">${s.name}</td>
-                                        <td class="px-3.5 py-2.5 text-right text-zinc-600 dark:text-zinc-300">${s.wA.toFixed(2)}%</td>
-                                        <td class="px-3.5 py-2.5 text-right text-zinc-600 dark:text-zinc-300">${s.wB.toFixed(2)}%</td>
+                                        <td class="px-4 py-2.5 font-semibold text-zinc-900 dark:text-zinc-100 max-w-[200px] truncate" title="${s.name.replace(/"/g, '&quot;')}">${s.name}</td>
+                                        <td class="px-3 py-2.5 text-right text-zinc-600 dark:text-zinc-300">${s.wA.toFixed(2)}%</td>
+                                        <td class="px-3 py-2.5 text-right text-zinc-600 dark:text-zinc-300">${s.wB.toFixed(2)}%</td>
                                         <td class="px-4 py-2.5 text-right font-bold text-brand-600 dark:text-brand-400">${s.overlap.toFixed(2)}%</td>
                                     </tr>
                                 `).join('')}
@@ -2624,64 +2697,83 @@
                     ` : ''}
                 </div>
             ` : `
-                <div class="lg:col-span-7 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/60 dark:bg-[#161618] p-8 text-center text-sm text-zinc-500">
-                    No common holdings found between <strong>${getShortName(A.fund.name)}</strong> and <strong>${getShortName(B.fund.name)}</strong> — 0% overlap!
+                <div class="lg:col-span-6 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/60 dark:bg-[#161618] p-8 text-center text-sm text-zinc-500">
+                    No common holdings found between <strong>${shortA}</strong> and <strong>${shortB}</strong> — 0% overlap!
                 </div>
             `;
 
             const rightVennHtml = `
-                <div class="lg:col-span-5 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#161618] p-5 flex flex-col items-center gap-4">
-                    <div class="w-full flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Overlap Visual</span>
-                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${verdictBadgeCls}">${verdictText}</span>
+                <div class="lg:col-span-6 rounded-2xl border border-zinc-200 dark:border-white/10 bg-gradient-to-b from-zinc-50/90 to-white dark:from-[#17171b] dark:to-[#121215] p-6 sm:p-7 flex flex-col items-center gap-5 shadow-sm">
+                    <div class="w-full flex items-center justify-between gap-2 flex-wrap">
+                        <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Portfolio Overlap Visual</span>
+                        <span class="text-xs font-bold px-3 py-1 rounded-full border ${verdictBadgeCls}">${verdictText}</span>
                     </div>
 
-                    <svg viewBox="0 0 340 184" class="w-full max-w-[330px] h-auto select-none">
+                    <!-- Top Fund Circle Labels -->
+                    <div class="w-full flex items-center justify-between gap-4 px-2 text-xs font-bold">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${colA}"></span>
+                            <span class="text-zinc-800 dark:text-zinc-100 truncate" title="${A.fund.name}">${shortA}</span>
+                        </div>
+                        <div class="flex items-center gap-2 min-w-0 justify-end">
+                            <span class="text-zinc-800 dark:text-zinc-100 truncate text-right" title="${B.fund.name}">${shortB}</span>
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${colB}"></span>
+                        </div>
+                    </div>
+
+                    <svg viewBox="0 0 480 295" class="w-full max-w-[520px] h-auto select-none -mt-3">
                         <defs>
                             <clipPath id="${clipId}">
                                 <circle cx="${cxA.toFixed(1)}" cy="${cy}" r="${r}"></circle>
                             </clipPath>
+                            <radialGradient id="${gradAId}" cx="35%" cy="35%" r="70%">
+                                <stop offset="0%" stop-color="${colA}" stop-opacity="0.34"/>
+                                <stop offset="100%" stop-color="${colA}" stop-opacity="0.14"/>
+                            </radialGradient>
+                            <radialGradient id="${gradBId}" cx="65%" cy="35%" r="70%">
+                                <stop offset="0%" stop-color="${colB}" stop-opacity="0.34"/>
+                                <stop offset="100%" stop-color="${colB}" stop-opacity="0.14"/>
+                            </radialGradient>
+                            <linearGradient id="${gradMidId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="${colA}" stop-opacity="0.45"/>
+                                <stop offset="100%" stop-color="${colB}" stop-opacity="0.45"/>
+                            </linearGradient>
                         </defs>
-                        <!-- Circle A -->
-                        <circle cx="${cxA.toFixed(1)}" cy="${cy}" r="${r}" fill="${colA}" fill-opacity="0.22" stroke="${colA}" stroke-width="2.2"></circle>
-                        <!-- Circle B -->
-                        <circle cx="${cxB.toFixed(1)}" cy="${cy}" r="${r}" fill="${colB}" fill-opacity="0.22" stroke="${colB}" stroke-width="2.2"></circle>
-                        <!-- Intersecting Lens Highlight -->
-                        ${pct > 0 ? `<circle cx="${cxB.toFixed(1)}" cy="${cy}" r="${r}" clip-path="url(#${clipId})" fill="#10b981" fill-opacity="0.26"></circle>` : ''}
 
-                        <!-- Outer Unique % Labels (only when circles have room) -->
-                        ${pct < 72 ? `
-                            <text x="${leftLblX.toFixed(1)}" y="${cy - 4}" text-anchor="middle" class="fill-zinc-700 dark:fill-zinc-200 text-[12px] font-bold" style="font-variant-numeric:tabular-nums">${uniq.toFixed(0)}%</text>
-                            <text x="${leftLblX.toFixed(1)}" y="${cy + 11}" text-anchor="middle" class="fill-zinc-400 text-[9px] font-semibold">Unique</text>
-                            <text x="${rightLblX.toFixed(1)}" y="${cy - 4}" text-anchor="middle" class="fill-zinc-700 dark:fill-zinc-200 text-[12px] font-bold" style="font-variant-numeric:tabular-nums">${uniq.toFixed(0)}%</text>
-                            <text x="${rightLblX.toFixed(1)}" y="${cy + 11}" text-anchor="middle" class="fill-zinc-400 text-[9px] font-semibold">Unique</text>
+                        <!-- Soft Outer Glow Rings -->
+                        <circle cx="${cxA.toFixed(1)}" cy="${cy}" r="${r}" fill="url(#${gradAId})" stroke="${colA}" stroke-width="2.5"></circle>
+                        <circle cx="${cxB.toFixed(1)}" cy="${cy}" r="${r}" fill="url(#${gradBId})" stroke="${colB}" stroke-width="2.5"></circle>
+
+                        <!-- Highlighted Intersecting Lens -->
+                        ${pct > 0 ? `<circle cx="${cxB.toFixed(1)}" cy="${cy}" r="${r}" clip-path="url(#${clipId})" fill="url(#${gradMidId})"></circle>` : ''}
+
+                        <!-- Outer Unique % Labels -->
+                        ${pct < 74 ? `
+                            <text x="${leftLblX.toFixed(1)}" y="${cy - 4}" text-anchor="middle" class="fill-zinc-800 dark:fill-zinc-100 text-[20px] font-extrabold" style="font-variant-numeric:tabular-nums">${uniq.toFixed(0)}%</text>
+                            <text x="${leftLblX.toFixed(1)}" y="${cy + 16}" text-anchor="middle" class="fill-zinc-500 dark:fill-zinc-400 text-[12px] font-semibold">Unique</text>
+                            <text x="${rightLblX.toFixed(1)}" y="${cy - 4}" text-anchor="middle" class="fill-zinc-800 dark:fill-zinc-100 text-[20px] font-extrabold" style="font-variant-numeric:tabular-nums">${uniq.toFixed(0)}%</text>
+                            <text x="${rightLblX.toFixed(1)}" y="${cy + 16}" text-anchor="middle" class="fill-zinc-500 dark:fill-zinc-400 text-[12px] font-semibold">Unique</text>
                         ` : ''}
 
-                        <!-- Center Overlap Pill -->
-                        <rect x="132" y="${cy - 22}" width="76" height="44" rx="12" class="fill-white/95 dark:fill-zinc-900/95 stroke-zinc-200 dark:stroke-zinc-700" stroke-width="1"></rect>
-                        <text x="170" y="${cy - 1}" text-anchor="middle" class="fill-zinc-900 dark:fill-white text-[16px] font-extrabold" style="font-variant-numeric:tabular-nums">${pct.toFixed(1)}%</text>
-                        <text x="170" y="${cy + 14}" text-anchor="middle" class="fill-emerald-600 dark:fill-emerald-400 text-[9.5px] font-bold uppercase tracking-wider">Overlap</text>
+                        <!-- Elevated Center Overlap Badge -->
+                        <rect x="182" y="${cy - 33}" width="116" height="66" rx="18" class="fill-white/95 dark:fill-zinc-900/95 stroke-zinc-200 dark:stroke-zinc-700" stroke-width="1.5" style="filter:drop-shadow(0 6px 14px rgba(0,0,0,0.16))"></rect>
+                        <text x="240" y="${cy - 2}" text-anchor="middle" class="fill-zinc-900 dark:fill-white text-[24px] font-extrabold" style="font-variant-numeric:tabular-nums">${pct.toFixed(1)}%</text>
+                        <text x="240" y="${cy + 19}" text-anchor="middle" class="fill-emerald-600 dark:fill-emerald-400 text-[11px] font-bold uppercase tracking-widest">Overlap</text>
                     </svg>
 
-                    <!-- Clean Fund Legend & Stock Split -->
-                    <div class="w-full grid grid-cols-3 gap-2 pt-2 border-t border-zinc-200/70 dark:border-white/5 text-center tabular-nums">
-                        <div class="p-2 rounded-xl bg-white dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-white/5">
-                            <div class="flex items-center justify-center gap-1 text-[10px] font-semibold text-zinc-500 truncate px-1" title="${A.fund.name}">
-                                <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${colA}"></span>
-                                <span class="truncate">${getShortName(A.fund.name)}</span>
-                            </div>
-                            <div class="text-xs font-extrabold text-zinc-900 dark:text-white mt-0.5">${uniqCntA} unique</div>
+                    <!-- Clean 3-Stat Breakdown Strip -->
+                    <div class="w-full grid grid-cols-3 gap-2.5 pt-3 border-t border-zinc-200/70 dark:border-white/5 text-center tabular-nums">
+                        <div class="p-3 rounded-xl bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-white/10">
+                            <div class="text-[11px] font-semibold text-zinc-500 truncate px-1" title="${A.fund.name}">Unique to A</div>
+                            <div class="text-base font-extrabold text-zinc-900 dark:text-white mt-0.5">${uniqCntA} <span class="text-xs font-semibold text-zinc-400">stocks</span></div>
                         </div>
-                        <div class="p-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50">
-                            <div class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">Common</div>
-                            <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">${ov.commonCount} stocks</div>
+                        <div class="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-300/60 dark:border-emerald-700/50">
+                            <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Common</div>
+                            <div class="text-base font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">${ov.commonCount} <span class="text-xs font-semibold opacity-80">stocks</span></div>
                         </div>
-                        <div class="p-2 rounded-xl bg-white dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-white/5">
-                            <div class="flex items-center justify-center gap-1 text-[10px] font-semibold text-zinc-500 truncate px-1" title="${B.fund.name}">
-                                <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${colB}"></span>
-                                <span class="truncate">${getShortName(B.fund.name)}</span>
-                            </div>
-                            <div class="text-xs font-extrabold text-zinc-900 dark:text-white mt-0.5">${uniqCntB} unique</div>
+                        <div class="p-3 rounded-xl bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-white/10">
+                            <div class="text-[11px] font-semibold text-zinc-500 truncate px-1" title="${B.fund.name}">Unique to B</div>
+                            <div class="text-base font-extrabold text-zinc-900 dark:text-white mt-0.5">${uniqCntB} <span class="text-xs font-semibold text-zinc-400">stocks</span></div>
                         </div>
                     </div>
                 </div>
