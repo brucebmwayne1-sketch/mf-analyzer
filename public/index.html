@@ -2667,22 +2667,22 @@
             const leftTableHtml = ov.common.length > 0 ? `
                 <div class="lg:col-span-6 overflow-hidden rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#141417]">
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
-                            <thead class="bg-zinc-50/90 dark:bg-[#161618] text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-white/5">
+                        <table class="w-full text-left text-sm tabular-nums">
+                            <thead class="bg-zinc-50/90 dark:bg-[#161618] text-[10.5px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-white/5">
                                 <tr>
-                                    <th class="px-4 py-3">Common Stocks (${ov.commonCount})</th>
-                                    <th class="px-3 py-3 text-right">${shortA}</th>
-                                    <th class="px-3 py-3 text-right">${shortB}</th>
-                                    <th class="px-4 py-3 text-right">Overlap %</th>
+                                    <th class="px-3.5 py-3">Common Stocks (${ov.commonCount})</th>
+                                    <th class="px-2.5 py-3 text-right max-w-[115px] leading-tight">${shortA}</th>
+                                    <th class="px-2.5 py-3 text-right max-w-[115px] leading-tight">${shortB}</th>
+                                    <th class="px-3.5 py-3 text-right whitespace-nowrap">Overlap</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-zinc-100 dark:divide-white/5">
                                 ${shownCommon.map(s => `
-                                    <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
-                                        <td class="px-4 py-2.5 font-semibold text-zinc-900 dark:text-zinc-100 max-w-[200px] truncate" title="${s.name.replace(/"/g, '&quot;')}">${s.name}</td>
-                                        <td class="px-3 py-2.5 text-right text-zinc-600 dark:text-zinc-300">${s.wA.toFixed(2)}%</td>
-                                        <td class="px-3 py-2.5 text-right text-zinc-600 dark:text-zinc-300">${s.wB.toFixed(2)}%</td>
-                                        <td class="px-4 py-2.5 text-right font-bold text-brand-600 dark:text-brand-400">${s.overlap.toFixed(2)}%</td>
+                                    <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40 whitespace-nowrap">
+                                        <td class="px-3.5 py-2.5 font-semibold text-zinc-900 dark:text-zinc-100 max-w-[190px] truncate" title="${s.name.replace(/"/g, '&quot;')}">${s.name}</td>
+                                        <td class="px-2.5 py-2.5 text-right text-zinc-600 dark:text-zinc-300">${s.wA.toFixed(2)}%</td>
+                                        <td class="px-2.5 py-2.5 text-right text-zinc-600 dark:text-zinc-300">${s.wB.toFixed(2)}%</td>
+                                        <td class="px-3.5 py-2.5 text-right font-bold text-brand-600 dark:text-brand-400">${s.overlap.toFixed(2)}%</td>
                                     </tr>
                                 `).join('')}
                             </tbody>
