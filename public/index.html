@@ -44,14 +44,15 @@
         .dark .bg-grid-pattern { background-image: radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px); }
 
         /* Sticky Screener Table Columns */
-        #screener-table thead th { position: sticky; top: 0; z-index: 10; }
+        #screener-table { border-collapse: separate; border-spacing: 0; }
+        #screener-table thead th { position: sticky; top: 0; z-index: 20; }
         #screener-table th.sticky-col-check, #screener-table td.sticky-col-check {
-            position: sticky; left: 0; z-index: 20; width: 42px; min-width: 42px;
+            position: sticky; left: 0; z-index: 15; width: 42px; min-width: 42px;
         }
         #screener-table th.sticky-col-name, #screener-table td.sticky-col-name {
-            position: sticky; left: 42px; z-index: 20; max-width: 310px;
+            position: sticky; left: 42px; z-index: 15; max-width: 310px;
         }
-        #screener-table thead th.sticky-col-check, #screener-table thead th.sticky-col-name { z-index: 30; }
+        #screener-table thead th.sticky-col-check, #screener-table thead th.sticky-col-name { z-index: 35; }
         #screener-table td.sticky-col-name::after, #screener-table th.sticky-col-name::after {
             content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 1px; background: rgba(0,0,0,0.06);
         }
@@ -125,8 +126,8 @@
                         <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-zinc-900 dark:text-white leading-[1.12]">
                             Find mutual funds that actually beat the index.
                         </h2>
-                        <p class="mt-3.5 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-2xl leading-relaxed">
-                            Compare 771 Direct Plan mutual funds in seconds — see real returns, biggest falls, and how often each fund beats its benchmark. Free, clean, and ad-free.
+                        <p id="home-hero-sub" class="mt-3.5 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-2xl leading-relaxed">
+                            Compare 1,700+ Direct Plan mutual funds across Equity, Hybrid, Debt, and Index categories — see real returns, worst falls, and how often each fund beats the index. Free, clean, and ad-free.
                         </p>
 
                         <!-- Hero Global Fund Search -->
@@ -147,11 +148,7 @@
                             <h3 class="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white">Explore Categories</h3>
                             <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Ordered by investor popularity. Click any category to open its screener.</p>
                         </div>
-                        <div class="flex p-1 bg-zinc-200/60 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10 w-fit" id="home-group-tabs">
-                            <button data-group="All" onclick="setHomeGroup('All')" class="px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-xs transition-all">All (19)</button>
-                            <button data-group="Equity" onclick="setHomeGroup('Equity')" class="px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-xs transition-all">Equity (12)</button>
-                            <button data-group="Hybrid" onclick="setHomeGroup('Hybrid')" class="px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-xs transition-all">Hybrid (7)</button>
-                        </div>
+                        <div class="flex p-1 bg-zinc-200/60 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10 w-fit flex-wrap" id="home-group-tabs"></div>
                     </div>
 
                     <!-- Popularity-Ordered Category Cards Grid -->
@@ -234,7 +231,7 @@
                 <!-- Data Table Card -->
                 <div class="bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 shadow-fintech dark:shadow-fintech-dark overflow-hidden">
                     <div class="overflow-x-auto max-h-[72vh]">
-                        <table id="screener-table" class="w-full border-collapse whitespace-nowrap text-sm tabular-nums">
+                        <table id="screener-table" class="w-full whitespace-nowrap text-sm tabular-nums">
                             <thead id="screener-thead"></thead>
                             <tbody id="screener-pinned-benchmarks" class="divide-y divide-brand-500/15 border-b-2 border-brand-500/25"></tbody>
                             <tbody id="screener-tbody" class="divide-y divide-zinc-100 dark:divide-white/5"></tbody>
@@ -250,68 +247,55 @@
         <!-- ========================================================= -->
         <section id="workspace-analyzer" class="hidden flex-col gap-6 flex-grow">
 
-            <!-- Search & Selected Funds Header -->
-            <div class="relative w-full max-w-3xl mx-auto" id="search-container">
-                <div class="flex items-center justify-between mb-3 px-1">
-                    <button onclick="switchWorkspace('screener')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors">
+            <!-- Active Analyzer Top Bar (Shown ONLY when 1+ funds are loaded — hides redundant search!) -->
+            <div id="analyzer-active-bar" class="hidden flex-col sm:flex-row sm:items-center justify-between gap-3 bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 px-4 py-3 shadow-sm">
+                <div class="flex items-center gap-3 flex-wrap min-w-0">
+                    <button onclick="switchWorkspace('screener')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/10 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors shrink-0">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-                        Back to Screener
+                        Screener
                     </button>
-                    <span class="text-xs text-zinc-400">Compare up to 7 Direct Plan funds</span>
+                    <div class="h-4 w-px bg-zinc-200 dark:bg-white/10 hidden sm:block"></div>
+                    <!-- Selected Funds Tags -->
+                    <div id="selected-funds-tags" class="flex flex-wrap items-center gap-2"></div>
                 </div>
-
-                <div class="relative flex items-center bg-cardLight dark:bg-cardDark rounded-2xl ring-1 ring-zinc-300 dark:ring-white/15 shadow-sm focus-within:ring-2 focus-within:ring-brand-500/60 transition-all">
-                    <svg class="absolute left-5 w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                    <input type="text" id="search-input" class="w-full pr-5 py-4 bg-transparent border-0 text-zinc-900 dark:text-white placeholder-zinc-400 focus:ring-0 focus:outline-none text-sm sm:text-base font-medium" style="padding-left: 3.25rem;" placeholder="Search any mutual fund (e.g. Parag Parikh Flexi, HDFC Mid Cap, Quant Small Cap)..." autocomplete="off">
-                </div>
-
-                <div id="suggestions" class="hidden absolute left-0 right-0 mt-2 bg-cardLight dark:bg-cardDark rounded-2xl shadow-2xl ring-1 ring-zinc-200 dark:ring-white/10 z-50 overflow-hidden"></div>
-
-                <!-- Selected Funds Tags -->
-                <div id="selected-funds-tags" class="flex flex-wrap items-center justify-center gap-2 mt-4"></div>
+                <button onclick="openCompareModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm transition-colors shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                    <span>Compare</span>
+                </button>
             </div>
 
-            <!-- Analyzer Inviting Landing State -->
+            <!-- Analyzer Landing State (Simple Search + Tempting Logo VS Showdowns) -->
             <div id="analyzer-empty" class="flex flex-col gap-6 max-w-5xl w-full mx-auto">
                 <div class="bg-cardLight dark:bg-cardDark rounded-[2rem] border border-zinc-200 dark:border-white/10 p-6 sm:p-10 shadow-fintech dark:shadow-fintech-dark bg-grid-pattern">
-                    <div class="max-w-2xl">
+                    <div class="flex items-center justify-between mb-6">
+                        <button onclick="switchWorkspace('screener')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            Back to Screener
+                        </button>
+                        <span class="text-xs text-zinc-400">Compare up to 7 funds</span>
+                    </div>
+
+                    <div class="max-w-2xl mx-auto text-center">
                         <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white leading-tight">
-                            Compare mutual funds side by side.
+                            Pick any fund or start a showdown.
                         </h2>
-                        <p class="mt-2.5 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                            Search any fund above — or try a popular matchup below — to see how a monthly SIP actually grew, how funds handled market crashes, and how often they beat the index.
-                        </p>
+
+                        <!-- Landing Search Input -->
+                        <div class="relative w-full max-w-xl mx-auto mt-5" id="search-container">
+                            <div class="relative flex items-center bg-white dark:bg-zinc-900 rounded-2xl ring-1 ring-zinc-300 dark:ring-white/15 shadow-sm focus-within:ring-2 focus-within:ring-brand-500/60 transition-all">
+                                <svg class="absolute left-4 w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                                <input type="text" id="search-input" class="w-full pr-4 py-3.5 bg-transparent border-0 text-zinc-900 dark:text-white placeholder-zinc-400 focus:ring-0 focus:outline-none text-sm font-medium" style="padding-left: 3rem;" placeholder="Search any mutual fund (e.g. Parag Parikh, Quant Flexi Cap, HDFC Mid Cap)..." autocomplete="off">
+                            </div>
+                            <div id="suggestions" class="hidden text-left absolute left-0 right-0 mt-2 bg-cardLight dark:bg-cardDark rounded-2xl shadow-2xl ring-1 ring-zinc-200 dark:ring-white/10 z-50 overflow-hidden"></div>
+                        </div>
                     </div>
 
-                    <!-- Popular 1-Click Comparisons -->
-                    <div class="mt-7">
-                        <p class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-3">Popular comparisons — try with one click</p>
-                        <div id="popular-comparisons-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
-                    </div>
-                </div>
-
-                <!-- Simple Plain-English Feature Highlights -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 p-5">
-                        <div class="w-8 h-8 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-3">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                    <!-- Popular Logo VS Fight Cards -->
+                    <div class="mt-9">
+                        <div class="flex items-center justify-center gap-2 mb-4">
+                            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Popular Showdowns</span>
                         </div>
-                        <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Monthly SIP &amp; Growth</h3>
-                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">Enter any monthly SIP amount and see exact invested amount, final value, and real return across years.</p>
-                    </div>
-                    <div class="bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 p-5">
-                        <div class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-3">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg>
-                        </div>
-                        <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Falls &amp; Market Crashes</h3>
-                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">See how deeply each fund fell during COVID-19, 2022, and 2025 — and how quickly it bounced back.</p>
-                    </div>
-                    <div class="bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 p-5">
-                        <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
-                        </div>
-                        <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Holdings &amp; Stock Overlap</h3>
-                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">See stock holdings, sector split, expense ratio, AUM, manager tenure, and whether two funds own the same stocks.</p>
+                        <div id="popular-comparisons-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
                     </div>
                 </div>
             </div>
@@ -417,6 +401,9 @@
 
                 <!-- Tab 2: Rolling Returns -->
                 <div id="view-rolling" class="hidden flex-col flex-grow p-5 sm:p-7">
+                    <!-- Top-Left Head-to-Head Win Rate Mini Table -->
+                    <div id="rolling-h2h-wrap" class="hidden mb-6 max-w-2xl"></div>
+
                     <div class="relative w-full h-[390px]">
                         <canvas id="rollingChart"></canvas>
                     </div>
@@ -428,7 +415,7 @@
                     </div>
                 </div>
 
-                <!-- Tab 3: Calendar Year Returns & Yearly Peak-to-Fall -->
+                <!-- Tab 3: Calendar Year Returns & Yearly Worst Fall -->
                 <div id="view-calendar" class="hidden flex-col flex-grow p-5 sm:p-7">
                     <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white mb-4">Yearly Returns</h3>
                     <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
@@ -439,8 +426,8 @@
                     </div>
 
                     <div class="mt-10 flex items-center gap-2 mb-4">
-                        <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white">Yearly Peak-to-Fall (Max Drawdown)</h3>
-                        <span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-help" data-tooltip="The biggest drop from peak to bottom within each calendar year. Example: -18% means the fund fell 18% from its highest point that year. Smaller fall is better.">
+                        <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white">Yearly Worst Fall</h3>
+                        <span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-help" data-tooltip="Maximum fall from peak (Maximum Drawdown) within each calendar year. Example: -18% means the fund fell 18% from its highest point that year. Smaller fall is better.">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </span>
                     </div>
@@ -517,6 +504,30 @@
         </div>
     </div>
 
+    <!-- Compare Fund Search Modal (Triggered by + Compare button in Deep Analyzer) -->
+    <div id="compare-modal" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/70 backdrop-blur-sm p-4 pt-16 sm:pt-24">
+        <div class="bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#161618] flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base text-zinc-900 dark:text-white">Add Fund to Compare</h3>
+                    <p id="compare-modal-sub" class="text-xs text-zinc-500 mt-0.5">Search any Direct Plan Growth mutual fund (up to 7)</p>
+                </div>
+                <button onclick="closeCompareModal()" class="p-1.5 text-zinc-400 hover:text-zinc-900 dark:hover:text-white rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-4 border-b border-zinc-100 dark:border-white/5">
+                <div class="relative flex items-center bg-zinc-50 dark:bg-zinc-900 rounded-xl ring-1 ring-zinc-200 dark:ring-white/15 focus-within:ring-2 focus-within:ring-brand-500/60">
+                    <svg class="absolute left-3.5 w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <input type="text" id="compare-modal-input" class="w-full pl-10 pr-4 py-2.5 bg-transparent border-0 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none" placeholder="Type fund name (e.g. HDFC Flexi, Quant Small Cap, SBI Contra)..." autocomplete="off">
+                </div>
+            </div>
+            <div id="compare-modal-results" class="max-h-80 overflow-y-auto divide-y divide-zinc-100 dark:divide-white/5">
+                <div class="p-6 text-center text-xs text-zinc-400">Type at least 2 characters to search 1,700+ Direct Plan funds.</div>
+            </div>
+        </div>
+    </div>
+
     <!-- Global Tooltip & Toast Container -->
     <div id="global-tooltip" class="fixed z-[100] max-w-xs p-3 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs rounded-xl shadow-xl font-medium pointer-events-none opacity-0 transition-opacity duration-150 border border-white/10 dark:border-zinc-200 leading-relaxed" style="left:-999px;top:-999px;"></div>
     <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5"></div>
@@ -574,6 +585,8 @@
         let screenerSort = { col: 'cagr5y', asc: false };
         let screenerSearchQuery = '';
         let activeMetricFilters = {}; // metricId -> '25' | '50' | '75'
+        let minTenureFilter = 0; // minimum maxManagerTenureYrs (0 = Any)
+        let isRestoringRoute = false;
 
         // Decluttered column toggles + 3Y default horizon
         let riskHorizon = '3y'; // '3y' | '5y' | '7y'
@@ -582,6 +595,7 @@
             maxDd: true,
             expenseRatio: true,
             aum: false,
+            fundManager: false,
             ulcer: false,
             sortino: false,
             sharpe: false
@@ -694,19 +708,80 @@
             });
         }
 
-        function goHome() {
+        function pushRoute(paramsObj, replace = false) {
+            if (isRestoringRoute) return;
+            const url = new URL(window.location.origin + window.location.pathname);
+            Object.entries(paramsObj || {}).forEach(([k, v]) => {
+                if (v !== null && v !== undefined && v !== '') url.searchParams.set(k, v);
+            });
+            const nextStr = url.pathname + url.search;
+            const currStr = window.location.pathname + window.location.search;
+            if (nextStr === currStr) return;
+            if (replace) window.history.replaceState({}, '', nextStr);
+            else window.history.pushState({}, '', nextStr);
+        }
+
+        function syncAnalyzerUrl(replace = false) {
+            const params = { view: 'analyzer' };
+            if (selected.length) {
+                params.funds = selected.map(s => s.isin).join(',');
+                if (analyzerBenchIsin) params.bench = analyzerBenchIsin;
+            }
+            pushRoute(params, replace);
+        }
+
+        async function syncAppFromUrl() {
+            if (!manifestData) return;
+            isRestoringRoute = true;
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const view = params.get('view');
+                const cat = params.get('category');
+                const fundsParam = params.get('funds');
+                const benchParam = params.get('bench');
+
+                if (view === 'analyzer') {
+                    switchWorkspace('analyzer', { skipHistory: true });
+                    if (benchParam) setAnalyzerBenchmark(benchParam);
+                    const targetIsins = fundsParam ? fundsParam.split(',').filter(Boolean).slice(0, 7) : [];
+                    const currKey = selected.map(s => s.isin).join(',');
+                    const nextKey = targetIsins.join(',');
+                    if (targetIsins.length === 0) {
+                        selected = [];
+                        renderTags();
+                        processVersion++; globalData = null; latestPtDataCache = null;
+                        gid('dashboard').classList.add('hidden'); gid('dashboard').classList.remove('flex');
+                        gid('analyzer-active-bar').classList.add('hidden'); gid('analyzer-active-bar').classList.remove('flex');
+                        gid('analyzer-empty').classList.remove('hidden');
+                    } else if (currKey !== nextKey) {
+                        selected = [];
+                        const items = targetIsins.map(isin => {
+                            const hit = globalFundIndex.find(f => f.isin === isin);
+                            return { isin, name: hit ? hit.name : isin };
+                        });
+                        await addMultipleFundsByIsin(items, { skipHistory: true });
+                    }
+                } else if (cat && manifestData.categories.some(c => c.slug === cat)) {
+                    await loadCategory(cat, { skipHistory: true });
+                } else {
+                    goHome({ skipHistory: true });
+                }
+            } finally {
+                isRestoringRoute = false;
+            }
+        }
+
+        function goHome(opts = {}) {
             currentCategoryPayload = null;
             gid('screener-view').classList.add('hidden');
             gid('screener-view').classList.remove('flex');
             gid('home-discovery').classList.remove('hidden');
             gid('home-discovery').classList.add('flex');
-            switchWorkspace('screener');
-            const url = new URL(window.location);
-            url.searchParams.delete('category');
-            window.history.replaceState({}, '', url);
+            switchWorkspace('screener', { skipHistory: true });
+            if (!opts.skipHistory) pushRoute({});
         }
 
-        function switchWorkspace(ws) {
+        function switchWorkspace(ws, opts = {}) {
             activeWorkspace = ws;
             const isScreener = ws === 'screener';
             gid('workspace-screener').classList.toggle('hidden', !isScreener);
@@ -726,6 +801,14 @@
             const showXlsx = !isScreener && selected.length > 0;
             gid('export-xlsx-btn').classList.toggle('hidden', !showXlsx);
             gid('export-xlsx-btn').classList.toggle('inline-flex', showXlsx);
+
+            if (!opts.skipHistory) {
+                if (isScreener) {
+                    pushRoute(currentCategoryPayload ? { category: currentCategoryPayload.slug } : {});
+                } else {
+                    syncAnalyzerUrl();
+                }
+            }
 
             if (!isScreener && globalData) {
                 requestAnimationFrame(() => {
@@ -783,14 +866,24 @@
         // ============================================================
         // HOMEPAGE: POPULARITY-ORDERED CATEGORY DISCOVERY
         // ============================================================
+        function renderHomeGroupTabs() {
+            if (!manifestData) return;
+            const cats = manifestData.categories || [];
+            const groupOrder = ['Equity', 'Hybrid', 'Debt', 'Index & FoF'];
+            const tabs = [{ key: 'All', label: `All (${cats.length})` }];
+            groupOrder.forEach(g => {
+                const cnt = cats.filter(c => c.group === g).length;
+                if (cnt > 0) tabs.push({ key: g, label: `${g} (${cnt})` });
+            });
+            gid('home-group-tabs').innerHTML = tabs.map(t => {
+                const active = homeGroupFilter === t.key;
+                return `<button data-group="${t.key}" onclick="setHomeGroup('${t.key}')" class="px-3.5 py-1.5 rounded-lg text-xs transition-all ${active ? 'bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium'}">${t.label}</button>`;
+            }).join('');
+        }
+
         function setHomeGroup(group) {
             homeGroupFilter = group;
-            document.querySelectorAll('#home-group-tabs button').forEach(btn => {
-                const active = btn.dataset.group === group;
-                btn.className = active
-                    ? 'px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-xs transition-all'
-                    : 'px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-xs transition-all';
-            });
+            renderHomeGroupTabs();
             renderCategoryCards();
         }
 
@@ -815,7 +908,7 @@
                            <div class="h-full rounded-full ${beat.beatPct >= 50 ? 'bg-brand-500' : 'bg-zinc-400 dark:bg-zinc-500'}" style="width:${beat.beatPct}%"></div>
                          </div>
                        </div>`
-                    : `<div class="mt-4 pt-3.5 border-t border-zinc-100 dark:border-white/5 text-[11px] text-zinc-400">Benchmark: ${cat.benchmarkShortName}</div>`;
+                    : `<div class="mt-4 pt-3.5 border-t border-zinc-100 dark:border-white/5 text-[11px] text-zinc-400">${cat.benchmarkShortName ? 'Benchmark: ' + cat.benchmarkShortName : `${cat.group} · Direct Plan Growth`}</div>`;
 
                 return `
                     <button onclick="loadCategory('${cat.slug}')" class="group text-left bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 hover:border-brand-500/50 dark:hover:border-brand-500/50 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-brand-500/50">
@@ -858,13 +951,16 @@
                 cols.push({ id: 'consistency5y', label: '5Y Consist', isPct: true, tip: 'How often this fund beat the index across every 5-year period. Example: 80% means it beat the index 8 out of 10 times. Higher is better.' });
             }
             if (colToggles.maxDd) {
-                cols.push({ id: `maxDd${riskHorizon}`, label: `${hLabel} Max DD`, isPct: true, invert: true, hideMedian: true, tip: `Maximum fall from peak over the last ${hLabel}. Example: 20% means ₹1,00,000 fell to ₹80,000 at its worst point. Lower is better.` });
+                cols.push({ id: `maxDd${riskHorizon}`, label: `${hLabel} Worst Fall`, isPct: true, invert: true, hideMedian: true, tip: `Maximum fall from peak (Maximum Drawdown) over the last ${hLabel}. Example: 20% means ₹1,00,000 fell to ₹80,000 at its worst point. Lower is better.` });
             }
             if (colToggles.expenseRatio) {
                 cols.push({ id: 'expenseRatio', label: 'Exp. Ratio', isPct: true, neutralColor: true, lowerBetter: true, hideMedian: true, tip: 'Yearly fee charged by the fund house (already deducted from returns). Example: 0.70% means ₹70 per year on ₹10,000. Lower is better.' });
             }
             if (colToggles.aum) {
                 cols.push({ id: 'aumCr', label: 'AUM', isAum: true, neutralColor: true, hideMedian: true, tip: 'Total money managed by this fund (Assets Under Management in ₹ Crores).' });
+            }
+            if (colToggles.fundManager) {
+                cols.push({ id: 'maxManagerTenureYrs', label: 'Fund Manager', isManager: true, alignLeft: true, hideMedian: true, tip: 'Longest-serving fund manager of this scheme. The number in brackets (e.g. 13.6y) is their tenure managing this fund in years.' });
             }
             if (colToggles.ulcer) {
                 cols.push({ id: `ulcerIndex${riskHorizon}`, label: `${hLabel} Ulcer`, isPct: false, lowerBetter: true, tip: `Measures the depth and duration of falls from peak (${hLabel}). A calm fund that recovers quickly scores low. Lower is better.` });
@@ -880,9 +976,10 @@
 
         function renderColumnTogglePills() {
             const defs = [
-                { key: 'maxDd', label: 'Max DD' },
+                { key: 'maxDd', label: 'Worst Fall' },
                 { key: 'expenseRatio', label: 'Exp. Ratio' },
                 { key: 'aum', label: 'AUM' },
+                { key: 'fundManager', label: 'Fund Manager' },
                 { key: 'consistency', label: 'Consistency' },
                 { key: 'ulcer', label: 'Ulcer' },
                 { key: 'sortino', label: 'Sortino' },
@@ -928,11 +1025,32 @@
                 { id: 'cagr10y', label: '10Y Return' },
                 { id: 'consistency3y', label: '3Y Consistency' },
                 { id: 'consistency5y', label: '5Y Consistency' },
-                { id: 'maxDd3y', label: '3Y Max Drawdown' },
-                { id: 'maxDd5y', label: '5Y Max Drawdown' },
+                { id: 'maxDd3y', label: '3Y Worst Fall (Max DD)' },
+                { id: 'maxDd5y', label: '5Y Worst Fall (Max DD)' },
                 { id: 'expenseRatio', label: 'Expense Ratio (Lowest)' }
             ];
-            gid('filter-modal-body').innerHTML = filterable.map(m => {
+            const tenureOpts = [
+                { v: 0, l: 'Any tenure' },
+                { v: 1, l: '1+ Years' },
+                { v: 3, l: '3+ Years' },
+                { v: 5, l: '5+ Years' },
+                { v: 7, l: '7+ Years' },
+                { v: 10, l: '10+ Years' }
+            ];
+            const tenureHtml = `
+                <div class="flex flex-col gap-1.5 sm:col-span-2 pb-3 border-b border-zinc-200 dark:border-white/10">
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Min Fund Manager Tenure</label>
+                        <span class="info-tooltip inline-flex items-center text-zinc-400 cursor-help" data-tooltip="Filters funds where at least one (the longest-serving) fund manager has managed the fund for this many years or more.">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </span>
+                    </div>
+                    <select id="filter-min-tenure" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/50">
+                        ${tenureOpts.map(o => `<option value="${o.v}" ${minTenureFilter === o.v ? 'selected' : ''}>${o.l}</option>`).join('')}
+                    </select>
+                </div>
+            `;
+            gid('filter-modal-body').innerHTML = tenureHtml + filterable.map(m => {
                 const cur = activeMetricFilters[m.id] || 'All';
                 return `
                     <div class="flex flex-col gap-1.5">
@@ -958,7 +1076,7 @@
             gid('filter-modal').classList.remove('flex');
         }
         function updateFilterBadge() {
-            const cnt = Object.values(activeMetricFilters).filter(v => v && v !== 'All').length;
+            const cnt = Object.values(activeMetricFilters).filter(v => v && v !== 'All').length + (minTenureFilter > 0 ? 1 : 0);
             gid('filter-btn-label').textContent = cnt > 0 ? `Filters (${cnt})` : 'Filters';
         }
         function applyScreenerFilters() {
@@ -966,12 +1084,14 @@
             document.querySelectorAll('.metric-filter').forEach(s => {
                 if (s.value !== 'All') activeMetricFilters[s.dataset.metric] = s.value;
             });
+            minTenureFilter = parseFloat(gid('filter-min-tenure')?.value || '0') || 0;
             closeFilterModal();
             updateFilterBadge();
             renderScreenerTable();
         }
         function resetScreenerFilters() {
             activeMetricFilters = {};
+            minTenureFilter = 0;
             closeFilterModal();
             updateFilterBadge();
             renderScreenerTable();
@@ -1020,10 +1140,11 @@
             });
         }
 
-        async function loadCategory(slug) {
+        async function loadCategory(slug, opts = {}) {
             if (!slug) return;
             gid('category-select').value = slug;
             activeMetricFilters = {};
+            minTenureFilter = 0;
             updateFilterBadge();
             screenerSearchQuery = '';
             if (gid('screener-search')) gid('screener-search').value = '';
@@ -1052,7 +1173,7 @@
                 gid('home-discovery').classList.remove('flex');
                 gid('screener-view').classList.remove('hidden');
                 gid('screener-view').classList.add('flex');
-                switchWorkspace('screener');
+                switchWorkspace('screener', { skipHistory: true });
 
                 gid('screener-title').textContent = payload.displayName || payload.category;
 
@@ -1067,9 +1188,7 @@
                     beatEl.classList.remove('inline-flex');
                 }
 
-                const url = new URL(window.location);
-                url.searchParams.set('category', slug);
-                window.history.replaceState({}, '', url);
+                if (!opts.skipHistory) pushRoute({ category: slug });
 
                 renderScreenerTable();
             } catch (err) {
@@ -1090,6 +1209,9 @@
             if (screenerSearchQuery) {
                 const q = screenerSearchQuery.toLowerCase();
                 list = list.filter(f => f.name.toLowerCase().includes(q));
+            }
+            if (minTenureFilter > 0) {
+                list = list.filter(f => f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs !== undefined && f.maxManagerTenureYrs >= minTenureFilter);
             }
             Object.entries(activeMetricFilters).forEach(([metric, val]) => {
                 if (val && val !== 'All') {
@@ -1147,7 +1269,7 @@
             const benchIsin = fallbackBenchIsin || fund.benchmarkIsin || currentCategoryPayload?.benchmarkIsin || 'INF789F01XA0';
             selected = [];
             setAnalyzerBenchmark(benchIsin);
-            switchWorkspace('analyzer');
+            switchWorkspace('analyzer', { skipHistory: true });
             await addFundByIsin(fund.isin, fund.name);
         }
 
@@ -1157,7 +1279,7 @@
             const benchIsin = items[0].benchmarkIsin || currentCategoryPayload?.benchmarkIsin || 'INF789F01XA0';
             selected = [];
             setAnalyzerBenchmark(benchIsin);
-            switchWorkspace('analyzer');
+            switchWorkspace('analyzer', { skipHistory: true });
             await addMultipleFundsByIsin(items);
         }
 
@@ -1183,9 +1305,9 @@
             const activeTextCls = (colId) => screenerSort.col === colId ? 'text-zinc-900 dark:text-white' : '';
 
             thead.innerHTML = `
-                <tr class="bg-zinc-50 dark:bg-[#161618] text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-white/10">
-                    <th class="sticky-col-check align-top bg-zinc-50 dark:bg-[#161618] px-3 py-3.5 text-center"><span class="sr-only">Compare</span></th>
-                    <th class="sticky-col-name align-top bg-zinc-50 dark:bg-[#161618] px-4 py-3.5 text-left cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none ${activeTextCls('name')}" data-sort="${sortStateAttr('name')}" onclick="onScreenerHeaderClick('name')">
+                <tr class="text-zinc-500 dark:text-zinc-400">
+                    <th class="sticky-col-check align-top bg-zinc-50 dark:bg-[#161618] border-b border-zinc-200 dark:border-white/10 px-3 py-3.5 text-center"><span class="sr-only">Compare</span></th>
+                    <th class="sticky-col-name align-top bg-zinc-50 dark:bg-[#161618] border-b border-zinc-200 dark:border-white/10 px-4 py-3.5 text-left cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none ${activeTextCls('name')}" data-sort="${sortStateAttr('name')}" onclick="onScreenerHeaderClick('name')">
                         <div class="flex items-center gap-1.5 h-4 text-[11px] font-bold uppercase tracking-wider leading-none">
                             <span>Fund Name</span>
                             <span class="sort-indicator text-[10px]">${sortArrow('name')}</span>
@@ -1196,8 +1318,10 @@
                         const med = c.hideMedian ? null : getCategoryMedian(screenerFunds, c.id);
                         const medTxt = c.hideMedian ? '' : (med !== null ? (c.isAum ? `Med ${formatAum(med)}` : `Med ${med.toFixed(2)}${c.isPct ? '%' : ''}`) : 'Med NA');
                         const tipHtml = c.tip ? `<span class="info-tooltip inline-flex items-center shrink-0 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="${c.tip}" onclick="event.stopPropagation()"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>` : '';
-                        return `<th class="align-top px-4 py-3.5 text-right cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none ${activeTextCls(c.id)}" data-sort="${sortStateAttr(c.id)}" onclick="onScreenerHeaderClick('${c.id}')">
-                            <div class="flex items-center justify-end gap-1 h-4 text-[11px] font-bold uppercase tracking-wider leading-none"><span class="sort-indicator text-[10px]">${sortArrow(c.id)}</span><span>${c.label}</span>${tipHtml}</div>
+                        const alignCls = c.alignLeft ? 'text-left' : 'text-right';
+                        const flexJustify = c.alignLeft ? 'justify-start' : 'justify-end';
+                        return `<th class="align-top bg-zinc-50 dark:bg-[#161618] border-b border-zinc-200 dark:border-white/10 px-4 py-3.5 ${alignCls} cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none ${activeTextCls(c.id)}" data-sort="${sortStateAttr(c.id)}" onclick="onScreenerHeaderClick('${c.id}')">
+                            <div class="flex items-center ${flexJustify} gap-1 h-4 text-[11px] font-bold uppercase tracking-wider leading-none">${c.alignLeft ? `<span>${c.label}</span>${tipHtml}<span class="sort-indicator text-[10px]">${sortArrow(c.id)}</span>` : `<span class="sort-indicator text-[10px]">${sortArrow(c.id)}</span><span>${c.label}</span>${tipHtml}`}</div>
                             ${medTxt ? `<div class="text-[11px] font-medium text-zinc-400 mt-1 leading-none">${medTxt}</div>` : ''}
                         </th>`;
                     }).join('')}
@@ -1206,6 +1330,14 @@
 
             // Helper: clean unboxed colored numbers (no translucent boxes around numbers!)
             const fmtCell = (item, col, isBench = false) => {
+                if (col.isManager) {
+                    const lead = item.leadManager || (item.fundManager ? item.fundManager.split('+')[0].trim() : '');
+                    if (!lead) return '<span class="text-zinc-400 dark:text-zinc-600 text-xs">NA</span>';
+                    const t = formatTenureShort(item.leadManagerSince) || (item.maxManagerTenureYrs !== null && item.maxManagerTenureYrs !== undefined ? `${item.maxManagerTenureYrs.toFixed(1)}y` : '');
+                    const extraCnt = (item.managerCount || 1) - 1;
+                    const extraTxt = extraCnt > 0 ? ` <span class="text-zinc-400">+${extraCnt} more</span>` : '';
+                    return `<div class="text-xs font-medium text-zinc-800 dark:text-zinc-200 max-w-[230px] truncate" title="${lead}${t ? ' (' + t + ')' : ''}${extraCnt > 0 ? ' +' + extraCnt + ' more' : ''}">${lead}${t ? ` <span class="text-zinc-400">(${t})</span>` : ''}${extraTxt}</div>`;
+                }
                 const val = item[col.id];
                 if (val === null || val === undefined || isNaN(val)) {
                     return '<div class="flex flex-col items-end"><span class="text-zinc-400 dark:text-zinc-600 font-medium">NA</span></div>';
@@ -1242,7 +1374,7 @@
                             </div>
                         </div>
                     </td>
-                    ${cols.map(c => `<td class="px-4 py-3 text-right">${fmtCell(b, c, true)}</td>`).join('')}
+                    ${cols.map(c => `<td class="px-4 py-3 border-b border-brand-500/15 ${c.alignLeft ? 'text-left' : 'text-right'}">${fmtCell(b, c, true)}</td>`).join('')}
                 `;
                 pinnedBody.appendChild(tr);
             });
@@ -1299,7 +1431,7 @@
                 tdName.appendChild(nameWrap);
                 tr.appendChild(tdName);
 
-                tr.insertAdjacentHTML('beforeend', cols.map(c => `<td class="px-4 py-3 text-right">${fmtCell(fund, c, false)}</td>`).join(''));
+                tr.insertAdjacentHTML('beforeend', cols.map(c => `<td class="px-4 py-3 border-b border-zinc-100 dark:border-white/5 ${c.alignLeft ? 'text-left' : 'text-right'}">${fmtCell(fund, c, false)}</td>`).join(''));
                 tbody.appendChild(tr);
             });
         }
@@ -1380,7 +1512,13 @@
                 {label:'Lump Sum CAGR',tip:'Yearly compounded return if you invested a one-time lump sum over the exact same period. Higher is better.'}
             ]);
             buildTh('roll-head', 'roll-body', [{label:'Fund'},{label:'Avg Return'},{label:'Best'},{label:'Worst'},{label:'Positive %',tip:'How often an investor made positive returns across every period. Higher is better.'},{label:'Beat Index %',tip:'How often this fund beat the index across every period. Example: 80% means it won 8 out of 10 times. Higher is better.'}]);
-            buildTh('dd-head', 'dd-body', [{label:'Fund'},{label:'Max Fall',tip:'Maximum fall from peak. Example: -20% means ₹1,00,000 fell to ₹80,000 at its worst point. Lower is better.'},{label:'Time Fallen',tip:'% of days the fund stayed below its previous peak waiting to recover. Lower is better.'},{label:'Calmar',tip:'Yearly return divided by maximum fall. Higher means stronger returns for the falls taken.'},{label:'Ulcer',tip:'Measures the depth and duration of falls from peak. Lower is better.'}]);
+            buildTh('dd-head', 'dd-body', [
+                {label:'Fund'},
+                {label:'Worst Fall',tip:'Maximum fall from peak (Maximum Drawdown). Example: -20% means ₹1,00,000 fell to ₹80,000 at its worst point. Lower is better.'},
+                {label:'Time Underwater',tip:'% of days the fund stayed below its previous peak waiting to recover. Lower is better.'},
+                {label:'Ulcer',tip:'Measures the depth and duration of falls from peak. Lower is better.'},
+                {label:'Calmar',tip:'Yearly return divided by worst fall (maximum drawdown). Higher means stronger returns for the falls taken.'}
+            ]);
             buildTh('capture-head', 'capture-body', [{label:'Fund'},{label:'Up Capture',tip:'How much of the market rally the fund captured in good months. Example: 105% means it rose slightly more than the index. Higher is better.'},{label:'Down Capture',tip:'How much of the market fall the fund suffered in bad months. Example: 75% means it fell 25% less than the index. Lower is better.'}]);
         }
 
@@ -1496,7 +1634,7 @@
                 return t ? `${m.name} <span class="text-zinc-400 font-medium">(${t})</span>` : m.name;
             };
             const shown = details.slice(0, 2).map(fmtOne).join(', ');
-            const extra = details.length > 2 ? ` <span class="text-zinc-400">+${details.length - 2}</span>` : '';
+            const extra = details.length > 2 ? ` <span class="text-zinc-400">+${details.length - 2} more</span>` : '';
             const fullTitle = details.map(m => {
                 const t = formatTenureShort(m.since);
                 return t ? `${m.name} (${t}, since ${m.since.slice(0, 7)})` : m.name;
@@ -1578,7 +1716,7 @@
                                         <td class="px-4 py-3.5 text-right font-semibold">${formatAum(p.aumCr)}</td>
                                         <td class="px-4 py-3.5 text-right">${p.fundamentals?.pe ?? 'NA'}</td>
                                         <td class="px-4 py-3.5 text-right">${p.fundamentals?.pb ?? 'NA'}</td>
-                                        <td class="px-4 py-3.5 text-right">${p.concentration?.count ?? p.holdings?.length ?? 'NA'}</td>
+                                        <td class="px-4 py-3.5 text-right" title="${p.hedgedArbitrageCount ? `True equity stocks (excludes ${p.hedgedArbitrageCount} hedged arbitrage positions)` : ''}">${p.equityHoldingsCount ?? p.concentration?.count ?? p.holdings?.length ?? 'NA'}</td>
                                         <td class="px-4 py-3.5 text-right">${p.turnover !== null ? p.turnover.toFixed(0) + '%' : 'NA'}</td>
                                         <td class="px-4 py-3.5 text-xs text-zinc-700 dark:text-zinc-200 max-w-[340px] whitespace-normal leading-snug" title="${mgrObj.fullTitle.replace(/"/g, '&quot;')}">${mgrObj.shortHtml}</td>
                                     </tr>`;
@@ -1721,8 +1859,9 @@
 
                                 <!-- Spacious Clean Holdings List -->
                                 <div class="pt-4 border-t border-zinc-200 dark:border-white/5">
-                                    <div class="flex items-center justify-between gap-2 mb-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                                         <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Stock Holdings (${allHoldings.length} total${p.concentration?.top10 ? ` · Top 10: ${p.concentration.top10}%` : ''})</h4>
+                                        ${p.hedgedArbitrageCount > 0 ? `<span class="text-[11px] font-medium text-zinc-400">Excludes ${p.hedgedArbitrageCount} hedged arbitrage positions</span>` : ''}
                                     </div>
                                     <div id="holdings-list-${fund.isin}" class="divide-y divide-zinc-200/70 dark:divide-white/5">
                                         ${renderHoldingsRowsHtml(allHoldings, showAll)}
@@ -1790,7 +1929,30 @@
             });
         }
 
-        async function addFundByIsin(isin, name) {
+        function openCompareModal() {
+            if (selected.length >= 7) return showToast('Maximum 7 funds can be compared at once.', true);
+            const modal = gid('compare-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            gid('compare-modal-sub').textContent = `Currently comparing ${selected.length} of 7 funds — click any fund to add it`;
+            const inp = gid('compare-modal-input');
+            inp.value = '';
+            gid('compare-modal-results').innerHTML = '<div class="p-6 text-center text-xs text-zinc-400">Type at least 2 characters to search Direct Plan funds.</div>';
+            requestAnimationFrame(() => inp.focus());
+        }
+
+        function closeCompareModal() {
+            const modal = gid('compare-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function addFundFromCompareModal(isin, name) {
+            closeCompareModal();
+            await addFundByIsin(isin, name);
+        }
+
+        async function addFundByIsin(isin, name, opts = {}) {
             if (selected.some(s => s.isin === isin)) return showToast('Fund already in comparison.');
             if (selected.length >= 7) return showToast('Maximum 7 funds allowed for comparison.', true);
 
@@ -1805,6 +1967,7 @@
                 const color = CHART_COLORS.find(col => !selected.some(s => s.color === col)) || '#10b981';
                 selected.push({ isin, name, color, dataParsed });
                 renderTags();
+                if (!opts.skipHistory) syncAnalyzerUrl();
                 await processAnalyzer();
             } catch (err) {
                 showToast(err.message, true);
@@ -1813,7 +1976,7 @@
             }
         }
 
-        async function addMultipleFundsByIsin(items) {
+        async function addMultipleFundsByIsin(items, opts = {}) {
             gid('chart-loading')?.classList.remove('hidden');
             gid('chart-loading')?.classList.add('flex');
             try {
@@ -1826,6 +1989,7 @@
                     }
                 });
                 renderTags();
+                if (!opts.skipHistory) syncAnalyzerUrl();
                 await processAnalyzer();
             } catch (err) {
                 showToast(err.message, true);
@@ -1836,19 +2000,24 @@
 
         function renderTags() {
             gid('selected-funds-tags').innerHTML = selected.map(f => `
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-cardLight dark:bg-zinc-800/90 shadow-sm ring-1 ring-zinc-200 dark:ring-white/10" style="color:${f.color}">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-50 dark:bg-zinc-800/90 shadow-sm ring-1 ring-zinc-200 dark:ring-white/10" style="color:${f.color}">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${f.color}"></span>
                     <span class="truncate max-w-[220px]">${getShortName(f.name)}</span>
-                    <button class="hover:bg-zinc-100 dark:hover:bg-white/10 rounded-md p-0.5 text-zinc-400 hover:text-rose-500 transition-colors" onclick="removeAnalyzerFund('${f.isin}')">
+                    <button class="hover:bg-zinc-200 dark:hover:bg-white/10 rounded-md p-0.5 text-zinc-400 hover:text-rose-500 transition-colors" onclick="removeAnalyzerFund('${f.isin}')">
                         <svg class="w-3 h-3" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
             `).join('');
+            const hasFunds = selected.length > 0;
+            gid('analyzer-active-bar').classList.toggle('hidden', !hasFunds);
+            gid('analyzer-active-bar').classList.toggle('flex', hasFunds);
             updateAnalyzerNavBadge();
         }
 
         function removeAnalyzerFund(isin) {
             selected = selected.filter(f => f.isin !== isin);
             renderTags();
+            syncAnalyzerUrl(true);
             if (selected.length) processAnalyzer();
             else {
                 processVersion++; globalData = null; latestPtDataCache = null;
@@ -2084,7 +2253,7 @@
             }
 
             expData.roll = [];
-            const rowsR = [], ds = [];
+            const rowsR = [], ds = [], seriesRollData = [];
             const benchSeries = globalData.series.find(s => s.isBenchmark);
             const benchCr = benchSeries ? idxs.map(i => {
                 const yrs = (globalData.dObjs[i.e] - globalData.dObjs[i.s]) / 31557600000;
@@ -2096,6 +2265,7 @@
                     const yrs = (globalData.dObjs[i.e] - globalData.dObjs[i.s]) / 31557600000;
                     return (Math.pow(s.navs[i.e] / s.navs[i.s], 1 / yrs) - 1) * 100;
                 });
+                seriesRollData.push({ s, cr });
                 let avg = 0, bst = 0, wst = 0, positive = 0, beat = null;
                 if (cr.length) {
                     avg = cr.reduce((a, b) => a + b, 0) / cr.length;
@@ -2115,6 +2285,65 @@
                 rowsR.push(trRow([fundCell(s), cr.length ? valCell(avg.toFixed(2)) : '<span class="text-zinc-400">NA</span>', cr.length ? valCell(bst.toFixed(2)) : '<span class="text-zinc-400">NA</span>', cr.length ? valCell(wst.toFixed(2)) : '<span class="text-zinc-400">NA</span>', cr.length ? valCell(positive.toFixed(2)) : '<span class="text-zinc-400">NA</span>', beatStr]));
                 ds.push({ label: s.name, data: cr, borderColor: s.color, borderWidth: s.isBenchmark ? 1.75 : 2, fill: false, pointRadius: 0, order: s.isBenchmark ? 99 : k, tension: 0 });
             });
+
+            // Render Top-Left Head-to-Head Win Rate Mini-Table (Fund vs Fund, plus Fund vs Benchmark ONLY when benchmark toggle is ON)
+            const h2hWrap = gid('rolling-h2h-wrap');
+            if (h2hWrap) {
+                const fundEntries = seriesRollData.filter(x => !x.s.isBenchmark && x.cr.length > 0);
+                const benchEntry = showNifty ? seriesRollData.find(x => x.s.isBenchmark && x.cr.length > 0) : null;
+                const pairs = [];
+                for (let a = 0; a < fundEntries.length; a++) {
+                    for (let b = a + 1; b < fundEntries.length; b++) {
+                        pairs.push([fundEntries[a], fundEntries[b]]);
+                    }
+                }
+                if (benchEntry) {
+                    fundEntries.forEach(fe => pairs.push([fe, benchEntry]));
+                }
+                if (pairs.length > 0 && idxs.length > 0) {
+                    h2hWrap.classList.remove('hidden');
+                    h2hWrap.innerHTML = `
+                        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#161618] overflow-hidden">
+                            <div class="px-4 py-2.5 border-b border-zinc-200 dark:border-white/5 flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">${rollP}Y Head-to-Head Win Rate</span>
+                                <span class="text-[11px] text-zinc-400 tabular-nums">${idxs.length.toLocaleString('en-IN')} rolling periods</span>
+                            </div>
+                            <div class="divide-y divide-zinc-200/70 dark:divide-white/5">
+                                ${pairs.map(([A, B]) => {
+                                    let winsA = 0, winsB = 0;
+                                    for (let idx2 = 0; idx2 < A.cr.length; idx2++) {
+                                        if (A.cr[idx2] > B.cr[idx2]) winsA++;
+                                        else if (B.cr[idx2] > A.cr[idx2]) winsB++;
+                                    }
+                                    const total = winsA + winsB || 1;
+                                    const pctA = (winsA / total) * 100;
+                                    const pctB = (winsB / total) * 100;
+                                    const aLead = pctA >= pctB;
+                                    return `
+                                        <div class="px-4 py-2.5 flex items-center justify-between gap-3 text-xs tabular-nums">
+                                            <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                                                <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${A.s.color}"></span>
+                                                <span class="truncate ${aLead ? 'font-bold text-zinc-900 dark:text-white' : 'font-medium text-zinc-500 dark:text-zinc-400'}">${getShortName(A.s.name)}</span>
+                                                <span class="font-bold shrink-0 ${aLead ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500'}">${pctA.toFixed(1)}%</span>
+                                            </div>
+                                            <span class="text-[10px] font-bold uppercase text-zinc-400 shrink-0 px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-white/5">vs</span>
+                                            <div class="flex items-center justify-end gap-1.5 min-w-0 flex-1">
+                                                <span class="font-bold shrink-0 ${!aLead ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500'}">${pctB.toFixed(1)}%</span>
+                                                <span class="truncate text-right ${!aLead ? 'font-bold text-zinc-900 dark:text-white' : 'font-medium text-zinc-500 dark:text-zinc-400'}">${getShortName(B.s.name)}</span>
+                                                <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${B.s.color}"></span>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    h2hWrap.classList.add('hidden');
+                    h2hWrap.innerHTML = '';
+                }
+            }
+
             gid('roll-body').innerHTML = rowsR.join(''); reSort('roll-body');
             cRoll = drawLineChart('rollingChart', cRoll, idxs.map(i => globalData.labs[i.e]), ds, `${rollP}Y Rolling Annualized Return (%)`, ctx => `${getShortName(ctx.dataset.label)}: ${ctx.parsed.y.toFixed(2)}%`);
         }
@@ -2216,8 +2445,8 @@
                 const ul = Math.sqrt(sq / sn.length), tp = (tuw / sn.length) * 100;
                 const cg = getCAGR(sn[0], sn.at(-1), sd[0], sd.at(-1), true);
                 const cl = mx < 0 ? cg / Math.abs(mx) : 0;
-                if (!s.isBenchmark) expData.dd.push({ Fund: s.name, MaxDD: mx.toFixed(2), TimeUW: tp.toFixed(1), Calmar: cl.toFixed(2), Ulcer: ul.toFixed(2) });
-                rows.push(trRow([fundCell(s), valCell(mx.toFixed(2)), valCell(tp.toFixed(1), true, true), valCell(cl.toFixed(2), false), valCell(ul.toFixed(2), false, true)]));
+                if (!s.isBenchmark) expData.dd.push({ Fund: s.name, 'Worst Fall': mx.toFixed(2), 'Time Underwater': tp.toFixed(1), Ulcer: ul.toFixed(2), Calmar: cl.toFixed(2) });
+                rows.push(trRow([fundCell(s), valCell(mx.toFixed(2)), valCell(tp.toFixed(1), true, true), valCell(ul.toFixed(2), false, true), valCell(cl.toFixed(2), false)]));
                 ds.push({ label: s.name, data: dds, borderColor: s.color, borderWidth: s.isBenchmark ? 1.5 : 2.25, fill: !s.isBenchmark, backgroundColor: s.isBenchmark ? 'transparent' : s.color + '15', pointRadius: 0, order: s.isBenchmark ? 99 : k, tension: 0 });
             });
             gid('dd-body').innerHTML = rows.join(''); reSort('dd-body');
@@ -2312,9 +2541,18 @@
             if (expData.sip.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.sip), 'SIP Performance');
             if (expData.roll.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.roll), 'Rolling Returns');
             if (expData.cal.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.cal), 'Yearly Returns');
-            if (expData.calDd.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.calDd), 'Yearly Peak-to-Fall');
-            if (expData.dd.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.dd), 'Drawdowns');
+            if (expData.calDd.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.calDd), 'Yearly Worst Fall');
+            if (expData.dd.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.dd), 'Falls & Crashes');
             XLSX.writeFile(wb, 'FundPulse_Analysis.xlsx');
+        }
+
+        function renderAmcLogoBadge(fund) {
+            const short = getShortName(fund.name);
+            const initials = short.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'MF';
+            if (fund.logoUrl) {
+                return `<div class="w-11 h-11 rounded-xl bg-white border border-zinc-200 dark:border-white/15 p-1.5 flex items-center justify-center shadow-sm overflow-hidden shrink-0"><img src="${fund.logoUrl}" alt="${short}" class="w-full h-full object-contain" loading="lazy" onerror="this.parentElement.innerHTML='<span class=\\'text-xs font-extrabold text-zinc-700\\'>${initials}</span>'"></div>`;
+            }
+            return `<div class="w-11 h-11 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-white/10 flex items-center justify-center text-xs font-extrabold text-zinc-700 dark:text-zinc-200 shrink-0">${initials}</div>`;
         }
 
         function renderPopularComparisons() {
@@ -2329,28 +2567,27 @@
             };
             const presets = [
                 {
-                    title: 'Flexi Cap Showdown',
+                    title: 'Flexi Cap Giants',
+                    tag: 'Flexi Cap',
                     benchIsin: 'INF247L01957',
-                    benchLabel: 'Nifty 500',
                     funds: [
                         findFund([/parag parikh flexi cap/i]),
                         findFund([/hdfc flexi cap/i])
                     ].filter(Boolean)
                 },
                 {
-                    title: 'Small Cap Leaders',
+                    title: 'Small Cap Showdown',
+                    tag: 'Small Cap',
                     benchIsin: 'INF247L01932',
-                    benchLabel: 'Nifty Smallcap 250',
                     funds: [
                         findFund([/quant small cap/i]),
-                        findFund([/nippon india small cap/i]),
-                        findFund([/sbi small cap/i])
+                        findFund([/nippon india small cap/i])
                     ].filter(Boolean)
                 },
                 {
-                    title: 'Mid Cap Battle',
+                    title: 'Mid Cap Clash',
+                    tag: 'Mid Cap',
                     benchIsin: 'INF247L01916',
-                    benchLabel: 'Nifty Midcap 150',
                     funds: [
                         findFund([/motilal oswal midcap/i]),
                         findFund([/hdfc mid[- ]?cap/i])
@@ -2359,18 +2596,33 @@
             ].filter(p => p.funds.length >= 2);
 
             window.__popularPresets = presets;
-            container.innerHTML = presets.map((p, idx) => `
-                <button onclick="runPopularComparison(${idx})" class="group text-left bg-white dark:bg-zinc-900/90 hover:bg-zinc-50 dark:hover:bg-zinc-800/90 border border-zinc-200 dark:border-white/10 hover:border-brand-500/50 rounded-2xl p-4 transition-all flex flex-col justify-between gap-3">
-                    <div>
+            container.innerHTML = presets.map((p, idx) => {
+                const fA = p.funds[0], fB = p.funds[1];
+                return `
+                    <button onclick="runPopularComparison(${idx})" class="group relative text-left bg-white dark:bg-zinc-900/90 hover:bg-zinc-50 dark:hover:bg-zinc-800/90 border border-zinc-200 dark:border-white/10 hover:border-brand-500/60 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">${p.title}</span>
-                            <span class="text-[11px] font-medium text-zinc-400">vs ${p.benchLabel}</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">${p.tag}</span>
+                            <span class="text-[11px] font-semibold text-zinc-400 group-hover:text-brand-500 transition-colors">Fight →</span>
                         </div>
-                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">${p.funds.map(f => getShortName(f.name)).join(' · ')}</p>
-                    </div>
-                    <span class="text-xs font-semibold text-brand-600 dark:text-brand-400 inline-flex items-center gap-1">Compare now →</span>
-                </button>
-            `).join('');
+
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex flex-col items-center text-center flex-1 min-w-0 gap-2">
+                                ${renderAmcLogoBadge(fA)}
+                                <span class="text-xs font-bold text-zinc-900 dark:text-white leading-tight line-clamp-2">${getShortName(fA.name)}</span>
+                            </div>
+
+                            <div class="w-8 h-8 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center text-[11px] font-extrabold tracking-tight shadow-sm shrink-0 group-hover:scale-110 group-hover:bg-brand-500 group-hover:text-white transition-all">
+                                VS
+                            </div>
+
+                            <div class="flex flex-col items-center text-center flex-1 min-w-0 gap-2">
+                                ${renderAmcLogoBadge(fB)}
+                                <span class="text-xs font-bold text-zinc-900 dark:text-white leading-tight line-clamp-2">${getShortName(fB.name)}</span>
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
         }
 
         async function runPopularComparison(idx) {
@@ -2405,7 +2657,9 @@
                     searchStr: `${f.name} ${f.rawName} ${f.category}`.toLowerCase().replace(/&/g, 'and')
                 })) : [];
 
-                gid('data-freshness').textContent = `${manifestData.totalFunds} Direct Growth Funds · Updated ${formatFullDate(manifestData.updatedAt)}`;
+                gid('data-freshness').textContent = `${manifestData.totalFunds.toLocaleString('en-IN')} Direct Growth Funds · Updated ${formatFullDate(manifestData.updatedAt)}`;
+                const heroSub = gid('home-hero-sub');
+                if (heroSub) heroSub.textContent = `Compare ${manifestData.totalFunds.toLocaleString('en-IN')} Direct Plan mutual funds across Equity, Hybrid, Debt, and Index categories — see real returns, worst falls, and how often each fund beats the index. Free, clean, and ad-free.`;
 
                 // Populate Screener category switcher (popularity ordered)
                 const catSelect = gid('category-select');
@@ -2416,7 +2670,8 @@
                     catSelect.appendChild(opt);
                 });
 
-                // Render Homepage Category Cards & Popular Analyzer Matchups
+                // Render Homepage Group Tabs, Category Cards & Popular Logo VS Showdowns
+                renderHomeGroupTabs();
                 renderCategoryCards();
                 renderPopularComparisons();
 
@@ -2491,19 +2746,46 @@
                     }, 120);
                 });
 
+                let compareModalTimeout;
+                gid('compare-modal-input').addEventListener('input', e => {
+                    clearTimeout(compareModalTimeout);
+                    const q = e.target.value.toLowerCase().replace(/&/g, 'and').trim();
+                    const box = gid('compare-modal-results');
+                    if (q.length < 2) {
+                        box.innerHTML = '<div class="p-6 text-center text-xs text-zinc-400">Type at least 2 characters to search Direct Plan funds.</div>';
+                        return;
+                    }
+                    compareModalTimeout = setTimeout(() => {
+                        const words = q.split(/\s+/).filter(w => w.length > 1 && !['and', 'fund', 'direct', 'growth', 'plan'].includes(w));
+                        const matches = globalFundIndex.filter(f => words.every(w => f.searchStr.includes(w))).slice(0, 40);
+                        box.innerHTML = matches.length
+                            ? matches.map(m => {
+                                const already = selected.some(s => s.isin === m.isin);
+                                return `<button ${already ? 'disabled' : `onclick="addFundFromCompareModal('${m.isin}','${m.name.replace(/'/g, "\\'")}')"`} class="w-full text-left px-5 py-3 flex items-center justify-between gap-3 transition-colors ${already ? 'opacity-45 cursor-not-allowed bg-zinc-50 dark:bg-zinc-900/40' : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/70 cursor-pointer'}">
+                                    <div class="min-w-0">
+                                        <div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">${m.name}</div>
+                                        <div class="text-[11px] text-zinc-400 mt-0.5">${m.category}${m.expenseRatio !== null ? ` · Exp. ${m.expenseRatio}%` : ''}</div>
+                                    </div>
+                                    <span class="text-xs font-bold shrink-0 ${already ? 'text-zinc-400' : 'text-brand-600 dark:text-brand-400'}">${already ? 'Added' : '+ Add'}</span>
+                                </button>`;
+                            }).join('')
+                            : '<div class="p-6 text-center text-sm text-zinc-500">No Direct Plan Growth funds matched.</div>';
+                    }, 100);
+                });
+
                 document.addEventListener('click', e => {
                     if (!e.target.closest('#search-container')) gid('suggestions')?.classList.add('hidden');
                     if (!e.target.closest('#home-search-container')) gid('home-suggestions')?.classList.add('hidden');
                 });
-                document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFilterModal(); });
+                document.addEventListener('keydown', e => {
+                    if (e.key === 'Escape') { closeFilterModal(); closeCompareModal(); }
+                });
                 gid('filter-modal').addEventListener('click', e => { if (e.target === gid('filter-modal')) closeFilterModal(); });
+                gid('compare-modal').addEventListener('click', e => { if (e.target === gid('compare-modal')) closeCompareModal(); });
+                window.addEventListener('popstate', () => { syncAppFromUrl(); });
 
-                // Restore category from URL if present
-                const urlParams = new URLSearchParams(window.location.search);
-                const initCat = urlParams.get('category');
-                if (initCat && manifestData.categories.some(c => c.slug === initCat)) {
-                    await loadCategory(initCat);
-                }
+                // Restore view / category / compared funds from URL if present
+                await syncAppFromUrl();
             } catch (err) {
                 gid('data-freshness').textContent = 'Data unavailable';
                 showToast(err.message, true);

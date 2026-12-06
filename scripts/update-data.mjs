@@ -34,8 +34,9 @@ const OVERLAY_BENCHMARKS = [
   { isin: 'INF247L01957', name: 'Nifty 500 (Motilal Oswal Index Fund)', shortName: 'Nifty 500' }
 ];
 
-// Popularity ordering for Category Discovery Homepage
+// Popularity ordering for Category Discovery Homepage (Equity, Hybrid, Debt, Index & FoF)
 const POPULARITY_ORDER = [
+  // Equity (12)
   { slug: 'equity-scheme-flexi-cap-fund', displayName: 'Flexi Cap', group: 'Equity' },
   { slug: 'equity-scheme-large-cap-fund', displayName: 'Large Cap', group: 'Equity' },
   { slug: 'equity-scheme-mid-cap-fund', displayName: 'Mid Cap', group: 'Equity' },
@@ -47,6 +48,8 @@ const POPULARITY_ORDER = [
   { slug: 'equity-scheme-value-fund', displayName: 'Value', group: 'Equity' },
   { slug: 'equity-scheme-contra-fund', displayName: 'Contra', group: 'Equity' },
   { slug: 'equity-scheme-dividend-yield-fund', displayName: 'Dividend Yield', group: 'Equity' },
+  { slug: 'equity-scheme-sectoral-thematic', displayName: 'Sectoral / Thematic', group: 'Equity' },
+  // Hybrid (7)
   { slug: 'hybrid-scheme-aggressive-hybrid-fund', displayName: 'Aggressive Hybrid', group: 'Hybrid' },
   { slug: 'hybrid-scheme-dynamic-asset-allocation-or-balanced-advantage', displayName: 'Balanced Advantage', group: 'Hybrid' },
   { slug: 'hybrid-scheme-multi-asset-allocation', displayName: 'Multi Asset Allocation', group: 'Hybrid' },
@@ -54,8 +57,73 @@ const POPULARITY_ORDER = [
   { slug: 'hybrid-scheme-equity-savings', displayName: 'Equity Savings', group: 'Hybrid' },
   { slug: 'hybrid-scheme-conservative-hybrid-fund', displayName: 'Conservative Hybrid', group: 'Hybrid' },
   { slug: 'hybrid-scheme-balanced-hybrid-fund', displayName: 'Balanced Hybrid', group: 'Hybrid' },
-  { slug: 'equity-scheme-sectoral-thematic', displayName: 'Sectoral / Thematic', group: 'Equity' }
+  // Debt (14)
+  { slug: 'debt-scheme-liquid-fund', displayName: 'Liquid', group: 'Debt' },
+  { slug: 'debt-scheme-overnight-fund', displayName: 'Overnight', group: 'Debt' },
+  { slug: 'debt-scheme-money-market-fund', displayName: 'Money Market', group: 'Debt' },
+  { slug: 'debt-scheme-ultra-short-duration-fund', displayName: 'Ultra Short Duration', group: 'Debt' },
+  { slug: 'debt-scheme-low-duration-fund', displayName: 'Low Duration', group: 'Debt' },
+  { slug: 'debt-scheme-short-duration-fund', displayName: 'Short Duration', group: 'Debt' },
+  { slug: 'debt-scheme-corporate-bond-fund', displayName: 'Corporate Bond', group: 'Debt' },
+  { slug: 'debt-scheme-banking-and-psu-fund', displayName: 'Banking & PSU Debt', group: 'Debt' },
+  { slug: 'debt-scheme-gilt-fund', displayName: 'Gilt', group: 'Debt' },
+  { slug: 'debt-scheme-dynamic-bond', displayName: 'Dynamic Bond', group: 'Debt' },
+  { slug: 'debt-scheme-medium-duration-fund', displayName: 'Medium Duration', group: 'Debt' },
+  { slug: 'debt-scheme-long-duration-fund', displayName: 'Long Duration', group: 'Debt' },
+  { slug: 'debt-scheme-credit-risk-fund', displayName: 'Credit Risk', group: 'Debt' },
+  { slug: 'debt-scheme-floater-fund', displayName: 'Floater', group: 'Debt' },
+  // Index & FoF (4)
+  { slug: 'other-scheme-index-funds', displayName: 'Index Funds', group: 'Index & FoF' },
+  { slug: 'other-scheme-fof-overseas', displayName: 'International / Overseas FoF', group: 'Index & FoF' },
+  { slug: 'other-scheme-fof-domestic', displayName: 'Domestic FoF (Gold/Multi)', group: 'Index & FoF' },
+  { slug: 'solution-oriented-retirement-children', displayName: 'Retirement & Children', group: 'Index & FoF' }
 ];
+
+function mapAmfiCategoryHeader(raw) {
+  const s = (raw || '').toLowerCase();
+  // Equity
+  if (/flexi\s*cap/.test(s)) return 'Open Ended Schemes(Equity Scheme - Flexi Cap Fund)';
+  if (/large\s*&\s*mid\s*cap/.test(s)) return 'Open Ended Schemes(Equity Scheme - Large & Mid Cap Fund)';
+  if (/large\s*cap/.test(s)) return 'Open Ended Schemes(Equity Scheme - Large Cap Fund)';
+  if (/mid\s*cap/.test(s)) return 'Open Ended Schemes(Equity Scheme - Mid Cap Fund)';
+  if (/small\s*cap/.test(s)) return 'Open Ended Schemes(Equity Scheme - Small Cap Fund)';
+  if (/multi\s*cap/.test(s)) return 'Open Ended Schemes(Equity Scheme - Multi Cap Fund)';
+  if (/elss/.test(s)) return 'Open Ended Schemes(Equity Scheme - ELSS)';
+  if (/focused/.test(s)) return 'Open Ended Schemes(Equity Scheme - Focused Fund)';
+  if (/value\s*fund/.test(s)) return 'Open Ended Schemes(Equity Scheme - Value Fund)';
+  if (/contra/.test(s)) return 'Open Ended Schemes(Equity Scheme - Contra Fund)';
+  if (/dividend\s*yield/.test(s)) return 'Open Ended Schemes(Equity Scheme - Dividend Yield Fund)';
+  if (/equity.*(sectoral|thematic)/.test(s)) return 'Open Ended Schemes(Equity Scheme - Sectoral/ Thematic)';
+  // Hybrid
+  if (/aggressive\s*hybrid/.test(s)) return 'Open Ended Schemes(Hybrid Scheme - Aggressive Hybrid Fund)';
+  if (/balanced\s*advantage|dynamic\s*asset/.test(s)) return 'Open Ended Schemes(Hybrid Scheme - Dynamic Asset Allocation or Balanced Advantage)';
+  if (/multi\s*asset/.test(s)) return 'Open Ended Schemes(Hybrid Scheme - Multi Asset Allocation)';
+  if (/arbitrage/.test(s)) return 'Open Ended Schemes(Hybrid Scheme - Arbitrage Fund)';
+  if (/equity\s*savings/.test(s)) return 'Open Ended Schemes(Hybrid Scheme - Equity Savings)';
+  if (/conservative\s*hybrid/.test(s)) return 'Open Ended Schemes(Hybrid Scheme - Conservative Hybrid Fund)';
+  if (/balanced\s*hybrid/.test(s)) return 'Open Ended Schemes(Hybrid Scheme - Balanced Hybrid Fund)';
+  // Debt
+  if (/liquid\s*fund/.test(s)) return 'Open Ended Schemes(Debt Scheme - Liquid Fund)';
+  if (/overnight\s*fund/.test(s)) return 'Open Ended Schemes(Debt Scheme - Overnight Fund)';
+  if (/money\s*market/.test(s)) return 'Open Ended Schemes(Debt Scheme - Money Market Fund)';
+  if (/ultra\s*short\s*to\s*short|low\s*duration/.test(s)) return 'Open Ended Schemes(Debt Scheme - Low Duration Fund)';
+  if (/ultra\s*short/.test(s)) return 'Open Ended Schemes(Debt Scheme - Ultra Short Duration Fund)';
+  if (/short\s*(duration|term)/.test(s)) return 'Open Ended Schemes(Debt Scheme - Short Duration Fund)';
+  if (/corporate\s*bond/.test(s)) return 'Open Ended Schemes(Debt Scheme - Corporate Bond Fund)';
+  if (/banking\s*and\s*psu/.test(s)) return 'Open Ended Schemes(Debt Scheme - Banking and PSU Fund)';
+  if (/10-year\s*constant\s*maturity|gilt\s*fund/.test(s)) return 'Open Ended Schemes(Debt Scheme - Gilt Fund)';
+  if (/dynamic\s*(bond|term)/.test(s)) return 'Open Ended Schemes(Debt Scheme - Dynamic Bond)';
+  if (/credit\s*risk/.test(s)) return 'Open Ended Schemes(Debt Scheme - Credit Risk Fund)';
+  if (/floating\s*interest|floater/.test(s)) return 'Open Ended Schemes(Debt Scheme - Floater Fund)';
+  if (/medium\s*to\s*long|long\s*(duration|term)/.test(s)) return 'Open Ended Schemes(Debt Scheme - Long Duration Fund)';
+  if (/medium\s*(duration|term)/.test(s)) return 'Open Ended Schemes(Debt Scheme - Medium Duration Fund)';
+  // Index & FoF & Solution
+  if (/index\s*funds/.test(s)) return 'Open Ended Schemes(Other Scheme - Index Funds)';
+  if (/overseas/.test(s)) return 'Open Ended Schemes(Other Scheme - FoF Overseas)';
+  if (/fof\s*domestic|fund\s*of\s*funds\s*scheme\s*\(domestic\)/.test(s)) return 'Open Ended Schemes(Other Scheme - FoF Domestic)';
+  if (/retirement|children/.test(s)) return 'Open Ended Schemes(Solution Oriented - Retirement Children)';
+  return null;
+}
 
 const METRICS_IDS = [
   'cagr1y',
@@ -107,6 +175,9 @@ function getCategoryMeta(category) {
 
 function getCategoryBenchmark(category) {
   const catLower = category.toLowerCase();
+  if (catLower.includes('debt scheme') || catLower.includes('arbitrage')) {
+    return null;
+  }
   if (catLower.includes('mid cap') && !catLower.includes('large & mid')) {
     return { isin: 'INF247L01916', name: 'Nifty Midcap 150 (Motilal Oswal Index Fund)', shortName: 'Nifty Midcap 150' };
   }
@@ -196,11 +267,34 @@ function normalizeSchemeKey(str) {
     .trim();
 }
 
+function normalizeStockKey(str) {
+  return (str || '')
+    .toLowerCase()
+    .replace(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s*[-/]?\s*\d{2,4}\b/gi, '')
+    .replace(/\b\d{1,2}\s*[-/]?\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s*[-/]?\s*\d{2,4}\b/gi, '')
+    .replace(/\b(ltd|limited|india|inc|corp|corporation|futures?|fut|eq|equity|the|co|company)\b/g, '')
+    .replace(/[^a-z0-9]/g, '');
+}
+
+function computeMaxManagerTenureYrs(managerDetails) {
+  if (!Array.isArray(managerDetails) || !managerDetails.length) return null;
+  let maxYrs = null;
+  const now = Date.now();
+  for (const m of managerDetails) {
+    if (!m?.since) continue;
+    const t = new Date(m.since).getTime();
+    if (!Number.isFinite(t) || t > now) continue;
+    const yrs = (now - t) / 31557600000;
+    if (maxYrs === null || yrs > maxYrs) maxYrs = yrs;
+  }
+  return maxYrs !== null ? roundNum(maxYrs, 1) : null;
+}
+
 async function fetchGrowwSearchIndex() {
   const bySchemeCode = new Map();
   const byNormName = new Map();
   try {
-    for (let page = 0; page < 6; page++) {
+    for (let page = 0; page < 8; page++) {
       const url = `https://groww.in/v1/api/search/v1/derived/scheme?doc_type=scheme&page=${page}&plan_type=Direct&q=&size=500&sort_by=3`;
       const res = await fetch(url);
       if (!res.ok) break;
@@ -210,9 +304,10 @@ async function fetchGrowwSearchIndex() {
       for (const it of items) {
         const sid = it.search_id || it.direct_search_id || it.id;
         if (!sid) continue;
-        if (it.scheme_code) bySchemeCode.set(String(it.scheme_code).trim(), sid);
+        const entry = { sid, logoUrl: it.logo_url || '' };
+        if (it.scheme_code) bySchemeCode.set(String(it.scheme_code).trim(), entry);
         const nk = normalizeSchemeKey(it.direct_scheme_name || it.scheme_name || it.fund_name);
-        if (nk && !byNormName.has(nk)) byNormName.set(nk, sid);
+        if (nk && !byNormName.has(nk)) byNormName.set(nk, entry);
       }
       if (items.length < 500) break;
     }
@@ -223,7 +318,7 @@ async function fetchGrowwSearchIndex() {
   return { bySchemeCode, byNormName };
 }
 
-async function fetchGrowwManagerDetails(searchId, expectedIsin, retries = 2) {
+async function fetchGrowwSchemeExtras(searchId, expectedIsin, retries = 2) {
   if (!searchId) return null;
   const url = `https://groww.in/v1/api/data/mf/web/v4/scheme/search/${encodeURIComponent(searchId)}`;
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -236,9 +331,11 @@ async function fetchGrowwManagerDetails(searchId, expectedIsin, retries = 2) {
       if (!res.ok) return null;
       const d = await res.json();
       if (expectedIsin && d.isin && d.isin.trim() !== expectedIsin.trim()) return null;
+
+      // 1. Fund Manager Details + Tenure
       const rawDetails = Array.isArray(d.fund_manager_details) ? d.fund_manager_details : [];
       const seen = new Set();
-      const details = [];
+      const managerDetails = [];
       for (const m of rawDetails) {
         const name = cleanManagerName(m.person_name || m.name || '');
         if (!name || seen.has(name.toLowerCase())) continue;
@@ -250,23 +347,37 @@ async function fetchGrowwManagerDetails(searchId, expectedIsin, retries = 2) {
             since = dt.toISOString().slice(0, 10);
           }
         }
-        details.push({ name, since });
+        managerDetails.push({ name, since });
       }
-      if (details.length > 0) {
-        // Sort longest-tenured flagship managers first
-        details.sort((a, b) => {
+      if (managerDetails.length > 0) {
+        managerDetails.sort((a, b) => {
           if (a.since && b.since) return a.since.localeCompare(b.since);
           if (a.since) return -1;
           if (b.since) return 1;
           return 0;
         });
-        return details;
+      } else if (d.fund_manager) {
+        cleanManagersList(d.fund_manager).forEach((name) => managerDetails.push({ name, since: '' }));
       }
-      if (d.fund_manager) {
-        const names = cleanManagersList(d.fund_manager);
-        if (names.length > 0) return names.map((name) => ({ name, since: '' }));
+
+      // 2. Short Futures Map for Mechanical Arbitrage-Netting
+      const rawHoldings = Array.isArray(d.holdings) ? d.holdings : [];
+      const futMap = new Map();
+      for (const h of rawHoldings) {
+        const instr = (h.instrument_name || '').toLowerCase();
+        const pct = parseFloat(h.corpus_per);
+        if ((instr.includes('future') || (Number.isFinite(pct) && pct < 0)) && h.company_name) {
+          const k = normalizeStockKey(h.company_name);
+          if (k) futMap.set(k, (futMap.get(k) || 0) + Math.abs(Number.isFinite(pct) ? pct : 0));
+        }
       }
-      return null;
+
+      return {
+        managerDetails,
+        logoUrl: d.logo_url || '',
+        officialBenchmark: d.benchmark_name || d.benchmark || '',
+        futMap
+      };
     } catch {
       if (attempt === retries) return null;
       await sleep(350 * (attempt + 1));
@@ -314,19 +425,26 @@ async function fetchKuveraManagers(code, expectedIsin) {
   }
 }
 
-async function fetchAmfiMetadataMap() {
-  const map = new Map();
+async function fetchAmfiLiveCatalogAndMeta() {
+  const metaMap = new Map();
+  const categoriesMap = {};
+  const seenIsin = new Set();
   try {
     const res = await fetch('https://portal.amfiindia.com/spages/NAVAll.txt');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
     const lines = text.split(/\r?\n/);
     let currentFundHouse = '';
+    let currentCategory = '';
     for (const rawLine of lines) {
       const line = rawLine.trim();
       if (!line) continue;
       if (!line.includes(';')) {
-        if (!line.startsWith('Open Ended') && !line.startsWith('Close Ended') && !line.startsWith('Interval')) {
+        if (line.startsWith('Open Ended')) {
+          currentCategory = line;
+        } else if (line.startsWith('Close Ended') || line.startsWith('Interval')) {
+          currentCategory = '';
+        } else {
           currentFundHouse = line;
         }
         continue;
@@ -336,19 +454,65 @@ async function fetchAmfiMetadataMap() {
       const schemeCode = parts[0].trim();
       const isin1 = parts[1].trim();
       const isin2 = parts[2].trim();
+      const schemeName = parts[3].trim();
+      const planStr = parts.length >= 8 ? (parts[4] || '').trim() : '';
+      const optStr = parts.length >= 8 ? (parts[5] || '').trim() : '';
       const navIdx = parts.length >= 8 ? 6 : 4;
       const dateIdx = parts.length >= 8 ? 7 : 5;
       const navVal = parseFloat(parts[navIdx]);
       const navDate = (parts[dateIdx] || '').trim();
       const entry = { schemeCode, fundHouse: currentFundHouse, latestNav: Number.isNaN(navVal) ? null : navVal, latestNavDate: navDate };
-      if (isin1 && isin1.startsWith('INF')) map.set(isin1, entry);
-      if (isin2 && isin2.startsWith('INF') && !map.has(isin2)) map.set(isin2, entry);
+      if (isin1 && isin1.startsWith('INF')) metaMap.set(isin1, entry);
+      if (isin2 && isin2.startsWith('INF') && !metaMap.has(isin2)) metaMap.set(isin2, entry);
+
+      // Build clean Direct Plan Growth catalog (strictly excluding Bonus, IDCW, Dividend [except Dividend Yield], Institutional, Segregated, Unclaimed)
+      if (!currentCategory || !isin1 || !isin1.startsWith('INF') || seenIsin.has(isin1)) continue;
+      const mappedCat = mapAmfiCategoryHeader(currentCategory);
+      if (!mappedCat) continue;
+      const fullLabel = `${schemeName} ${planStr} ${optStr}`;
+      const isDirect = /\bdirect\b/i.test(fullLabel) && !/\bregular\b/i.test(fullLabel);
+      const isGrowth = /\bgrowth\b/i.test(fullLabel);
+      const isExcluded = /\b(idcw|bonus|payout|reinvest|institutional|unclaimed|segregated|retail\s*plan)\b/i.test(fullLabel)
+        || /\bdividend(?!\s*yield)\b/i.test(fullLabel);
+      if (!isDirect || !isGrowth || isExcluded) continue;
+
+      seenIsin.add(isin1);
+      if (!categoriesMap[mappedCat]) categoriesMap[mappedCat] = [];
+      categoriesMap[mappedCat].push({ isin: isin1, name: schemeName });
     }
-    console.log(`Loaded AMFI metadata for ${map.size} ISINs.`);
+    const catCount = Object.keys(categoriesMap).length;
+    console.log(`Loaded AMFI live catalog: ${seenIsin.size} Direct Growth funds across ${catCount} categories (metadata for ${metaMap.size} ISINs).`);
   } catch (err) {
     console.warn(`Warning: Failed to fetch AMFI NAVAll.txt (${err.message}).`);
   }
-  return map;
+  return { metaMap, categoriesMap: Object.keys(categoriesMap).length > 0 ? categoriesMap : null };
+}
+
+function applyArbitrageAndEquityFilter(holdings, futMap, isDebtOrArbitrage) {
+  if (!Array.isArray(holdings) || !holdings.length) return { cleaned: [], arbRemoved: 0 };
+  if (isDebtOrArbitrage) return { cleaned: holdings, arbRemoved: 0 };
+
+  const hasExplicitCat = holdings.some((h) => h.cat);
+  const equityOnly = hasExplicitCat
+    ? holdings.filter((h) => h.cat === 'Equity')
+    : holdings.filter((h) => !/^(Debt|Money Market|Reverse Repo|Net Current Assets|Others)$/i.test(h.cat || ''));
+
+  if (!equityOnly.length) return { cleaned: holdings, arbRemoved: 0 };
+
+  let arbRemoved = 0;
+  const cleaned = [];
+  for (const h of equityOnly) {
+    const k = normalizeStockKey(h.name);
+    const fw = (futMap && futMap.size > 0 && k) ? (futMap.get(k) || 0) : 0;
+    if (fw > 0 && (h.w - fw) <= 0.08) {
+      arbRemoved++;
+      continue;
+    }
+    const netW = fw > 0 ? roundNum(Math.max(0.01, h.w - fw), 2) : h.w;
+    cleaned.push({ ...h, w: netW });
+  }
+  cleaned.sort((a, b) => b.w - a.w);
+  return { cleaned, arbRemoved };
 }
 
 function parseMfapiDate(ddmmyyyy) {
@@ -465,6 +629,7 @@ function normalizeProDetails(d) {
       riskLevel: d.schemeRisk || '',
       minAmt: parseCleanNumber(d.schemeMinAmt),
       fundHouse: d.fundHouse || d.companyName || '',
+      officialBenchmark: d.benchmarkIndex || '',
       inceptionDate: d.inceptionDate || '',
       managers,
       managerNote: d.fundManagerTypePrimaryComanageDescription || '',
@@ -504,8 +669,13 @@ function normalizeProDetails(d) {
 async function readLocalPortfolio(isin) {
   try {
     const p = JSON.parse(await fs.readFile(path.join(PORTFOLIOS_DIR, `${isin}.json`), 'utf8'));
-    const managers = Array.isArray(p.managers) ? p.managers : [];
-    const managerShort = managers.length > 1 ? `${managers[0]} +${managers.length - 1}` : (managers[0] || '');
+    const details = Array.isArray(p.managerDetails) && p.managerDetails.length
+      ? p.managerDetails
+      : (Array.isArray(p.managers) ? p.managers.map((name) => ({ name, since: '' })) : []);
+    const leadMgr = details[0]?.name || '';
+    const mgrCount = details.length;
+    const managerShort = mgrCount > 1 ? `${leadMgr} +${mgrCount - 1} more` : leadMgr;
+    const maxTenureYrs = computeMaxManagerTenureYrs(details);
     return {
       summary: {
         expenseRatio: p.expenseRatio ?? null,
@@ -514,7 +684,13 @@ async function readLocalPortfolio(isin) {
         pe: p.fundamentals?.pe ?? null,
         pb: p.fundamentals?.pb ?? null,
         fundManager: managerShort,
-        holdingsCount: p.concentration?.count ?? (p.holdings?.length || null),
+        leadManager: leadMgr,
+        leadManagerSince: details[0]?.since || '',
+        managerCount: mgrCount,
+        maxManagerTenureYrs: maxTenureYrs,
+        logoUrl: p.logoUrl || '',
+        officialBenchmark: p.officialBenchmark || '',
+        holdingsCount: p.equityHoldingsCount ?? p.concentration?.count ?? (p.holdings?.length || null),
         fundHouse: p.fundHouse || ''
       },
       portfolio: p
@@ -779,9 +955,10 @@ async function main() {
   const startTime = Date.now();
   const args = process.argv.slice(2);
   const fromCache = args.includes('--from-cache');
-  const enrichPro = args.includes('--enrich-pro') || (!fromCache && Boolean(FINAPI_API_KEY));
-  const enrichManagers = args.includes('--enrich-managers') || enrichPro;
-  const skipExistingPortfolios = args.includes('--skip-existing');
+  const syncMissing = args.includes('--sync-missing');
+  const enrichPro = args.includes('--enrich-pro') || syncMissing || (!fromCache && Boolean(FINAPI_API_KEY));
+  const enrichManagers = args.includes('--enrich-managers') || args.includes('--enrich-groww') || enrichPro;
+  const skipExistingPortfolios = args.includes('--skip-existing') || syncMissing;
   const onlyIdx = args.indexOf('--only');
   const onlyFilter = onlyIdx !== -1 ? (args[onlyIdx + 1] || '').toLowerCase() : null;
 
@@ -789,10 +966,7 @@ async function main() {
   await fs.mkdir(NAVS_DIR, { recursive: true });
   await fs.mkdir(PORTFOLIOS_DIR, { recursive: true });
 
-  console.log(`Mode: NAVs=${fromCache ? 'cache' : 'live'}, ProDetails=${enrichPro && FINAPI_API_KEY ? 'live (Pro key active)' : 'local cache'}, Managers=${enrichManagers ? 'live (tenure)' : 'cache'}`);
-
-  const amfiRaw = await fs.readFile(AMFI_JSON_PATH, 'utf8');
-  const categoriesMap = JSON.parse(amfiRaw);
+  console.log(`Mode: NAVs=${syncMissing ? 'cache+fetch-missing' : (fromCache ? 'cache' : 'live')}, ProDetails=${enrichPro && FINAPI_API_KEY ? (skipExistingPortfolios ? 'cache+fetch-missing' : 'live') : 'local cache'}, GrowwExtras=${enrichManagers ? 'live (tenure+logos+arb)' : 'cache'}`);
 
   const today = new Date();
   const endDateStr = today.toISOString().split('T')[0];
@@ -805,39 +979,58 @@ async function main() {
   const fetchStartStr = makeCutoff(11);
   const dateCutoffs = { y3: makeCutoff(3), y5: makeCutoff(5), y7: makeCutoff(7) };
 
-  const amfiMetaMap = (fromCache && !enrichManagers) ? new Map() : await fetchAmfiMetadataMap();
+  const liveAmfi = (fromCache && !syncMissing && !enrichManagers)
+    ? { metaMap: new Map(), categoriesMap: null }
+    : await fetchAmfiLiveCatalogAndMeta();
+  const amfiMetaMap = liveAmfi.metaMap;
+  let categoriesMap = liveAmfi.categoriesMap;
+  if (categoriesMap) {
+    await fs.writeFile(AMFI_JSON_PATH, JSON.stringify(categoriesMap, null, 2));
+  } else {
+    const amfiRaw = await fs.readFile(AMFI_JSON_PATH, 'utf8');
+    categoriesMap = JSON.parse(amfiRaw);
+  }
+
   const growwIndex = enrichManagers ? await fetchGrowwSearchIndex() : { bySchemeCode: new Map(), byNormName: new Map() };
   const kuveraIndex = enrichManagers ? await fetchKuveraNameIndex() : new Map();
   const navMemoryCache = new Map();
   const proMemoryCache = new Map();
-  let finApiNavHits = 0, mfApiFallbacks = 0, navCacheHits = 0, proLiveHits = 0, proCacheHits = 0, mgrTenureHits = 0, mgrFallbackHits = 0, failedNavs = 0;
+  let finApiNavHits = 0, mfApiFallbacks = 0, navCacheHits = 0, proLiveHits = 0, proCacheHits = 0, mgrTenureHits = 0, mgrFallbackHits = 0, arbCleanedFunds = 0, failedNavs = 0;
 
   async function getNavHistory(isin) {
     if (navMemoryCache.has(isin)) return navMemoryCache.get(isin);
     let navs = null;
-    if (fromCache) {
+    if (fromCache || syncMissing) {
       navs = await readLocalCachedNav(isin);
-      if (navs) navCacheHits++;
-      else failedNavs++;
-    } else {
-      navs = await fetchFromFinApi(isin, fetchStartStr, endDateStr);
-      if (navs && navs.length > 0) finApiNavHits++;
-      else {
-        const meta = amfiMetaMap.get(isin);
-        navs = await fetchFromMfApi(meta?.schemeCode, fetchStartStr);
-        if (navs && navs.length > 0) mfApiFallbacks++;
-        else failedNavs++;
+      if (navs) {
+        navCacheHits++;
+        navMemoryCache.set(isin, navs);
+        return navs;
       }
-      if (navs && navs.length > 0) await writeCompactNavFile(isin, navs);
+      if (fromCache && !syncMissing) {
+        failedNavs++;
+        navMemoryCache.set(isin, null);
+        return null;
+      }
     }
+    navs = await fetchFromFinApi(isin, fetchStartStr, endDateStr);
+    if (navs && navs.length > 0) finApiNavHits++;
+    else {
+      const meta = amfiMetaMap.get(isin);
+      navs = await fetchFromMfApi(meta?.schemeCode, fetchStartStr);
+      if (navs && navs.length > 0) mfApiFallbacks++;
+      else failedNavs++;
+    }
+    if (navs && navs.length > 0) await writeCompactNavFile(isin, navs);
     navMemoryCache.set(isin, navs);
     return navs;
   }
 
-  async function getProData(isin, fundName = '') {
+  async function getProData(isin, fundName = '', isDebtOrArbitrage = false) {
     if (proMemoryCache.has(isin)) return proMemoryCache.get(isin);
     let pro = null;
     let portfolioDirty = false;
+    let fetchedLivePro = false;
     if (skipExistingPortfolios) {
       pro = await readLocalPortfolio(isin);
       if (pro) proCacheHits++;
@@ -846,6 +1039,7 @@ async function main() {
       pro = await fetchProDetails(isin);
       if (pro) {
         proLiveHits++;
+        fetchedLivePro = true;
         portfolioDirty = true;
       } else {
         pro = await readLocalPortfolio(isin);
@@ -858,7 +1052,6 @@ async function main() {
 
     if (pro?.portfolio && enrichManagers) {
       const p = pro.portfolio;
-      // Clean any existing FinAPI manager names (e.g. strip "FM 1 - " prefixes)
       if (Array.isArray(p.managers) && p.managers.length > 0) {
         const cleaned = p.managers.map(cleanManagerName).filter(Boolean);
         if (JSON.stringify(cleaned) !== JSON.stringify(p.managers)) {
@@ -868,10 +1061,25 @@ async function main() {
       }
 
       const meta = amfiMetaMap.get(isin);
-      const sid = (meta?.schemeCode && growwIndex.bySchemeCode.get(String(meta.schemeCode)))
+      const gEntry = (meta?.schemeCode && growwIndex.bySchemeCode.get(String(meta.schemeCode)))
         || growwIndex.byNormName.get(normalizeSchemeKey(fundName))
         || null;
-      let details = sid ? await fetchGrowwManagerDetails(sid, isin) : null;
+      const gExtras = gEntry?.sid ? await fetchGrowwSchemeExtras(gEntry.sid, isin) : null;
+
+      if (gEntry?.logoUrl && p.logoUrl !== gEntry.logoUrl) {
+        p.logoUrl = gEntry.logoUrl;
+        portfolioDirty = true;
+      }
+      if (gExtras?.logoUrl && p.logoUrl !== gExtras.logoUrl) {
+        p.logoUrl = gExtras.logoUrl;
+        portfolioDirty = true;
+      }
+      if (gExtras?.officialBenchmark && !p.officialBenchmark) {
+        p.officialBenchmark = gExtras.officialBenchmark;
+        portfolioDirty = true;
+      }
+
+      let details = gExtras?.managerDetails?.length ? gExtras.managerDetails : null;
       if (details && details.length > 0) {
         mgrTenureHits++;
       } else if (!p.managers || p.managers.length === 0) {
@@ -889,16 +1097,40 @@ async function main() {
         portfolioDirty = true;
       }
 
-      const mgrs = Array.isArray(p.managers) ? p.managers : [];
-      pro.summary.fundManager = mgrs.length > 1 ? `${mgrs[0]} +${mgrs.length - 1}` : (mgrs[0] || '');
+      // Mechanically filter non-equity & hedged arbitrage positions for Equity / non-Arbitrage Hybrid funds
+      if (!isDebtOrArbitrage && Array.isArray(p.holdings) && p.holdings.length > 0) {
+        const { cleaned, arbRemoved } = applyArbitrageAndEquityFilter(p.holdings, gExtras?.futMap || null, false);
+        if (cleaned.length !== p.holdings.length || arbRemoved > 0 || p.equityHoldingsCount !== cleaned.length) {
+          p.holdings = cleaned;
+          p.equityHoldingsCount = cleaned.length;
+          p.hedgedArbitrageCount = arbRemoved;
+          if (p.concentration) p.concentration.count = cleaned.length;
+          if (arbRemoved > 0) arbCleanedFunds++;
+          portfolioDirty = true;
+        }
+      }
+
+      const finalDetails = Array.isArray(p.managerDetails) && p.managerDetails.length
+        ? p.managerDetails
+        : (p.managers || []).map((name) => ({ name, since: '' }));
+      const leadMgr = finalDetails[0]?.name || '';
+      const mgrCount = finalDetails.length;
+      pro.summary.fundManager = mgrCount > 1 ? `${leadMgr} +${mgrCount - 1} more` : leadMgr;
+      pro.summary.leadManager = leadMgr;
+      pro.summary.leadManagerSince = finalDetails[0]?.since || '';
+      pro.summary.managerCount = mgrCount;
+      pro.summary.maxManagerTenureYrs = computeMaxManagerTenureYrs(finalDetails);
+      pro.summary.logoUrl = p.logoUrl || '';
+      pro.summary.officialBenchmark = p.officialBenchmark || '';
+      pro.summary.holdingsCount = p.equityHoldingsCount ?? p.concentration?.count ?? (p.holdings?.length || null);
     }
 
     if (portfolioDirty && pro?.portfolio) {
       await fs.writeFile(path.join(PORTFOLIOS_DIR, `${isin}.json`), JSON.stringify(pro.portfolio));
     }
 
-    proMemoryCache.set(isin, pro);
-    return pro;
+    proMemoryCache.set(isin, { ...pro, _fetchedLivePro: fetchedLivePro });
+    return proMemoryCache.get(isin);
   }
 
   // 1. Pre-compute the 4 Direct-Plan Index Fund benchmarks
@@ -963,19 +1195,24 @@ async function main() {
     const funds = categoriesMap[category];
     const catMeta = getCategoryMeta(category);
     const benchmark = getCategoryBenchmark(category);
-    const benchmarkNavs = await getNavHistory(benchmark.isin);
-    const benchMetrics = benchmarkByIsin.get(benchmark.isin);
+    const benchmarkNavs = benchmark ? await getNavHistory(benchmark.isin) : null;
+    const benchMetrics = benchmark ? benchmarkByIsin.get(benchmark.isin) : null;
+    const isDebtOrArbitrage = catMeta.group === 'Debt' || /arbitrage/i.test(catMeta.displayName);
 
     console.log(`Processing "${catMeta.displayName}" (${funds.length} funds)...`);
     const results = [];
 
     for (let i = 0; i < funds.length; i += concurrencyLimit) {
       const batch = funds.slice(i, i + concurrencyLimit);
+      let batchHadLiveFinApi = false;
       const batchResults = await Promise.all(
         batch.map(async (fund) => {
+          const prevNavLive = finApiNavHits;
           const navs = await getNavHistory(fund.isin);
+          if (finApiNavHits > prevNavLive) batchHadLiveFinApi = true;
           if (!navs || navs.length === 0) return null;
-          const pro = await getProData(fund.isin, fund.name);
+          const pro = await getProData(fund.isin, fund.name, isDebtOrArbitrage);
+          if (pro?._fetchedLivePro) batchHadLiveFinApi = true;
           const metrics = computeMetricsForNavs(navs, benchmarkNavs, dateCutoffs);
           const meta = amfiMetaMap.get(fund.isin);
           const newest = navs[navs.length - 1];
@@ -996,13 +1233,21 @@ async function main() {
             pe: pro?.summary.pe ?? null,
             pb: pro?.summary.pb ?? null,
             fundManager: pro?.summary.fundManager || '',
+            leadManager: pro?.summary.leadManager || '',
+            leadManagerSince: pro?.summary.leadManagerSince || '',
+            managerCount: pro?.summary.managerCount ?? 0,
+            maxManagerTenureYrs: pro?.summary.maxManagerTenureYrs ?? null,
+            logoUrl: pro?.summary.logoUrl || '',
             holdingsCount: pro?.summary.holdingsCount ?? null,
             ...metrics
           };
         })
       );
       results.push(...batchResults.filter(Boolean));
-      if (batchDelayMs > 0 && i + concurrencyLimit < funds.length) await sleep(batchDelayMs);
+      if (i + concurrencyLimit < funds.length) {
+        if (batchHadLiveFinApi) await sleep(920);
+        else if (enrichManagers) await sleep(120);
+      }
     }
 
     computeRanks(results);
@@ -1010,7 +1255,7 @@ async function main() {
 
     const benchCagr5y = benchMetrics?.cagr5y ?? null;
     let beatBenchmark5y = null;
-    if (benchCagr5y !== null) {
+    if (benchmark && benchCagr5y !== null) {
       const eligible = results.filter((f) => f.cagr5y !== null && !Number.isNaN(f.cagr5y));
       const beatCount = eligible.filter((f) => f.cagr5y > benchCagr5y).length;
       if (eligible.length > 0) {
@@ -1031,9 +1276,9 @@ async function main() {
       slug: catMeta.slug,
       updatedAt: new Date().toISOString(),
       asOfDate: results[0]?.latestNavDate || endDateStr,
-      benchmarkIsin: benchmark.isin,
-      benchmarkName: benchmark.name,
-      benchmarkShortName: benchmark.shortName,
+      benchmarkIsin: benchmark?.isin || null,
+      benchmarkName: benchmark?.name || '',
+      benchmarkShortName: benchmark?.shortName || '',
       beatBenchmark5y,
       fundCount: results.length,
       medians,
@@ -1049,9 +1294,9 @@ async function main() {
       popularityRank: catMeta.popularityRank,
       slug: catMeta.slug,
       count: results.length,
-      benchmarkIsin: benchmark.isin,
-      benchmarkName: benchmark.name,
-      benchmarkShortName: benchmark.shortName,
+      benchmarkIsin: benchmark?.isin || null,
+      benchmarkName: benchmark?.name || '',
+      benchmarkShortName: benchmark?.shortName || '',
       medianCagr3y: medians.cagr3y,
       medianCagr5y: medians.cagr5y,
       beatBenchmark5y
@@ -1086,10 +1331,11 @@ async function main() {
             rawName: f.rawName || f.name,
             category: cat.displayName,
             slug: cat.slug,
-            benchmarkIsin: cat.benchmarkIsin,
+            benchmarkIsin: cat.benchmarkIsin || 'INF789F01XA0',
             inceptionDate: f.inceptionDate,
             expenseRatio: f.expenseRatio ?? null,
-            aumCr: f.aumCr ?? null
+            aumCr: f.aumCr ?? null,
+            logoUrl: f.logoUrl || ''
           });
         }
       }
@@ -1099,7 +1345,7 @@ async function main() {
   await fs.writeFile(path.join(PUBLIC_DATA_DIR, 'fund-index.json'), JSON.stringify(fundIndex));
 
   const elapsedSec = ((Date.now() - startTime) / 1000).toFixed(1);
-  console.log(`\nDone in ${elapsedSec}s! NAVs(cache:${navCacheHits}, live:${finApiNavHits}, mfapi:${mfApiFallbacks}, fail:${failedNavs}) | Pro(live:${proLiveHits}, cache:${proCacheHits}) | MgrTenure(groww:${mgrTenureHits}, kuvera:${mgrFallbackHits})`);
+  console.log(`\nDone in ${elapsedSec}s! NAVs(cache:${navCacheHits}, live:${finApiNavHits}, mfapi:${mfApiFallbacks}, fail:${failedNavs}) | Pro(live:${proLiveHits}, cache:${proCacheHits}) | Groww(tenure:${mgrTenureHits}, kuvera:${mgrFallbackHits}, arbCleaned:${arbCleanedFunds})`);
 }
 
 main().catch((err) => {
