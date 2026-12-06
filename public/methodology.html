@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Score &amp; Style Methodology — FundPulse</title>
+  <script>
+    (function () {
+      const saved = localStorage.getItem('fundpulse-theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-zinc-50 dark:bg-[#0c0c0e] text-zinc-900 dark:text-zinc-100 antialiased min-h-screen flex flex-col">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-[#0c0c0e]/90 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Back to FundPulse
+        </a>
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xs tracking-tight shadow-sm">FP</span>
+          <span class="text-sm font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Methodology</span>
+        </div>
+      </div>
+      <button id="theme-toggle" type="button" aria-label="Toggle theme" class="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+        <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-1 w-full space-y-8">
+    <!-- Hero -->
+    <section class="space-y-3">
+      <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">
+        100% Mechanical &amp; Open Formulas · Zero Black Boxes
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
+        How FundPulse Scores &amp; Style Matrix Work
+      </h1>
+      <p class="text-sm sm:text-[15px] text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-3xl">
+        Every score and style label on FundPulse is calculated mechanically from public AMFI daily NAV histories and portfolio disclosures. There are no subjective opinions, no paid ratings, and no hidden overrides. Below are the exact formulas so you can verify every single number yourself.
+      </p>
+
+      <!-- Quick Jump Links -->
+      <div class="flex flex-wrap gap-2 pt-2">
+        <a href="#eligibility" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500 transition-colors">1. 3-Year Rule</a>
+        <a href="#return-score" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500 transition-colors">2. Return Score</a>
+        <a href="#safety-score" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500 transition-colors">3. Safety Score</a>
+        <a href="#fm-score" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500 transition-colors">4. FM Reliability</a>
+        <a href="#style-matrix" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500 transition-colors">5. Style Matrix &amp; DNA</a>
+      </div>
+    </section>
+
+    <!-- 1. Eligibility + Percentile Primer -->
+    <section id="eligibility" class="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <h2 class="text-lg font-bold text-zinc-900 dark:text-white">1. The 3-Year Rule &amp; Category Percentiles</h2>
+        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Applies to All 3 Scores</span>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/70 space-y-1.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">Minimum 3-Year Track Record</h3>
+          <p class="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Any mutual fund with less than <strong>3 full years of NAV history</strong> shows <code class="px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 font-semibold text-zinc-800 dark:text-zinc-200">NA</code> for all three scores. A 1-year bull run can make an untested fund look artificially strong, so we wait for at least a 3-year cycle.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/70 space-y-1.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">How Category Percentile Works</h3>
+          <p class="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Funds are <strong>only compared against peers in the exact same SEBI category</strong> (e.g., Flexi Cap vs Flexi Cap, Liquid vs Liquid) and over the <strong>same time window</strong> (3Y vs 3Y, 5Y vs 5Y).
+          </p>
+          <div class="mt-2 px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 font-mono text-xs text-emerald-700 dark:text-emerald-400">
+            Percentile = ((TotalPeers &minus; Rank) / (TotalPeers &minus; 1)) &times; 100
+          </div>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
+            Rank #1 out of 40 funds = <strong>100</strong>. Rank #40 out of 40 = <strong>0</strong>. Rank #10 out of 40 = <strong>77</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Color Legend -->
+      <div class="flex flex-wrap items-center gap-4 pt-1 text-xs">
+        <span class="font-semibold text-zinc-500 dark:text-zinc-400">Score Color Guide:</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>70 – 100 (Strong / Top Tier)</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold text-amber-600 dark:text-amber-400"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>40 – 69 (Middle of Pack)</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold text-rose-600 dark:text-rose-400"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>0 – 39 (Bottom Tier)</span>
+      </div>
+    </section>
+
+    <!-- 2. Return Score -->
+    <section id="return-score" class="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <h2 class="text-lg font-bold text-zinc-900 dark:text-white">2. Return Score (0 – 100)</h2>
+        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">Multi-Horizon Wealth + Consistency</span>
+      </div>
+      <p class="text-xs sm:text-[13.5px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+        Measures how strongly and consistently a fund has compounded money compared to peers in its category — rewarding both multi-year trailing returns and rolling benchmark beat rates instead of just one lucky year.
+      </p>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
+              <th class="py-2 pr-4 font-semibold">Component</th>
+              <th class="py-2 pr-4 font-semibold">Weight</th>
+              <th class="py-2 font-semibold">What It Measures</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/70 tabular-nums">
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">5-Year CAGR Percentile</td>
+              <td class="py-2.5 pr-4 font-bold text-emerald-600 dark:text-emerald-400">30%</td>
+              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Core full-cycle compounding vs category peers</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">3-Year CAGR Percentile</td>
+              <td class="py-2.5 pr-4 font-bold text-emerald-600 dark:text-emerald-400">25%</td>
+              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Medium-term return momentum vs category peers</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">Rolling Consistency Percentile</td>
+              <td class="py-2.5 pr-4 font-bold text-emerald-600 dark:text-emerald-400">25%</td>
+              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Average percentile of 3Y &amp; 5Y daily rolling % of days beating the category benchmark</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">7-Year CAGR Percentile</td>
+              <td class="py-2.5 pr-4 font-bold text-emerald-600 dark:text-emerald-400">20%</td>
+              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Long-term staying power across bull and bear cycles</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/70 space-y-1.5 text-xs">
+        <div class="font-semibold text-zinc-800 dark:text-zinc-200">Proportional Re-Weighting &amp; Worked Example</div>
+        <p class="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          If a 4-year-old fund doesn&rsquo;t have a 5Y or 7Y CAGR yet, the remaining available weights scale proportionally so it is never penalized for missing history.
+        </p>
+        <p class="text-zinc-600 dark:text-zinc-400 font-mono text-[11.5px] pt-1">
+          Example: 3Y=88th, 5Y=96th, 7Y=92nd, Consistency=95th &rarr; (88&times;0.25) + (96&times;0.30) + (92&times;0.20) + (95&times;0.25) = <strong>93</strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Safety Score -->
+    <section id="safety-score" class="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <h2 class="text-lg font-bold text-zinc-900 dark:text-white">3. Safety Score (0 – 100)</h2>
+        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800/60">Downside Protection + Smooth Ride</span>
+      </div>
+      <p class="text-xs sm:text-[13.5px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+        Measures how well a fund protects your downside and delivers a calmer investor experience relative to peers in the same category. Higher score = shallower crashes, faster recoveries, and better risk-adjusted returns.
+      </p>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
+              <th class="py-2 pr-4 font-semibold">Component</th>
+              <th class="py-2 pr-4 font-semibold">Weight</th>
+              <th class="py-2 font-semibold">How It&rsquo;s Averaged</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/70 tabular-nums">
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">Worst Fall (Max Drawdown)</td>
+              <td class="py-2.5 pr-4 font-bold text-sky-600 dark:text-sky-400">40%</td>
+              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Average same-period percentile across 3Y, 5Y &amp; 7Y (smaller fall = higher percentile)</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">Ulcer Index</td>
+              <td class="py-2.5 pr-4 font-bold text-sky-600 dark:text-sky-400">25%</td>
+              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Depth &amp; duration of drawdowns averaged across 3Y, 5Y &amp; 7Y (lower Ulcer = higher percentile)</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">Sortino Ratio</td>
+              <td class="py-2.5 pr-4 font-bold text-sky-600 dark:text-sky-400">20%</td>
+              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Return earned per unit of <em>downside</em> volatility (3Y &amp; 5Y average percentile)</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">Sharpe Ratio</td>
+              <td class="py-2.5 pr-4 font-bold text-sky-600 dark:text-sky-400">15%</td>
+              <td class="py-2.5 text-zinc-600 dark:text-zinc-400">Return earned per unit of total volatility above 6% risk-free rate (3Y &amp; 5Y average)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/70 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+        <strong class="text-zinc-800 dark:text-zinc-200">Note on Category Relativity:</strong> A Small Cap fund with a Safety Score of 85 is safer <em>than other Small Cap funds</em> — it will still fall more in a crash than a Large Cap or Liquid fund. Always check the fund&rsquo;s actual Worst Fall (%) alongside its score.
+      </div>
+    </section>
+
+    <!-- 4. FM Reliability Score -->
+    <section id="fm-score" class="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <h2 class="text-lg font-bold text-zinc-900 dark:text-white">4. FM Reliability Score (0 – 100)</h2>
+        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800/60">Manager Continuity</span>
+      </div>
+      <p class="text-xs sm:text-[13.5px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+        A fund&rsquo;s 5-year track record means far more when the same manager who built it is still running the fund today. We take the <strong>longest-serving current fund manager&rsquo;s tenure</strong> on the scheme (in years) and map it onto a smooth 0–100 stability curve:
+      </p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center tabular-nums">
+        <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/70">
+          <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">&lt; 1 Year</div>
+          <div class="text-sm font-bold text-rose-600 dark:text-rose-400 mt-0.5">15 – 30</div>
+        </div>
+        <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/70">
+          <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">1 – 3 Years</div>
+          <div class="text-sm font-bold text-amber-600 dark:text-amber-400 mt-0.5">30 – 55</div>
+        </div>
+        <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/70">
+          <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">3 – 5 Years</div>
+          <div class="text-sm font-bold text-amber-600 dark:text-amber-400 mt-0.5">55 – 75</div>
+        </div>
+        <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/70">
+          <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">5 – 8 Years</div>
+          <div class="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">75 – 90</div>
+        </div>
+        <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/70 col-span-2 sm:col-span-1">
+          <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">8 – 12+ Years</div>
+          <div class="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">90 – 100</div>
+        </div>
+      </div>
+
+      <p class="text-[11.5px] text-zinc-500 dark:text-zinc-400">
+        Using the highest-tenure manager ensures that when an AMC adds a new co-manager alongside a veteran lead manager (e.g., 10Y veteran + 0.5Y co-manager), the fund&rsquo;s stability score isn&rsquo;t unfairly dragged down.
+      </p>
+    </section>
+
+    <!-- 5. Style Matrix & Fund DNA -->
+    <section id="style-matrix" class="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <h2 class="text-lg font-bold text-zinc-900 dark:text-white">5. Style Matrix &amp; Fund DNA</h2>
+        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60">Equity 3&times;3 Box + Debt Style Box</span>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/70 space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">Equity Box: Size Axis (Rows)</h3>
+          <ul class="text-xs text-zinc-600 dark:text-zinc-400 space-y-1.5 list-disc pl-4">
+            <li><strong>Large Cap:</strong> &ge; 65% of equity portfolio in Large Cap stocks.</li>
+            <li><strong>Small Cap:</strong> &ge; 45% in Small Cap stocks (or &lt; 25% Large and Small &gt; Mid).</li>
+            <li><strong>Mid Cap:</strong> All balanced mid-oriented allocations in between.</li>
+          </ul>
+        </div>
+
+        <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/70 space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">Equity Box: Valuation Axis (Columns)</h3>
+          <p class="text-xs text-zinc-600 dark:text-zinc-400">
+            We compute <code class="font-mono text-[11px] bg-white dark:bg-zinc-950 px-1 py-0.5 rounded border border-zinc-200 dark:border-zinc-800">valRatio = avg(Fund PE / CatMed PE, Fund PB / CatMed PB)</code>:
+          </p>
+          <ul class="text-xs text-zinc-600 dark:text-zinc-400 space-y-1 list-disc pl-4 tabular-nums">
+            <li><strong>Value:</strong> &lt; 0.90&times; category median (<strong>Deep Value</strong> if &lt; 0.78&times;)</li>
+            <li><strong>Blend:</strong> 0.90&times; – 1.12&times; category median</li>
+            <li><strong>Growth:</strong> &gt; 1.12&times; category median (<strong>High Growth</strong> if &gt; 1.28&times;)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">4 Fund DNA Badges (Equity &amp; Hybrid)</h3>
+        <div class="grid sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40">
+            <div class="font-bold text-zinc-900 dark:text-zinc-100">Temperament</div>
+            <p class="text-zinc-600 dark:text-zinc-400 mt-1">Derived from Safety Score: <strong>Defensive</strong> (&ge; 67), <strong>Balanced</strong> (34–66), or <strong>Aggressive</strong> (&le; 33).</p>
+          </div>
+          <div class="p-3.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40">
+            <div class="font-bold text-zinc-900 dark:text-zinc-100">Quality Tilt</div>
+            <p class="text-zinc-600 dark:text-zinc-400 mt-1"><strong>High Quality</strong> when portfolio ROE sits in the top 30% (&ge; 70th percentile) of its category.</p>
+          </div>
+          <div class="p-3.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40">
+            <div class="font-bold text-zinc-900 dark:text-zinc-100">Trading Style</div>
+            <p class="text-zinc-600 dark:text-zinc-400 mt-1">Based on annual portfolio turnover: <strong>Buy &amp; Hold</strong> (&lt; 30%), <strong>Moderate</strong> (30–100%), <strong>Active Churn</strong> (&gt; 100%).</p>
+          </div>
+          <div class="p-3.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40">
+            <div class="font-bold text-zinc-900 dark:text-zinc-100">Conviction</div>
+            <p class="text-zinc-600 dark:text-zinc-400 mt-1">Based on true equity stock count: <strong>Focused</strong> (&le; 35 stocks), <strong>Balanced</strong> (36–74), <strong>Diversified</strong> (&ge; 75).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/70 space-y-1.5 text-xs">
+        <div class="font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">Debt Style Box (For Debt Categories)</div>
+        <p class="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          Debt funds use a dedicated 3&times;3 grid of <strong>Credit Safety</strong> (<em>High Safety</em> &ge; 90% AAA/Sovereign, <em>Moderate Credit</em> 70–89%, <em>Credit Tilt</em> &lt; 70%) versus <strong>Interest Rate Sensitivity / Modified Duration</strong> (<em>Short</em> &le; 1Y, <em>Medium</em> 1–4Y, <em>Long</em> &gt; 4Y).
+        </p>
+      </div>
+    </section>
+
+    <!-- Disclaimer -->
+    <section class="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/60 text-xs text-amber-900 dark:text-amber-200/90 leading-relaxed space-y-1">
+      <div class="font-bold uppercase tracking-wider text-[11px]">Educational &amp; Quantitative Information Only</div>
+      <p>
+        FundPulse scores, style labels, and smart screens are purely mathematical outputs computed from historical AMFI NAV disclosures and portfolio factsheets. They are <strong>not</strong> investment advice, SEBI-registered research recommendations, or buy/sell signals. Mutual fund investments are subject to market risks; read all scheme-related documents carefully before investing.
+      </p>
+    </section>
+  </main>
+
+  <footer class="border-t border-zinc-200/80 dark:border-zinc-800/80 py-5 text-center text-xs text-zinc-500 dark:text-zinc-400">
+    FundPulse · Built for transparent, numbers-first mutual fund research · <a href="index.html" class="text-emerald-600 dark:text-emerald-400 font-medium hover:underline">Return to App</a>
+  </footer>
+
+  <script>
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('fundpulse-theme', isDark ? 'dark' : 'light');
+    });
+  </script>
+</body>
+</html>

@@ -955,6 +955,138 @@ function computeRanks(funds) {
   }
 }
 
+function rankObjToPercentile(rankObj) {
+  if (!rankObj || !rankObj.total || rankObj.total < 2 || !rankObj.rank) return null;
+  return ((rankObj.total - rankObj.rank) / (rankObj.total - 1)) * 100;
+}
+
+function avgNonNull(arr) {
+  const valid = arr.filter((v) => v !== null && v !== undefined && Number.isFinite(v));
+  if (!valid.length) return null;
+  return valid.reduce((a, b) => a + b, 0) / valid.length;
+}
+
+function weightedAvgNonNull(pairs) {
+  let sum = 0, wSum = 0;
+  for (const [val, w] of pairs) {
+    if (val !== null && val !== undefined && Number.isFinite(val)) {
+      sum += val * w;
+      wSum += w;
+    }
+  }
+  return wSum > 0 ? Math.round(sum / wSum) : null;
+}
+
+function computeManagerReliabilityScore(yrs) {
+  if (yrs === null || yrs === undefined || !Number.isFinite(yrs) || yrs <= 0) return null;
+  if (yrs < 1) return Math.round(15 + yrs * 15);
+  if (yrs < 3) return Math.round(30 + ((yrs - 1) / 2) * 25);
+  if (yrs < 5) return Math.round(55 + ((yrs - 3) / 2) * 20);
+  if (yrs < 8) return Math.round(75 + ((yrs - 5) / 3) * 15);
+  return Math.min(100, Math.round(90 + ((yrs - 8) / 4) * 10));
+}
+
+function computePercentileValue(sortedVals, p) {
+  if (!sortedVals.length) return null;
+  const idx = Math.min(sortedVals.length - 1, Math.max(0, Math.floor((sortedVals.length - 1) * p)));
+  return sortedVals[idx];
+}
+
+function enrichCategoryScoresAndStyle(funds, catMeta, portfolioMap) {
+  const peVals = funds.map((f) => f.pe).filter((v) => v !== null && v > 0).sort((a, b) => a - b);
+  const pbVals = funds.map((f) => f.pb).filter((v) => v !== null && v > 0).sort((a, b) => a - b);
+  const roeVals = funds.map((f) => f.roe).filter((v) => v !== null && Number.isFinite(v)).sort((a, b) => a - b);
+  const catMedPe = computePercentileValue(peVals, 0.5);
+  const catMedPb = computePercentileValue(pbVals, 0.5);
+  const catRoeP70 = computePercentileValue(roeVals, 0.7);
+  const isDebt = catMeta.group === 'Debt';
+
+  for (const f of funds) {
+    // Strictly require >= 3Y NAV history for scores
+    const eligible3y = f.cagr3y !== null && f.cagr3y !== undefined && Number.isFinite(f.cagr3y);
+    let returnScore = null;
+    let safetyScore = null;
+    let managerScore = null;
+
+    if (eligible3y && f.ranks) {
+      const p3 = rankObjToPercentile(f.ranks.cagr3y);
+      const p5 = rankObjToPercentile(f.ranks.cagr5y);
+      const p7 = rankObjToPercentile(f.ranks.cagr7y);
+      const pCons = avgNonNull([rankObjToPercentile(f.ranks.consistency3y), rankObjToPercentile(f.ranks.consistency5y)]);
+      returnScore = weightedAvgNonNull([[p3, 25], [p5, 30], [p7, 20], [pCons, 25]]);
+
+      const pDd = avgNonNull([rankObjToPercentile(f.ranks.maxDd3y), rankObjToPercentile(f.ranks.maxDd5y), rankObjToPercentile(f.ranks.maxDd7y)]);
+      const pUlc = avgNonNull([rankObjToPercentile(f.ranks.ulcerIndex3y), rankObjToPercentile(f.ranks.ulcerIndex5y), rankObjToPercentile(f.ranks.ulcerIndex7y)]);
+      const pSrt = avgNonNull([rankObjToPercentile(f.ranks.sortino3y), rankObjToPercentile(f.ranks.sortino5y)]);
+      const pShp = avgNonNull([rankObjToPercentile(f.ranks.sharpe3y), rankObjToPercentile(f.ranks.sharpe5y)]);
+      safetyScore = weightedAvgNonNull([[pDd, 40], [pUlc, 25], [pSrt, 20], [pShp, 15]]);
+
+      managerScore = computeManagerReliabilityScore(f.maxManagerTenureYrs);
+    }
+
+    f.returnScore = returnScore;
+    f.safetyScore = safetyScore;
+    f.managerScore = managerScore;
+
+    // Mechanical Style Matrix
+    const p = portfolioMap.get(f.isin);
+    let styleBox = null;
+    if (p) {
+      if (isDebt) {
+        const aaaSov = p.debt?.aaaSovPct ?? null;
+        const modDur = p.debt?.modDuration ?? null;
+        const rawCredit = String(p.debt?.creditQuality || '').toUpperCase();
+        const fallbackCreditTier = rawCredit ? ((/SOV|AAA|A1\+/.test(rawCredit)) ? 'High Safety' : (/AA/.test(rawCredit) ? 'Moderate Credit' : 'Credit Tilt')) : null;
+        const creditTier = aaaSov !== null ? (aaaSov >= 90 ? 'High Safety' : (aaaSov >= 70 ? 'Moderate Credit' : 'Credit Tilt')) : fallbackCreditTier;
+        const durationTier = modDur !== null ? (modDur <= 1 ? 'Short' : (modDur <= 4 ? 'Medium' : 'Long')) : null;
+        styleBox = { type: 'debt', creditTier, durationTier, ytm: p.debt?.ytm ?? null, modDuration: modDur, aaaSovPct: aaaSov };
+      } else {
+        const mc = p.marketCap || {};
+        const lg = mc.large || 0, md = mc.mid || 0, sm = mc.small || 0;
+        let size = null;
+        if (lg || md || sm) {
+          if (lg >= 65) size = 'Large';
+          else if (sm >= 45 || (lg < 25 && sm > md)) size = 'Small';
+          else size = 'Mid';
+        }
+        const peRatio = (f.pe && catMedPe) ? f.pe / catMedPe : null;
+        const pbRatio = (f.pb && catMedPb) ? f.pb / catMedPb : null;
+        const valRatio = avgNonNull([peRatio, pbRatio]);
+        let style = null, valTag = null;
+        if (valRatio !== null) {
+          if (valRatio < 0.78) { style = 'Value'; valTag = 'Deep Value'; }
+          else if (valRatio < 0.90) { style = 'Value'; valTag = 'Value'; }
+          else if (valRatio <= 1.12) { style = 'Blend'; valTag = 'Blend'; }
+          else if (valRatio <= 1.28) { style = 'Growth'; valTag = 'Growth'; }
+          else { style = 'Growth'; valTag = 'High Growth'; }
+        }
+        const pDd3 = rankObjToPercentile(f.ranks?.maxDd3y);
+        const pUlc3 = rankObjToPercentile(f.ranks?.ulcerIndex3y);
+        const tempScore = safetyScore !== null ? safetyScore : avgNonNull([pDd3, pUlc3]);
+        const temperament = tempScore !== null ? (tempScore >= 67 ? 'Defensive' : (tempScore <= 33 ? 'Aggressive' : 'Balanced')) : null;
+        const quality = (f.roe !== null && catRoeP70 !== null) ? (f.roe >= catRoeP70 ? 'High Quality' : 'Standard') : null;
+        const turnoverStyle = f.turnover !== null ? (f.turnover < 30 ? 'Buy & Hold' : (f.turnover > 100 ? 'Active Churn' : 'Moderate')) : null;
+        const conviction = f.holdingsCount !== null ? (f.holdingsCount <= 35 ? 'Focused' : (f.holdingsCount >= 75 ? 'Diversified' : 'Balanced')) : null;
+        styleBox = {
+          type: 'equity',
+          size,
+          style,
+          valTag,
+          valRatio: valRatio !== null ? roundNum(valRatio, 2) : null,
+          catMedPe: catMedPe !== null ? roundNum(catMedPe, 2) : null,
+          catMedPb: catMedPb !== null ? roundNum(catMedPb, 2) : null,
+          temperament,
+          quality,
+          turnoverStyle,
+          conviction
+        };
+      }
+      p.scores = { return: returnScore, safety: safetyScore, manager: managerScore };
+      p.styleBox = styleBox;
+    }
+  }
+}
+
 function computeMedians(funds) {
   const medians = {};
   for (const metric of METRICS_IDS) {
@@ -1374,6 +1506,19 @@ async function main() {
     }
 
     computeRanks(results);
+    const catPortfolioMap = new Map();
+    for (const f of results) {
+      const cachedPro = proMemoryCache.get(f.isin);
+      if (cachedPro?.portfolio) catPortfolioMap.set(f.isin, cachedPro.portfolio);
+    }
+    enrichCategoryScoresAndStyle(results, catMeta, catPortfolioMap);
+    // Persist updated scores & styleBox into each fund's portfolio JSON
+    await Promise.all(
+      results.map(async (f) => {
+        const p = catPortfolioMap.get(f.isin);
+        if (p) await fs.writeFile(path.join(PORTFOLIOS_DIR, `${f.isin}.json`), JSON.stringify(p));
+      })
+    );
     const medians = computeMedians(results);
     const avgField = (key, dec = 2) => {
       const vals = results.map((r) => r[key]).filter((v) => v !== null && v !== undefined && Number.isFinite(v) && (key !== 'avgMarketCapCr' || v > 0));
@@ -1487,6 +1632,135 @@ async function main() {
   }
   const fundIndex = Array.from(globalFundMap.values()).sort((a, b) => a.name.localeCompare(b.name));
   await fs.writeFile(path.join(PUBLIC_DATA_DIR, 'fund-index.json'), JSON.stringify(fundIndex));
+
+  // Build lightweight pre-computed discover.json for instant Discover tab loading
+  const allFundsFlat = [];
+  const categorySpotlights = [];
+  const spotlightSlugs = new Set([
+    'equity-scheme-flexi-cap-fund',
+    'equity-scheme-large-cap-fund',
+    'equity-scheme-mid-cap-fund',
+    'equity-scheme-small-cap-fund',
+    'equity-scheme-large-mid-cap-fund',
+    'equity-scheme-elss',
+    'equity-scheme-multi-cap-fund',
+    'equity-scheme-focused-fund',
+    'equity-scheme-value-fund',
+    'equity-scheme-contra-fund',
+    'hybrid-scheme-aggressive-hybrid-fund',
+    'hybrid-scheme-dynamic-asset-allocation-or-balanced-advantage',
+    'hybrid-scheme-multi-asset-allocation',
+    'debt-scheme-corporate-bond-fund',
+    'debt-scheme-gilt-fund',
+    'debt-scheme-liquid-fund'
+  ]);
+  const compactFund = (f, cat) => ({
+    isin: f.isin,
+    name: f.name,
+    category: cat.displayName,
+    slug: cat.slug,
+    group: cat.group,
+    benchmarkIsin: cat.benchmarkIsin || 'INF789F01XA0',
+    cagr3y: f.cagr3y ?? null,
+    cagr5y: f.cagr5y ?? null,
+    cagr10y: f.cagr10y ?? null,
+    consistency5y: f.consistency5y ?? null,
+    maxDd3y: f.maxDd3y ?? null,
+    ulcerIndex3y: f.ulcerIndex3y ?? null,
+    expenseRatio: f.expenseRatio ?? null,
+    pe: f.pe ?? null,
+    pb: f.pb ?? null,
+    turnover: f.turnover ?? null,
+    leadManager: f.leadManager || '',
+    leadManagerSince: f.leadManagerSince || '',
+    maxManagerTenureYrs: f.maxManagerTenureYrs ?? null,
+    morningStarRating: f.morningStarRating ?? null,
+    returnScore: f.returnScore ?? null,
+    safetyScore: f.safetyScore ?? null,
+    managerScore: f.managerScore ?? null
+  });
+
+  for (const cat of finalCategories) {
+    try {
+      const catJson = JSON.parse(await fs.readFile(path.join(CATEGORIES_DIR, `${cat.slug}.json`), 'utf8'));
+      const cFunds = (catJson.funds || []).map((f) => compactFund(f, cat));
+      allFundsFlat.push(...cFunds);
+
+      if (spotlightSlugs.has(cat.slug)) {
+        const elig5 = cFunds.filter((f) => f.cagr5y !== null).sort((a, b) => b.cagr5y - a.cagr5y);
+        const elig3 = cFunds.filter((f) => f.cagr3y !== null).sort((a, b) => b.cagr3y - a.cagr3y);
+        if (elig3.length >= 3) {
+          const slimSpot = (x) => ({
+            isin: x.isin,
+            name: x.name,
+            cagr3y: x.cagr3y,
+            cagr5y: x.cagr5y,
+            morningStarRating: x.morningStarRating,
+            returnScore: x.returnScore,
+            safetyScore: x.safetyScore
+          });
+          categorySpotlights.push({
+            slug: cat.slug,
+            displayName: cat.displayName,
+            group: cat.group,
+            benchmarkIsin: cat.benchmarkIsin || 'INF789F01XA0',
+            top3_5y: elig5.slice(0, 3).map(slimSpot),
+            bottom3_5y: (elig5.length >= 6 ? elig5.slice(-3).reverse() : elig5.slice(-Math.min(3, elig5.length)).reverse()).map(slimSpot),
+            top3_3y: elig3.slice(0, 3).map(slimSpot),
+            bottom3_3y: (elig3.length >= 6 ? elig3.slice(-3).reverse() : elig3.slice(-Math.min(3, elig3.length)).reverse()).map(slimSpot)
+          });
+        }
+      }
+    } catch {}
+  }
+
+  const activeEquity = allFundsFlat.filter((f) => f.group === 'Equity' && !/index|etf|nifty|sensex/i.test(f.name));
+  const equityAndHybrid = allFundsFlat.filter((f) => f.group === 'Equity' || f.group === 'Hybrid');
+
+  const discoverPayload = {
+    updatedAt: manifest.updatedAt,
+    categorySpotlights,
+    screens: {
+      indexBeaters: equityAndHybrid
+        .filter((f) => f.consistency5y !== null && f.consistency5y >= 80)
+        .sort((a, b) => b.consistency5y - a.consistency5y || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
+        .slice(0, 20),
+      veteranManagers: equityAndHybrid
+        .filter((f) => f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs >= 5)
+        .sort((a, b) => b.maxManagerTenureYrs - a.maxManagerTenureYrs || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
+        .slice(0, 20),
+      calmestEquity: activeEquity
+        .filter((f) => f.maxDd3y !== null && f.cagr3y !== null && f.safetyScore !== null)
+        .sort((a, b) => a.maxDd3y - b.maxDd3y || (a.ulcerIndex3y ?? 99) - (b.ulcerIndex3y ?? 99))
+        .slice(0, 20),
+      deepValue: activeEquity
+        .filter((f) => f.pe !== null && f.pe > 5 && f.cagr3y !== null)
+        .sort((a, b) => a.pe - b.pe || (a.pb ?? 99) - (b.pb ?? 99))
+        .slice(0, 20),
+      highGrowth: activeEquity
+        .filter((f) => f.pe !== null && f.pe > 0 && f.cagr3y !== null)
+        .sort((a, b) => b.pe - a.pe)
+        .slice(0, 20),
+      lowestExpense: activeEquity
+        .filter((f) => f.expenseRatio !== null && f.expenseRatio > 0 && f.cagr3y !== null)
+        .sort((a, b) => a.expenseRatio - b.expenseRatio || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
+        .slice(0, 20),
+      highestExpense: activeEquity
+        .filter((f) => f.expenseRatio !== null && f.expenseRatio > 0 && f.expenseRatio <= 2.75 && f.cagr3y !== null)
+        .sort((a, b) => b.expenseRatio - a.expenseRatio)
+        .slice(0, 20),
+      battleTested: equityAndHybrid
+        .filter((f) => f.cagr10y !== null)
+        .sort((a, b) => b.cagr10y - a.cagr10y)
+        .slice(0, 20),
+      trueBuyAndHold: activeEquity
+        .filter((f) => f.turnover !== null && f.turnover > 0 && f.turnover < 25 && f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs >= 5 && f.cagr3y !== null)
+        .sort((a, b) => (b.cagr5y ?? b.cagr3y ?? -99) - (a.cagr5y ?? a.cagr3y ?? -99))
+        .slice(0, 20)
+    }
+  };
+  await fs.writeFile(path.join(PUBLIC_DATA_DIR, 'discover.json'), JSON.stringify(discoverPayload));
+  console.log(`Generated discover.json (${categorySpotlights.length} category spotlights, 9 smart screens).`);
 
   const elapsedSec = ((Date.now() - startTime) / 1000).toFixed(1);
   console.log(`\nDone in ${elapsedSec}s! NAVs(cache:${navCacheHits}, live:${finApiNavHits}, mfapi:${mfApiFallbacks}, fail:${failedNavs}) | Pro(live:${proLiveHits}, cache:${proCacheHits}) | Groww(tenure:${mgrTenureHits}, kuvera:${mgrFallbackHits}, arbCleaned:${arbCleanedFunds})`);
