@@ -1569,15 +1569,8 @@
                 + (minReturnScoreFilter > 0 ? 1 : 0) + (minSafetyScoreFilter > 0 ? 1 : 0) + (minManagerScoreFilter > 0 ? 1 : 0);
         }
 
-        function toggleDraftFilterPill(id) {
-            modalDraftToggles[id] = !modalDraftToggles[id];
-            const btn = document.querySelector(`[data-toggle-filter="${id}"]`);
-            if (btn) {
-                const on = !!modalDraftToggles[id];
-                btn.className = `info-tooltip px-3 py-2 rounded-xl text-xs font-semibold transition-all border flex items-center justify-between gap-2 text-left ${on ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:border-emerald-400/60'}`;
-                const chk = btn.querySelector('.pill-check');
-                if (chk) chk.textContent = on ? '✓' : '+';
-            }
+        function setDraftToggle(id, checked) {
+            modalDraftToggles[id] = !!checked;
         }
 
         function buildFilterModalControls() {
@@ -1586,16 +1579,16 @@
             const avg3 = getCategoryAverage(screenerFunds, 'cagr3y');
             const avg5 = getCategoryAverage(screenerFunds, 'cagr5y');
             const avg7 = getCategoryAverage(screenerFunds, 'cagr7y');
-            const avgDd3 = getCategoryAverage(screenerFunds, 'maxDd3y');
-            const avgFee = getCategoryAverage(screenerFunds, 'expenseRatio');
+            const avgDd5 = getCategoryAverage(screenerFunds, 'maxDd5y');
+            const avgEr = getCategoryAverage(screenerFunds, 'expenseRatio');
 
             const quickToggles = [
-                { id: 'above3y', label: 'Above 3Y Avg', sub: avg3 !== null ? `≥ ${avg3.toFixed(1)}%` : '', tip: `Show only funds that beat the category 3-year average return${avg3 !== null ? ` (${avg3.toFixed(2)}%)` : ''}.` },
-                { id: 'above5y', label: 'Above 5Y Avg', sub: avg5 !== null ? `≥ ${avg5.toFixed(1)}%` : '', tip: `Show only funds that beat the category 5-year average return${avg5 !== null ? ` (${avg5.toFixed(2)}%)` : ''}.` },
-                { id: 'above7y', label: 'Above 7Y Avg', sub: avg7 !== null ? `≥ ${avg7.toFixed(1)}%` : '', tip: `Show only funds that beat the category 7-year average return${avg7 !== null ? ` (${avg7.toFixed(2)}%)` : ''}.` },
-                ...(!isDebtCat ? [{ id: 'beatBench70', label: 'Beat Benchmark 70%+ (5Y)', sub: '', tip: 'Funds that beat their category benchmark in at least 70% of all 5-year rolling periods.' }] : []),
-                { id: 'lowerFall3y', label: 'Smaller 3Y Fall', sub: avgDd3 !== null ? `≤ ${avgDd3.toFixed(1)}%` : '', tip: `Funds whose 3-year Worst Fall was smaller than the category average${avgDd3 !== null ? ` (${avgDd3.toFixed(2)}%)` : ''}.` },
-                { id: 'lowerFee', label: 'Lower Fee than Avg', sub: avgFee !== null ? `≤ ${avgFee.toFixed(2)}%` : '', tip: `Cheaper funds with an Expense Ratio below the category average${avgFee !== null ? ` (${avgFee.toFixed(2)}%)` : ''}.` }
+                { id: 'above3y', label: '3-Year Return above category average', sub: avg3 !== null ? `≥ ${avg3.toFixed(1)}%` : '', tip: `Show only funds with a 3-year return higher than the category average${avg3 !== null ? ` (${avg3.toFixed(2)}%)` : ''}.` },
+                { id: 'above5y', label: '5-Year Return above category average', sub: avg5 !== null ? `≥ ${avg5.toFixed(1)}%` : '', tip: `Show only funds with a 5-year return higher than the category average${avg5 !== null ? ` (${avg5.toFixed(2)}%)` : ''}.` },
+                { id: 'above7y', label: '7-Year Return above category average', sub: avg7 !== null ? `≥ ${avg7.toFixed(1)}%` : '', tip: `Show only funds with a 7-year return higher than the category average${avg7 !== null ? ` (${avg7.toFixed(2)}%)` : ''}.` },
+                ...(!isDebtCat ? [{ id: 'beatBench70', label: 'Beat Benchmark in 70%+ of 5-Year periods', sub: '', tip: 'Show only funds that beat their category benchmark in at least 70% of all 5-year rolling periods.' }] : []),
+                { id: 'lowerFall5y', label: '5-Year Worst Fall below category average', sub: avgDd5 !== null ? `≤ ${avgDd5.toFixed(1)}%` : '', tip: `Show only funds that fell less from peak over the last 5 years than the category average${avgDd5 !== null ? ` (${avgDd5.toFixed(2)}%)` : ''}.` },
+                { id: 'lowerEr', label: 'Expense Ratio below category average', sub: avgEr !== null ? `≤ ${avgEr.toFixed(2)}%` : '', tip: `Show only funds with a lower Expense Ratio than the category average${avgEr !== null ? ` (${avgEr.toFixed(2)}%)` : ''}.` }
             ];
 
             const tenureOpts = [
@@ -1679,19 +1672,23 @@
                     </div>
                 </div>
 
-                <!-- 2. Simple Plain-English Beat Category Average Toggles -->
-                <div class="sm:col-span-2 flex flex-col gap-2.5 pb-3.5 border-b border-zinc-200 dark:border-white/10">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-zinc-800 dark:text-zinc-200">Simple Filters (Click to toggle)</span>
-                        <span class="text-[11px] text-zinc-400">Compared to category average</span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <!-- 2. Clean Vertical Toggle Switches -->
+                <div class="sm:col-span-2 flex flex-col gap-2 pb-3.5 border-b border-zinc-200 dark:border-white/10">
+                    <div class="text-xs font-bold text-zinc-800 dark:text-zinc-200">Quick Toggles</div>
+                    <div class="flex flex-col divide-y divide-zinc-100 dark:divide-white/5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-zinc-900/60 overflow-hidden">
                         ${quickToggles.map(t => {
                             const on = !!modalDraftToggles[t.id];
-                            return `<button type="button" data-toggle-filter="${t.id}" onclick="toggleDraftFilterPill('${t.id}')" data-tooltip="${t.tip}" class="info-tooltip px-3 py-2 rounded-xl text-xs font-semibold transition-all border flex items-center justify-between gap-2 text-left ${on ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:border-emerald-400/60'}">
-                                <span class="truncate">${t.label}${t.sub ? ` <span class="opacity-70 font-medium text-[11px]">(${t.sub})</span>` : ''}</span>
-                                <span class="pill-check font-bold text-xs shrink-0">${on ? '✓' : '+'}</span>
-                            </button>`;
+                            return `<label class="flex items-center justify-between gap-4 px-3.5 py-2.5 cursor-pointer hover:bg-zinc-100/80 dark:hover:bg-white/[0.04] transition-colors select-none">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="text-xs font-semibold text-zinc-800 dark:text-zinc-100">${t.label}</span>
+                                    ${t.sub ? `<span class="text-[11px] font-medium text-zinc-400 tabular-nums shrink-0">(${t.sub})</span>` : ''}
+                                    ${mkInfo(t.tip)}
+                                </div>
+                                <span class="relative inline-flex items-center shrink-0">
+                                    <input type="checkbox" class="sr-only peer" data-toggle-filter="${t.id}" ${on ? 'checked' : ''} onchange="setDraftToggle('${t.id}', this.checked)">
+                                    <span class="w-9 h-5 rounded-full bg-zinc-300 dark:bg-zinc-700 peer-checked:bg-emerald-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4"></span>
+                                </span>
+                            </label>`;
                         }).join('')}
                     </div>
                 </div>
@@ -1926,11 +1923,11 @@
             if (activeMetricFilters.beatBench70) {
                 list = list.filter(f => f.consistency5y !== null && f.consistency5y !== undefined && f.consistency5y >= 70);
             }
-            if (activeMetricFilters.lowerFall3y) {
-                const avg = getCategoryAverage(screenerFunds, 'maxDd3y');
-                if (avg !== null) list = list.filter(f => f.maxDd3y !== null && f.maxDd3y !== undefined && f.maxDd3y <= avg);
+            if (activeMetricFilters.lowerFall5y) {
+                const avg = getCategoryAverage(screenerFunds, 'maxDd5y');
+                if (avg !== null) list = list.filter(f => f.maxDd5y !== null && f.maxDd5y !== undefined && f.maxDd5y <= avg);
             }
-            if (activeMetricFilters.lowerFee) {
+            if (activeMetricFilters.lowerEr) {
                 const avg = getCategoryAverage(screenerFunds, 'expenseRatio');
                 if (avg !== null) list = list.filter(f => f.expenseRatio !== null && f.expenseRatio !== undefined && f.expenseRatio <= avg);
             }
