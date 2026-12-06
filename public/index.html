@@ -580,7 +580,7 @@
 
     <!-- Screener Filter Modal -->
     <div id="filter-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-        <div class="bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col">
+        <div class="bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col">
             <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#161618] flex items-center justify-between">
                 <h3 class="font-bold text-base text-zinc-900 dark:text-white">Filter Funds</h3>
                 <button onclick="closeFilterModal()" class="p-1 text-zinc-400 hover:text-zinc-900 dark:hover:text-white rounded-lg">
@@ -1593,8 +1593,8 @@
                 { id: 'above3y', label: 'Above 3Y Avg', sub: avg3 !== null ? `≥ ${avg3.toFixed(1)}%` : '', tip: `Show only funds that beat the category 3-year average return${avg3 !== null ? ` (${avg3.toFixed(2)}%)` : ''}.` },
                 { id: 'above5y', label: 'Above 5Y Avg', sub: avg5 !== null ? `≥ ${avg5.toFixed(1)}%` : '', tip: `Show only funds that beat the category 5-year average return${avg5 !== null ? ` (${avg5.toFixed(2)}%)` : ''}.` },
                 { id: 'above7y', label: 'Above 7Y Avg', sub: avg7 !== null ? `≥ ${avg7.toFixed(1)}%` : '', tip: `Show only funds that beat the category 7-year average return${avg7 !== null ? ` (${avg7.toFixed(2)}%)` : ''}.` },
-                ...(!isDebtCat ? [{ id: 'beatBench70', label: 'Beat Benchmark 70%+ (5Y)', sub: 'Consistent', tip: 'Funds that beat their category benchmark in at least 70% of all 5-year rolling periods.' }] : []),
-                { id: 'lowerFall3y', label: 'Smaller Fall than Avg (3Y)', sub: avgDd3 !== null ? `≤ ${avgDd3.toFixed(1)}%` : '', tip: `Funds whose 3-year Worst Fall was smaller than the category average${avgDd3 !== null ? ` (${avgDd3.toFixed(2)}%)` : ''}.` },
+                ...(!isDebtCat ? [{ id: 'beatBench70', label: 'Beat Benchmark 70%+ (5Y)', sub: '', tip: 'Funds that beat their category benchmark in at least 70% of all 5-year rolling periods.' }] : []),
+                { id: 'lowerFall3y', label: 'Smaller 3Y Fall', sub: avgDd3 !== null ? `≤ ${avgDd3.toFixed(1)}%` : '', tip: `Funds whose 3-year Worst Fall was smaller than the category average${avgDd3 !== null ? ` (${avgDd3.toFixed(2)}%)` : ''}.` },
                 { id: 'lowerFee', label: 'Lower Fee than Avg', sub: avgFee !== null ? `≤ ${avgFee.toFixed(2)}%` : '', tip: `Cheaper funds with an Expense Ratio below the category average${avgFee !== null ? ` (${avgFee.toFixed(2)}%)` : ''}.` }
             ];
 
