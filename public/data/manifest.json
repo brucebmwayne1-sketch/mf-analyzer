@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T04:06:16.125Z",
+  "updatedAt": "2026-12-06T04:48:20.845Z",
   "dataSource": "AMFI Public NAV Disclosures + FinAPI Pro Portfolio Data",
   "totalCategories": 37,
   "totalFunds": 1766,
@@ -16,6 +16,20 @@
       "benchmarkShortName": "Nifty 500",
       "medianCagr3y": 12.25,
       "medianCagr5y": 12.3,
+      "averages": {
+        "expenseRatio": 1.13,
+        "aumCr": 12745,
+        "pe": 24.13,
+        "pb": 3.46,
+        "roe": 17.32,
+        "divYield": 1.11,
+        "avgMarketCapCr": 19054,
+        "holdingsCount": 69,
+        "turnover": 84,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": null
+      },
       "beatBenchmark5y": {
         "beatCount": 21,
         "totalEligible": 27,
@@ -36,6 +50,20 @@
       "benchmarkShortName": "Nifty 50",
       "medianCagr3y": 10.86,
       "medianCagr5y": 11.09,
+      "averages": {
+        "expenseRatio": 1.13,
+        "aumCr": 12141,
+        "pe": 22.5,
+        "pb": 3.24,
+        "roe": 17.9,
+        "divYield": 1.31,
+        "avgMarketCapCr": 19096,
+        "holdingsCount": 54,
+        "turnover": 212,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": null
+      },
       "beatBenchmark5y": {
         "beatCount": 23,
         "totalEligible": 27,
@@ -56,6 +84,20 @@
       "benchmarkShortName": "Nifty Midcap 150",
       "medianCagr3y": 14.24,
       "medianCagr5y": 15.29,
+      "averages": {
+        "expenseRatio": 1.08,
+        "aumCr": 14804,
+        "pe": 30,
+        "pb": 4.21,
+        "roe": 16.04,
+        "divYield": 0.83,
+        "avgMarketCapCr": 22106,
+        "holdingsCount": 69,
+        "turnover": 73,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": null
+      },
       "beatBenchmark5y": {
         "beatCount": 12,
         "totalEligible": 22,
@@ -76,6 +118,20 @@
       "benchmarkShortName": "Nifty Smallcap 250",
       "medianCagr3y": 12,
       "medianCagr5y": 15.15,
+      "averages": {
+        "expenseRatio": 0.94,
+        "aumCr": 11752,
+        "pe": 26.01,
+        "pb": 3.78,
+        "roe": 15.79,
+        "divYield": 0.64,
+        "avgMarketCapCr": 10734,
+        "holdingsCount": 91,
+        "turnover": 49,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": null
+      },
       "beatBenchmark5y": {
         "beatCount": 15,
         "totalEligible": 22,
@@ -96,6 +152,20 @@
       "benchmarkShortName": "Nifty 500",
       "medianCagr3y": 12.48,
       "medianCagr5y": 13.46,
+      "averages": {
+        "expenseRatio": 1.12,
+        "aumCr": 9904,
+        "pe": 26.2,
+        "pb": 3.75,
+        "roe": 16.17,
+        "divYield": 1.02,
+        "avgMarketCapCr": 12801,
+        "holdingsCount": 74,
+        "turnover": 74,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": null
+      },
       "beatBenchmark5y": {
         "beatCount": 23,
         "totalEligible": 26,
@@ -116,6 +186,20 @@
       "benchmarkShortName": "Nifty 50",
       "medianCagr3y": 11.53,
       "medianCagr5y": 12.17,
+      "averages": {
+        "expenseRatio": 1.12,
+        "aumCr": 6379,
+        "pe": 23.29,
+        "pb": 3.31,
+        "roe": 16.92,
+        "divYield": 1.19,
+        "avgMarketCapCr": 9547,
+        "holdingsCount": 62,
+        "turnover": 62,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": null
+      },
       "beatBenchmark5y": {
         "beatCount": 28,
         "totalEligible": 31,
@@ -136,6 +220,20 @@
       "benchmarkShortName": "Nifty 500",
       "medianCagr3y": 12.81,
       "medianCagr5y": 14.61,
+      "averages": {
+        "expenseRatio": 1.06,
+        "aumCr": 7232,
+        "pe": 25.83,
+        "pb": 3.63,
+        "roe": 16.62,
+        "divYield": 0.97,
+        "avgMarketCapCr": 8233,
+        "holdingsCount": 85,
+        "turnover": 81,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": null
+      },
       "beatBenchmark5y": {
         "beatCount": 12,
         "totalEligible": 13,
@@ -156,6 +254,20 @@
       "benchmarkShortName": "Nifty 500",
       "medianCagr3y": 12.36,
       "medianCagr5y": 12.63,
+      "averages": {
+        "expenseRatio": 1.13,
+        "aumCr": 6579,
+        "pe": 25.22,
+        "pb": 3.58,
+        "roe": 16.05,
+        "divYield": 0.95,
+        "avgMarketCapCr": 22167,
+        "holdingsCount": 28,
+        "turnover": 62,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": null
+      },
       "beatBenchmark5y": {
         "beatCount": 20,
         "totalEligible": 23,
@@ -176,6 +288,20 @@
       "benchmarkShortName": "Nifty 500",
       "medianCagr3y": 10.8,
       "medianCagr5y": 14.06,
+      "averages": {
+        "expenseRatio": 1.31,
+        "aumCr": 5894,
+        "pe": 19.54,
+        "pb": 2.62,
+        "roe": 17.2,
+        "divYield": 1.64,
+        "avgMarketCapCr": 8496,
+        "holdingsCount": 61,
+        "turnover": 61,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": null
+      },
       "beatBenchmark5y": {
         "beatCount": 17,
         "totalEligible": 18,
@@ -196,6 +322,20 @@
       "benchmarkShortName": "Nifty 500",
       "medianCagr3y": 12.63,
       "medianCagr5y": 14.97,
+      "averages": {
+        "expenseRatio": 1.7,
+        "aumCr": 18266,
+        "pe": 20.3,
+        "pb": 2.59,
+        "roe": 15.37,
+        "divYield": 1.4,
+        "avgMarketCapCr": 16608,
+        "holdingsCount": 68,
+        "turnover": 41,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": null
+      },
       "beatBenchmark5y": {
         "beatCount": 3,
         "totalEligible": 3,
@@ -216,6 +356,20 @@
       "benchmarkShortName": "Nifty 50",
       "medianCagr3y": 10.49,
       "medianCagr5y": 13.1,
+      "averages": {
+        "expenseRatio": 1.09,
+        "aumCr": 2658,
+        "pe": 21.16,
+        "pb": 2.78,
+        "roe": 19.38,
+        "divYield": 2.32,
+        "avgMarketCapCr": 3900,
+        "holdingsCount": 63,
+        "turnover": 33,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": null
+      },
       "beatBenchmark5y": {
         "beatCount": 7,
         "totalEligible": 7,
@@ -236,6 +390,20 @@
       "benchmarkShortName": "Nifty 50",
       "medianCagr3y": 12.43,
       "medianCagr5y": 14,
+      "averages": {
+        "expenseRatio": 1.27,
+        "aumCr": 1959,
+        "pe": 27.33,
+        "pb": 4.28,
+        "roe": 17.94,
+        "divYield": 1.14,
+        "avgMarketCapCr": 4194,
+        "holdingsCount": 45,
+        "turnover": 75,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": null
+      },
       "beatBenchmark5y": {
         "beatCount": 86,
         "totalEligible": 105,
@@ -256,6 +424,20 @@
       "benchmarkShortName": "Nifty 50",
       "medianCagr3y": 10.85,
       "medianCagr5y": 10.91,
+      "averages": {
+        "expenseRatio": 1.03,
+        "aumCr": 8798,
+        "pe": 23.41,
+        "pb": 3.3,
+        "roe": 17.11,
+        "divYield": 1.32,
+        "avgMarketCapCr": 11123,
+        "holdingsCount": 68,
+        "turnover": 91,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": 17
+      },
       "beatBenchmark5y": {
         "beatCount": 24,
         "totalEligible": 27,
@@ -276,6 +458,20 @@
       "benchmarkShortName": "Nifty 50",
       "medianCagr3y": 9.47,
       "medianCagr5y": 10.03,
+      "averages": {
+        "expenseRatio": 1.1,
+        "aumCr": 9092,
+        "pe": 22.24,
+        "pb": 3,
+        "roe": 16.99,
+        "divYield": 1.51,
+        "avgMarketCapCr": 5906,
+        "holdingsCount": 68,
+        "turnover": 178,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": 19.1
+      },
       "beatBenchmark5y": {
         "beatCount": 13,
         "totalEligible": 23,
@@ -296,6 +492,20 @@
       "benchmarkShortName": "Nifty 50",
       "medianCagr3y": 12.85,
       "medianCagr5y": 13.41,
+      "averages": {
+        "expenseRatio": 0.89,
+        "aumCr": 5885,
+        "pe": 22.52,
+        "pb": 2.97,
+        "roe": 17.64,
+        "divYield": 1.65,
+        "avgMarketCapCr": 4434,
+        "holdingsCount": 68,
+        "turnover": 107,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": 21.1
+      },
       "beatBenchmark5y": {
         "beatCount": 7,
         "totalEligible": 8,
@@ -316,6 +526,20 @@
       "benchmarkShortName": "",
       "medianCagr3y": 7.2,
       "medianCagr5y": 6.77,
+      "averages": {
+        "expenseRatio": 1.48,
+        "aumCr": 8585,
+        "pe": 15.48,
+        "pb": 2.16,
+        "roe": 15.56,
+        "divYield": 1.63,
+        "avgMarketCapCr": 3424,
+        "holdingsCount": 121,
+        "turnover": 676,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": 18.2
+      },
       "beatBenchmark5y": null
     },
     {
@@ -330,6 +554,20 @@
       "benchmarkShortName": "Nifty 50",
       "medianCagr3y": 8.52,
       "medianCagr5y": 8.82,
+      "averages": {
+        "expenseRatio": 1.25,
+        "aumCr": 1553,
+        "pe": 19.66,
+        "pb": 2.56,
+        "roe": 16.14,
+        "divYield": 1.82,
+        "avgMarketCapCr": 1334,
+        "holdingsCount": 57,
+        "turnover": 307,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": 18.5
+      },
       "beatBenchmark5y": {
         "beatCount": 3,
         "totalEligible": 18,
@@ -350,6 +588,20 @@
       "benchmarkShortName": "Nifty 50",
       "medianCagr3y": 7.65,
       "medianCagr5y": 7.86,
+      "averages": {
+        "expenseRatio": 0.96,
+        "aumCr": 1714,
+        "pe": 22.78,
+        "pb": 3.04,
+        "roe": 16.18,
+        "divYield": 1.61,
+        "avgMarketCapCr": 1167,
+        "holdingsCount": 36,
+        "turnover": 104,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": 54
+      },
       "beatBenchmark5y": {
         "beatCount": 1,
         "totalEligible": 16,
@@ -370,6 +622,20 @@
       "benchmarkShortName": "Nifty 50",
       "medianCagr3y": 10.68,
       "medianCagr5y": null,
+      "averages": {
+        "expenseRatio": 1.15,
+        "aumCr": 212,
+        "pe": 25.33,
+        "pb": 3.57,
+        "roe": 17.49,
+        "divYield": 1.07,
+        "avgMarketCapCr": 1091,
+        "holdingsCount": 69,
+        "turnover": 94,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": 33.1
+      },
       "beatBenchmark5y": null
     },
     {
@@ -384,6 +650,20 @@
       "benchmarkShortName": "",
       "medianCagr3y": 6.88,
       "medianCagr5y": 6.47,
+      "averages": {
+        "expenseRatio": 0.15,
+        "aumCr": 15666,
+        "pe": null,
+        "pb": null,
+        "roe": null,
+        "divYield": null,
+        "avgMarketCapCr": null,
+        "holdingsCount": 67,
+        "turnover": 545,
+        "ytm": 6.78,
+        "modDuration": 0.12,
+        "aaaSovPct": 89.7
+      },
       "beatBenchmark5y": null
     },
     {
@@ -398,6 +678,20 @@
       "benchmarkShortName": "",
       "medianCagr3y": 5.97,
       "medianCagr5y": 5.82,
+      "averages": {
+        "expenseRatio": 0.12,
+        "aumCr": 2933,
+        "pe": null,
+        "pb": null,
+        "roe": null,
+        "divYield": null,
+        "avgMarketCapCr": null,
+        "holdingsCount": 2,
+        "turnover": 1078,
+        "ytm": 5.51,
+        "modDuration": 0.01,
+        "aaaSovPct": 18.1
+      },
       "beatBenchmark5y": null
     },
     {
@@ -412,6 +706,20 @@
       "benchmarkShortName": "",
       "medianCagr3y": 7.27,
       "medianCagr5y": 6.76,
+      "averages": {
+        "expenseRatio": 0.17,
+        "aumCr": 12229,
+        "pe": null,
+        "pb": null,
+        "roe": null,
+        "divYield": null,
+        "avgMarketCapCr": null,
+        "holdingsCount": 70,
+        "turnover": 257,
+        "ytm": 7.47,
+        "modDuration": 0.27,
+        "aaaSovPct": 91.8
+      },
       "beatBenchmark5y": null
     },
     {
@@ -426,6 +734,20 @@
       "benchmarkShortName": "",
       "medianCagr3y": 7.16,
       "medianCagr5y": 6.67,
+      "averages": {
+        "expenseRatio": 0.31,
+        "aumCr": 4567,
+        "pe": null,
+        "pb": null,
+        "roe": null,
+        "divYield": null,
+        "avgMarketCapCr": null,
+        "holdingsCount": 56,
+        "turnover": 273,
+        "ytm": 7.41,
+        "modDuration": 0.38,
+        "aaaSovPct": 78
+      },
       "beatBenchmark5y": null
     },
     {
@@ -440,6 +762,20 @@
       "benchmarkShortName": "",
       "medianCagr3y": 7.19,
       "medianCagr5y": 6.63,
+      "averages": {
+        "expenseRatio": 0.34,
+        "aumCr": 4961,
+        "pe": null,
+        "pb": null,
+        "roe": null,
+        "divYield": null,
+        "avgMarketCapCr": null,
+        "holdingsCount": 57,
+        "turnover": 232,
+        "ytm": 7.58,
+        "modDuration": 0.67,
+        "aaaSovPct": 79.4
+      },
       "beatBenchmark5y": null
     },
     {
@@ -454,6 +790,20 @@
       "benchmarkShortName": "",
       "medianCagr3y": 7.19,
       "medianCagr5y": 6.45,
+      "averages": {
+        "expenseRatio": 0.37,
+        "aumCr": 4807,
+        "pe": null,
+        "pb": null,
+        "roe": null,
+        "divYield": null,
+        "avgMarketCapCr": null,
+        "holdingsCount": 57,
+        "turnover": 229,
+        "ytm": 7.62,
+        "modDuration": 1.82,
+        "aaaSovPct": 80.2
+      },
       "beatBenchmark5y": null
     },
     {
@@ -468,6 +818,20 @@
       "benchmarkShortName": "",
       "medianCagr3y": 6.99,
       "medianCagr5y": 6.2,
+      "averages": {
+        "expenseRatio": 0.33,
+        "aumCr": 8681,
+        "pe": null,
+        "pb": null,
+        "roe": null,
+        "divYield": null,
+        "avgMarketCapCr": 306,
+        "holdingsCount": 78,
+        "turnover": 135,
+        "ytm": 7.64,
+        "modDuration": 2.17,
+        "aaaSovPct": 87.4
+      },
       "beatBenchmark5y": null
     },
     {
@@ -482,6 +846,20 @@
       "benchmarkShortName": "",
       "medianCagr3y": 6.88,
       "medianCagr5y": 6.16,
+      "averages": {
+        "expenseRatio": 0.34,
+        "aumCr": 3679,
+        "pe": null,
+        "pb": null,
+        "roe": null,
+        "divYield": null,
+        "avgMarketCapCr": null,
+        "holdingsCount": 62,
+        "turnover": 182,
+        "ytm": 7.41,
+        "modDuration": 1.79,
+        "aaaSovPct": 90.1
+      },
       "beatBenchmark5y": null
     },
     {
@@ -496,6 +874,20 @@
       "benchmarkShortName": "",
       "medianCagr3y": 6.11,
       "medianCagr5y": 5.5,
+      "averages": {
+        "expenseRatio": 0.46,
+        "aumCr": 1312,
+        "pe": null,
+        "pb": null,
+        "roe": null,
+        "divYield": null,
+        "avgMarketCapCr": null,
+        "holdingsCount": 13,
+        "turnover": 328,
+        "ytm": 6.89,
+        "modDuration": 6,
+        "aaaSovPct": 83.1
+      },
       "beatBenchmark5y": null
     },
     {
@@ -510,6 +902,20 @@
       "benchmarkShortName": "",
       "medianCagr3y": 6.76,
       "medianCagr5y": 6.08,
+      "averages": {
+        "expenseRatio": 0.52,
+        "aumCr": 1365,
+        "pe": null,
+        "pb": null,
+        "roe": null,
+        "divYield": null,
+        "avgMarketCapCr": 1282,
+        "holdingsCount": 26,
+        "turnover": 471,
+        "ytm": 7.29,
+        "modDuration": 4.03,
+        "aaaSovPct": 74
+      },
       "beatBenchmark5y": null
     },
     {
@@ -524,6 +930,20 @@
       "benchmarkShortName": "",
       "medianCagr3y": 7.53,
       "medianCagr5y": 6.68,
+      "averages": {
+        "expenseRatio": 0.69,
+        "aumCr": 2103,
+        "pe": null,
+        "pb": null,
+        "roe": null,
+        "divYield": null,
+        "avgMarketCapCr": 3561,
+        "holdingsCount": 47,
+        "turnover": 119,
+        "ytm": 8.26,
+        "modDuration": 2.78,
+        "aaaSovPct": 52.8
+      },
       "beatBenchmark5y": null
     },
     {
@@ -538,6 +958,20 @@
       "benchmarkShortName": "",
       "medianCagr3y": 6.28,
       "medianCagr5y": 5.57,
+      "averages": {
+        "expenseRatio": 0.54,
+        "aumCr": 888,
+        "pe": null,
+        "pb": null,
+        "roe": null,
+        "divYield": null,
+        "avgMarketCapCr": 1447,
+        "holdingsCount": 19,
+        "turnover": 191,
+        "ytm": 7.5,
+        "modDuration": 6.34,
+        "aaaSovPct": 80.3
+      },
       "beatBenchmark5y": null
     },
     {
@@ -552,6 +986,20 @@
       "benchmarkShortName": "",
       "medianCagr3y": 8.71,
       "medianCagr5y": 7.69,
+      "averages": {
+        "expenseRatio": 0.73,
+        "aumCr": 1659,
+        "pe": null,
+        "pb": null,
+        "roe": null,
+        "divYield": null,
+        "avgMarketCapCr": 2944,
+        "holdingsCount": 41,
+        "turnover": 93,
+        "ytm": 8.79,
+        "modDuration": 1.67,
+        "aaaSovPct": 15.9
+      },
       "beatBenchmark5y": null
     },
     {
@@ -566,6 +1014,20 @@
       "benchmarkShortName": "",
       "medianCagr3y": 7.38,
       "medianCagr5y": 6.77,
+      "averages": {
+        "expenseRatio": 0.29,
+        "aumCr": 4384,
+        "pe": null,
+        "pb": null,
+        "roe": null,
+        "divYield": null,
+        "avgMarketCapCr": 253,
+        "holdingsCount": 60,
+        "turnover": 262,
+        "ytm": 7.82,
+        "modDuration": 1.4,
+        "aaaSovPct": 79.7
+      },
       "beatBenchmark5y": null
     },
     {
@@ -580,6 +1042,20 @@
       "benchmarkShortName": "Nifty 50",
       "medianCagr3y": 7.54,
       "medianCagr5y": 9.67,
+      "averages": {
+        "expenseRatio": 0.57,
+        "aumCr": 837,
+        "pe": 22.75,
+        "pb": 3.69,
+        "roe": 19.9,
+        "divYield": 1.55,
+        "avgMarketCapCr": 1752,
+        "holdingsCount": 78,
+        "turnover": 40,
+        "ytm": 7.23,
+        "modDuration": 1.54,
+        "aaaSovPct": 89
+      },
       "beatBenchmark5y": {
         "beatCount": 31,
         "totalEligible": 53,
@@ -600,6 +1076,20 @@
       "benchmarkShortName": "Nifty 50",
       "medianCagr3y": 17.43,
       "medianCagr5y": 9.89,
+      "averages": {
+        "expenseRatio": 0.66,
+        "aumCr": 801,
+        "pe": 21.09,
+        "pb": 4.53,
+        "roe": 28,
+        "divYield": 1.93,
+        "avgMarketCapCr": 55406,
+        "holdingsCount": 2,
+        "turnover": 22,
+        "ytm": 4.71,
+        "modDuration": 4.82,
+        "aaaSovPct": 98.9
+      },
       "beatBenchmark5y": {
         "beatCount": 19,
         "totalEligible": 35,
@@ -620,6 +1110,20 @@
       "benchmarkShortName": "Nifty 50",
       "medianCagr3y": 12.03,
       "medianCagr5y": 10.69,
+      "averages": {
+        "expenseRatio": 0.21,
+        "aumCr": 1331,
+        "pe": 21.3,
+        "pb": 3.27,
+        "roe": 18.46,
+        "divYield": 1.6,
+        "avgMarketCapCr": 49736,
+        "holdingsCount": 5,
+        "turnover": 53,
+        "ytm": 7.88,
+        "modDuration": 3.62,
+        "aaaSovPct": 28
+      },
       "beatBenchmark5y": {
         "beatCount": 39,
         "totalEligible": 54,
@@ -640,6 +1144,20 @@
       "benchmarkShortName": "Nifty 50",
       "medianCagr3y": 9.61,
       "medianCagr5y": 8.94,
+      "averages": {
+        "expenseRatio": 1.22,
+        "aumCr": 1451,
+        "pe": 23.44,
+        "pb": 3.33,
+        "roe": 16.45,
+        "divYield": 1.29,
+        "avgMarketCapCr": 1969,
+        "holdingsCount": 57,
+        "turnover": 45,
+        "ytm": null,
+        "modDuration": null,
+        "aaaSovPct": 40.3
+      },
       "beatBenchmark5y": {
         "beatCount": 17,
         "totalEligible": 36,

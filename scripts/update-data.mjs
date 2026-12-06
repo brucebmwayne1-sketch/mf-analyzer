@@ -607,7 +607,9 @@ function normalizeProDetails(d) {
       cap: h.categorization || '',
       cat: h.category || '',
       w: roundNum(parseCleanNumber(h.weightage), 2),
-      chg: roundNum(parseCleanNumber(h.change1M), 2)
+      chg: roundNum(parseCleanNumber(h.change1M), 2),
+      ...(h.rating ? { rating: String(h.rating).trim() } : {}),
+      ...(parseCleanNumber(h.ytmPercent) !== null ? { ytm: roundNum(parseCleanNumber(h.ytmPercent), 2) } : {})
     }))
     .filter((h) => h.name && h.w !== null && h.w > 0)
     .sort((a, b) => b.w - a.w);
@@ -617,6 +619,48 @@ function normalizeProDetails(d) {
   const mc = d.portfolio?.marketCapWeightage || {};
   const conc = d.portfolio?.concentration || {};
 
+  const rawStars = parseInt(d.morningStarRating, 10);
+  const morningStarRating = (Number.isFinite(rawStars) && rawStars >= 1 && rawStars <= 5) ? rawStars : null;
+  const rawAvgMc = parseCleanNumber(conc.averageMarketCap);
+  const avgMarketCapCr = (rawAvgMc !== null && rawAvgMc > 0) ? roundNum(rawAvgMc, 0) : null;
+
+  // Debt metrics & credit quality split
+  const ytm = roundNum(parseCleanNumber(f.yieldToMaturity), 2);
+  const modDuration = roundNum(parseCleanNumber(f.modifiedDuration), 2);
+  const avgMaturity = roundNum(parseCleanNumber(f.avgEffMaturity), 2);
+  const creditQuality = (f.avgCreditQualityName || '').trim();
+  let sovW = 0, aaaW = 0, aaW = 0, belowAaW = 0, debtRatedTotal = 0;
+  for (const h of rawHoldings) {
+    const w = parseCleanNumber(h.weightage);
+    if (!w || w <= 0) continue;
+    const cat = (h.category || '').toLowerCase();
+    const nm = (h.displayName || h.name || '').toUpperCase();
+    const rt = (h.rating || '').toUpperCase();
+    if (cat === 'equity') continue;
+    const isSov = /\b(SOV|SOVEREIGN|GOI|G-SEC|GSEC|SDL|T-BILL|TBILL|TREASURY|STATE DEVELOPMENT)\b/.test(rt + ' ' + nm) || /^\d{3}GOI\d{2,4}$/.test(nm.trim());
+    if (isSov) { sovW += w; debtRatedTotal += w; continue; }
+    if (!rt) continue;
+    debtRatedTotal += w;
+    if (/\b(AAA|A1\+|P1\+|F1\+|PR1\+|IND A1\+|CRISIL A1\+|ICRA A1\+|CARE A1\+)\b/.test(rt) || /AAA|A1\+/.test(rt)) aaaW += w;
+    else if (/AA/.test(rt)) aaW += w;
+    else belowAaW += w;
+  }
+  const hasDebtInfo = ytm !== null || modDuration !== null || Boolean(creditQuality) || debtRatedTotal >= 15;
+  const aaaSovPct = debtRatedTotal >= 15 ? roundNum(Math.min(100, sovW + aaaW), 1) : null;
+  const debtObj = hasDebtInfo ? {
+    ytm,
+    modDuration,
+    avgMaturity,
+    creditQuality,
+    aaaSovPct,
+    creditSplit: debtRatedTotal >= 15 ? {
+      sov: roundNum(sovW, 1),
+      aaa: roundNum(aaaW, 1),
+      aa: roundNum(aaW, 1),
+      other: roundNum(belowAaW, 1)
+    } : null
+  } : null;
+
   return {
     summary: {
       expenseRatio,
@@ -624,6 +668,14 @@ function normalizeProDetails(d) {
       turnover: roundNum(parseCleanNumber(d.portfolioTurnover), 1),
       pe: roundNum(parseCleanNumber(f.pe), 2),
       pb: roundNum(parseCleanNumber(f.pb), 2),
+      roe: roundNum(parseCleanNumber(f.roe), 2),
+      divYield: roundNum(parseCleanNumber(f.dividendYield), 2),
+      morningStarRating,
+      avgMarketCapCr,
+      ytm,
+      modDuration,
+      creditQuality,
+      aaaSovPct,
       fundManager: managerShort,
       holdingsCount: conc.numberOfHoldings ?? (holdings.length || null),
       fundHouse: d.fundHouse || d.companyName || ''
@@ -633,6 +685,7 @@ function normalizeProDetails(d) {
       expenseRatio,
       expenseRatioAsOf: d.expenseRatioAsOf || '',
       aumCr,
+      morningStarRating,
       turnover: roundNum(parseCleanNumber(d.portfolioTurnover), 1),
       exitLoad: d.exitLoadMessage || '',
       riskLevel: d.schemeRisk || '',
@@ -649,8 +702,10 @@ function normalizeProDetails(d) {
         catPb: roundNum(parseCleanNumber(f.categoryAveragePb), 2),
         roe: roundNum(parseCleanNumber(f.roe), 2),
         catRoe: roundNum(parseCleanNumber(f.categoryAverageRoe), 2),
-        divYield: roundNum(parseCleanNumber(f.dividendYield), 2)
+        divYield: roundNum(parseCleanNumber(f.dividendYield), 2),
+        catDivYield: roundNum(parseCleanNumber(f.categoryAverageDividendYield), 2)
       },
+      ...(debtObj ? { debt: debtObj } : {}),
       assetAllocation: {
         equity: roundNum(parseCleanNumber(aa.equityAllocation), 2),
         debt: roundNum(parseCleanNumber(aa.debtAllocation), 2),
@@ -665,6 +720,7 @@ function normalizeProDetails(d) {
       },
       concentration: {
         count: conc.numberOfHoldings ?? (holdings.length || null),
+        avgMarketCapCr,
         top5: roundNum(parseCleanNumber(conc.top5StocksWeight), 2),
         top10: roundNum(parseCleanNumber(conc.top10StocksWeight), 2),
         top3Sectors: roundNum(parseCleanNumber(conc.top3SectorWeight), 2)
@@ -692,6 +748,14 @@ async function readLocalPortfolio(isin) {
         turnover: p.turnover ?? null,
         pe: p.fundamentals?.pe ?? null,
         pb: p.fundamentals?.pb ?? null,
+        roe: p.fundamentals?.roe ?? null,
+        divYield: p.fundamentals?.divYield ?? null,
+        morningStarRating: p.morningStarRating ?? null,
+        avgMarketCapCr: p.concentration?.avgMarketCapCr ?? null,
+        ytm: p.debt?.ytm ?? null,
+        modDuration: p.debt?.modDuration ?? null,
+        creditQuality: p.debt?.creditQuality || '',
+        aaaSovPct: p.debt?.aaaSovPct ?? null,
         fundManager: managerShort,
         leadManager: leadMgr,
         leadManagerSince: details[0]?.since || '',
@@ -965,9 +1029,10 @@ async function main() {
   const args = process.argv.slice(2);
   const fromCache = args.includes('--from-cache');
   const syncMissing = args.includes('--sync-missing');
-  const enrichPro = args.includes('--enrich-pro') || syncMissing || (!fromCache && Boolean(FINAPI_API_KEY));
-  const enrichManagers = args.includes('--enrich-managers') || args.includes('--enrich-groww') || enrichPro;
-  const skipExistingPortfolios = args.includes('--skip-existing') || syncMissing;
+  const refreshProFields = args.includes('--refresh-pro-fields');
+  const enrichPro = args.includes('--enrich-pro') || syncMissing || refreshProFields || (!fromCache && Boolean(FINAPI_API_KEY));
+  const enrichManagers = !refreshProFields && (args.includes('--enrich-managers') || args.includes('--enrich-groww') || enrichPro);
+  const skipExistingPortfolios = !refreshProFields && (args.includes('--skip-existing') || syncMissing);
   const onlyIdx = args.indexOf('--only');
   const onlyFilter = onlyIdx !== -1 ? (args[onlyIdx + 1] || '').toLowerCase() : null;
 
@@ -975,7 +1040,7 @@ async function main() {
   await fs.mkdir(NAVS_DIR, { recursive: true });
   await fs.mkdir(PORTFOLIOS_DIR, { recursive: true });
 
-  console.log(`Mode: NAVs=${syncMissing ? 'cache+fetch-missing' : (fromCache ? 'cache' : 'live')}, ProDetails=${enrichPro && FINAPI_API_KEY ? (skipExistingPortfolios ? 'cache+fetch-missing' : 'live') : 'local cache'}, GrowwExtras=${enrichManagers ? 'live (tenure+logos+arb)' : 'cache'}`);
+  console.log(`Mode: NAVs=${(fromCache || refreshProFields) ? 'cache' : (syncMissing ? 'cache+fetch-missing' : 'live')}, ProDetails=${refreshProFields ? 'merge-new-fields' : (enrichPro && FINAPI_API_KEY ? (skipExistingPortfolios ? 'cache+fetch-missing' : 'live') : 'local cache')}, GrowwExtras=${enrichManagers ? 'live (tenure+logos+arb)' : 'cache'}`);
 
   const today = new Date();
   const endDateStr = today.toISOString().split('T')[0];
@@ -989,7 +1054,7 @@ async function main() {
   const dateCutoffs = { y3: makeCutoff(3), y5: makeCutoff(5), y7: makeCutoff(7) };
 
   const growwIndex = (enrichManagers || syncMissing) ? await fetchGrowwSearchIndex() : { bySchemeCode: new Map(), byNormName: new Map(), directGrowthCodes: new Set() };
-  const liveAmfi = (fromCache && !syncMissing && !enrichManagers)
+  const liveAmfi = ((fromCache || refreshProFields) && !syncMissing && !enrichManagers)
     ? { metaMap: new Map(), categoriesMap: null }
     : await fetchAmfiLiveCatalogAndMeta(growwIndex.directGrowthCodes);
   const amfiMetaMap = liveAmfi.metaMap;
@@ -1009,14 +1074,14 @@ async function main() {
   async function getNavHistory(isin) {
     if (navMemoryCache.has(isin)) return navMemoryCache.get(isin);
     let navs = null;
-    if (fromCache || syncMissing) {
+    if (fromCache || syncMissing || refreshProFields) {
       navs = await readLocalCachedNav(isin);
       if (navs) {
         navCacheHits++;
         navMemoryCache.set(isin, navs);
         return navs;
       }
-      if (fromCache && !syncMissing) {
+      if ((fromCache || refreshProFields) && !syncMissing) {
         failedNavs++;
         navMemoryCache.set(isin, null);
         return null;
@@ -1040,11 +1105,51 @@ async function main() {
     let pro = null;
     let portfolioDirty = false;
     let fetchedLivePro = false;
-    if (skipExistingPortfolios) {
+    if (refreshProFields && FINAPI_API_KEY) {
+      const existing = await readLocalPortfolio(isin);
+      const fresh = await fetchProDetails(isin);
+      if (fresh && existing?.portfolio) {
+        proLiveHits++;
+        fetchedLivePro = true;
+        const p = existing.portfolio;
+        const fp = fresh.portfolio;
+        p.morningStarRating = fp.morningStarRating;
+        p.officialBenchmark = fp.officialBenchmark || p.officialBenchmark || '';
+        p.fundamentals = { ...(p.fundamentals || {}), ...(fp.fundamentals || {}) };
+        p.concentration = { ...(p.concentration || {}), avgMarketCapCr: fp.concentration?.avgMarketCapCr ?? null };
+        if (fp.debt) p.debt = fp.debt;
+        if (isDebtOrArbitrage && Array.isArray(fp.holdings) && fp.holdings.length) {
+          p.holdings = fp.holdings;
+        }
+        portfolioDirty = true;
+        pro = {
+          summary: {
+            ...existing.summary,
+            morningStarRating: p.morningStarRating ?? null,
+            roe: p.fundamentals?.roe ?? null,
+            divYield: p.fundamentals?.divYield ?? null,
+            avgMarketCapCr: p.concentration?.avgMarketCapCr ?? null,
+            ytm: p.debt?.ytm ?? null,
+            modDuration: p.debt?.modDuration ?? null,
+            creditQuality: p.debt?.creditQuality || '',
+            aaaSovPct: p.debt?.aaaSovPct ?? null
+          },
+          portfolio: p
+        };
+      } else if (fresh) {
+        proLiveHits++;
+        fetchedLivePro = true;
+        portfolioDirty = true;
+        pro = fresh;
+      } else if (existing) {
+        proCacheHits++;
+        pro = existing;
+      }
+    } else if (skipExistingPortfolios) {
       pro = await readLocalPortfolio(isin);
       if (pro) proCacheHits++;
     }
-    if (!pro && enrichPro && FINAPI_API_KEY) {
+    if (!pro && !refreshProFields && enrichPro && FINAPI_API_KEY) {
       pro = await fetchProDetails(isin);
       if (pro) {
         proLiveHits++;
@@ -1242,6 +1347,14 @@ async function main() {
             turnover: pro?.summary.turnover ?? null,
             pe: pro?.summary.pe ?? null,
             pb: pro?.summary.pb ?? null,
+            roe: pro?.summary.roe ?? null,
+            divYield: pro?.summary.divYield ?? null,
+            morningStarRating: pro?.summary.morningStarRating ?? null,
+            avgMarketCapCr: pro?.summary.avgMarketCapCr ?? null,
+            ytm: pro?.summary.ytm ?? null,
+            modDuration: pro?.summary.modDuration ?? null,
+            creditQuality: pro?.summary.creditQuality || '',
+            aaaSovPct: pro?.summary.aaaSovPct ?? null,
             fundManager: pro?.summary.fundManager || '',
             leadManager: pro?.summary.leadManager || '',
             leadManagerSince: pro?.summary.leadManagerSince || '',
@@ -1262,6 +1375,25 @@ async function main() {
 
     computeRanks(results);
     const medians = computeMedians(results);
+    const avgField = (key, dec = 2) => {
+      const vals = results.map((r) => r[key]).filter((v) => v !== null && v !== undefined && Number.isFinite(v) && (key !== 'avgMarketCapCr' || v > 0));
+      if (!vals.length) return null;
+      return roundNum(vals.reduce((a, b) => a + b, 0) / vals.length, dec);
+    };
+    const averages = {
+      expenseRatio: avgField('expenseRatio', 2),
+      aumCr: avgField('aumCr', 0),
+      pe: avgField('pe', 2),
+      pb: avgField('pb', 2),
+      roe: avgField('roe', 2),
+      divYield: avgField('divYield', 2),
+      avgMarketCapCr: avgField('avgMarketCapCr', 0),
+      holdingsCount: avgField('holdingsCount', 0),
+      turnover: avgField('turnover', 0),
+      ytm: avgField('ytm', 2),
+      modDuration: avgField('modDuration', 2),
+      aaaSovPct: avgField('aaaSovPct', 1)
+    };
 
     const benchCagr5y = benchMetrics?.cagr5y ?? null;
     let beatBenchmark5y = null;
@@ -1292,6 +1424,7 @@ async function main() {
       beatBenchmark5y,
       fundCount: results.length,
       medians,
+      averages,
       funds: results
     };
 
@@ -1309,6 +1442,7 @@ async function main() {
       benchmarkShortName: benchmark?.shortName || '',
       medianCagr3y: medians.cagr3y,
       medianCagr5y: medians.cagr5y,
+      averages,
       beatBenchmark5y
     };
     manifestCategories.push(entry);
