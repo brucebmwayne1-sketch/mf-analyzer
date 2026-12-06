@@ -1946,8 +1946,9 @@
                 <div class="grid grid-cols-1 ${available.length > 1 ? 'xl:grid-cols-2' : ''} gap-6">
                     ${available.map(({ fund, p }) => {
                         const mc = p.marketCap || {};
-                        const hasMc = Boolean(mc.large || mc.mid || mc.small || mc.other);
-                        const isDebtFund = Boolean(p.debt && (p.debt.ytm !== null || p.debt.aaaSovPct !== null) && !hasMc);
+                        const hasEquityMc = Boolean(mc.large || mc.mid || mc.small);
+                        const hasMc = hasEquityMc || Boolean(mc.other);
+                        const isDebtFund = Boolean(p.debt && (p.debt.ytm !== null || p.debt.aaaSovPct !== null) && !hasEquityMc);
                         const cs = p.debt?.creditSplit || null;
                         const allHoldings = p.holdings || [];
                         const showAll = expandedHoldings.has(fund.isin);
