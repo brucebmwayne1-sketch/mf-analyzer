@@ -215,11 +215,17 @@
                     <div id="screener-beat-pill" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-brand-500/10 border border-brand-500/20 text-xs font-semibold text-brand-700 dark:text-brand-400 w-fit tabular-nums"></div>
                 </div>
 
-                <!-- Sleek Compact Bar: 4 Benchmarks + Column Toggles + Risk Window (3Y/5Y/7Y) -->
-                <div class="bg-cardLight dark:bg-cardDark rounded-xl border border-zinc-200 dark:border-white/10 px-4 py-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-                    <!-- 4 Benchmarks (Pinned to top when ticked) -->
-                    <div id="screener-benchmark-bar" class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mr-1">Benchmarks:</span>
+                <!-- Sleek Compact Bar: Quick Filters + Benchmarks + Column Toggles -->
+                <div class="bg-cardLight dark:bg-cardDark rounded-xl border border-zinc-200 dark:border-white/10 px-4 py-3 flex flex-col gap-2.5">
+                    <!-- Quick Presets + 4 Benchmarks -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-2.5 border-b border-zinc-100 dark:border-white/5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mr-0.5">Quick Filters:</span>
+                            <div id="quick-filter-chips" class="flex items-center gap-1.5 flex-wrap"></div>
+                        </div>
+                        <div id="screener-benchmark-bar" class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mr-1">Benchmarks:</span>
+                        </div>
                     </div>
 
                     <!-- Compact Column Toggles -->
@@ -675,13 +681,15 @@
         let screenerCheckedFunds = new Map();
         let screenerSort = { col: 'cagr5y', asc: false };
         let screenerSearchQuery = '';
-        let activeMetricFilters = {}; // metricId -> '25' | '50' | '75'
+        let activeMetricFilters = {}; // toggleId -> true (e.g. 'above3y', 'above5y', 'above7y', 'beatBench70', 'lowerFall3y', 'lowerFee')
+        let modalDraftToggles = {};
         let minTenureFilter = 0; // minimum maxManagerTenureYrs (0 = Any)
         let minRatingFilter = 0; // minimum Morningstar rating (0 = Any, 1..5)
         let minAumFilter = 0; // minimum AUM in Cr (0 = Any)
         let minReturnScoreFilter = 0;
         let minSafetyScoreFilter = 0;
         let minManagerScoreFilter = 0;
+        let activeQuickPreset = null; // 'allRounders' | 'defensive' | 'veteran' | null
         let isRestoringRoute = false;
 
         // Decluttered column toggles + 3Y default horizon
@@ -690,7 +698,7 @@
             returnScore: true,
             safetyScore: true,
             managerScore: false,
-            morningstar: true,
+            morningstar: false,
             consistency: false,
             maxDd: true,
             expenseRatio: true,
@@ -1519,19 +1527,77 @@
             renderScreenerTable();
         }
 
-        function buildFilterModalControls() {
-            const filterable = [
-                { id: 'cagr1y', label: '1Y Return', tip: 'Filter by last 1-year return percentile within this category.' },
-                { id: 'cagr3y', label: '3Y Return', tip: 'Filter by 3-year annualized return (CAGR) within this category.' },
-                { id: 'cagr5y', label: '5Y Return', tip: 'Filter by 5-year annualized return (CAGR) within this category.' },
-                { id: 'cagr7y', label: '7Y Return', tip: 'Filter by 7-year annualized return (CAGR) within this category.' },
-                { id: 'cagr10y', label: '10Y Return', tip: 'Filter by 10-year annualized return (CAGR) within this category.' },
-                { id: 'consistency3y', label: '3Y Consistency', tip: 'How often the fund beat its benchmark across all 3-year rolling periods. Top 25% = most consistent beaters.' },
-                { id: 'consistency5y', label: '5Y Consistency', tip: 'How often the fund beat its benchmark across all 5-year rolling periods. Top 25% = most consistent beaters.' },
-                { id: 'maxDd3y', label: '3Y Worst Fall (Max DD)', tip: 'Largest peak-to-trough fall over the last 3 years. Top 25% = funds that fell the LEAST.' },
-                { id: 'maxDd5y', label: '5Y Worst Fall (Max DD)', tip: 'Largest peak-to-trough fall over the last 5 years. Top 25% = funds that fell the LEAST.' },
-                { id: 'expenseRatio', label: 'Expense Ratio (Lowest)', tip: 'Yearly fund management fee. Top 25% = cheapest funds in this category.' }
+        function renderQuickFilterChips() {
+            const wrap = gid('quick-filter-chips');
+            if (!wrap) return;
+            const presets = [
+                { id: 'allRounders', label: '★ All-Rounders', tip: 'Strong on both Return Score (70+) and Safety Score (70+).' },
+                { id: 'defensive', label: 'Calm & Defensive', tip: 'Safety Score 75+ — historically smaller falls and calmer recoveries.' },
+                { id: 'veteran', label: 'Veteran-Led', tip: 'FM Reliability 75+ — same fund manager running the fund for 5+ years.' }
             ];
+            const hasAny = getActiveFilterCount() > 0;
+            wrap.innerHTML = presets.map(p => {
+                const on = activeQuickPreset === p.id;
+                return `<button type="button" onclick="toggleQuickPreset('${p.id}')" class="info-tooltip px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border ${on ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : 'bg-emerald-50/60 dark:bg-emerald-950/25 border-emerald-300/60 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/45'}" data-tooltip="${p.tip}">${p.label}</button>`;
+            }).join('') + (hasAny ? `<button type="button" onclick="resetScreenerFilters()" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors">Clear filters ×</button>` : '');
+        }
+
+        function toggleQuickPreset(id) {
+            if (activeQuickPreset === id) {
+                activeQuickPreset = null;
+                minReturnScoreFilter = 0;
+                minSafetyScoreFilter = 0;
+                minManagerScoreFilter = 0;
+            } else {
+                activeQuickPreset = id;
+                activeMetricFilters = {};
+                minTenureFilter = 0;
+                minRatingFilter = 0;
+                minAumFilter = 0;
+                minReturnScoreFilter = id === 'allRounders' ? 70 : 0;
+                minSafetyScoreFilter = id === 'allRounders' ? 70 : (id === 'defensive' ? 75 : 0);
+                minManagerScoreFilter = id === 'veteran' ? 75 : 0;
+            }
+            updateFilterBadge();
+            renderQuickFilterChips();
+            renderScreenerTable();
+        }
+
+        function getActiveFilterCount() {
+            return Object.values(activeMetricFilters).filter(Boolean).length
+                + (minTenureFilter > 0 ? 1 : 0) + (minRatingFilter > 0 ? 1 : 0) + (minAumFilter > 0 ? 1 : 0)
+                + (minReturnScoreFilter > 0 ? 1 : 0) + (minSafetyScoreFilter > 0 ? 1 : 0) + (minManagerScoreFilter > 0 ? 1 : 0);
+        }
+
+        function toggleDraftFilterPill(id) {
+            modalDraftToggles[id] = !modalDraftToggles[id];
+            const btn = document.querySelector(`[data-toggle-filter="${id}"]`);
+            if (btn) {
+                const on = !!modalDraftToggles[id];
+                btn.className = `info-tooltip px-3 py-2 rounded-xl text-xs font-semibold transition-all border flex items-center justify-between gap-2 text-left ${on ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:border-emerald-400/60'}`;
+                const chk = btn.querySelector('.pill-check');
+                if (chk) chk.textContent = on ? '✓' : '+';
+            }
+        }
+
+        function buildFilterModalControls() {
+            modalDraftToggles = { ...activeMetricFilters };
+            const isDebtCat = currentCategoryPayload?.group === 'Debt';
+            const avg3 = getCategoryAverage(screenerFunds, 'cagr3y');
+            const avg5 = getCategoryAverage(screenerFunds, 'cagr5y');
+            const avg7 = getCategoryAverage(screenerFunds, 'cagr7y');
+            const avgDd3 = getCategoryAverage(screenerFunds, 'maxDd3y');
+            const avgFee = getCategoryAverage(screenerFunds, 'expenseRatio');
+
+            const quickToggles = [
+                { id: 'above3y', label: 'Above 3Y Avg', sub: avg3 !== null ? `≥ ${avg3.toFixed(1)}%` : '', tip: `Show only funds that beat the category 3-year average return${avg3 !== null ? ` (${avg3.toFixed(2)}%)` : ''}.` },
+                { id: 'above5y', label: 'Above 5Y Avg', sub: avg5 !== null ? `≥ ${avg5.toFixed(1)}%` : '', tip: `Show only funds that beat the category 5-year average return${avg5 !== null ? ` (${avg5.toFixed(2)}%)` : ''}.` },
+                { id: 'above7y', label: 'Above 7Y Avg', sub: avg7 !== null ? `≥ ${avg7.toFixed(1)}%` : '', tip: `Show only funds that beat the category 7-year average return${avg7 !== null ? ` (${avg7.toFixed(2)}%)` : ''}.` },
+                ...(!isDebtCat ? [{ id: 'beatBench70', label: 'Beat Benchmark 70%+ (5Y)', sub: 'Consistent', tip: 'Funds that beat their category benchmark in at least 70% of all 5-year rolling periods.' }] : []),
+                { id: 'lowerFall3y', label: 'Smaller Fall than Avg (3Y)', sub: avgDd3 !== null ? `≤ ${avgDd3.toFixed(1)}%` : '', tip: `Funds whose 3-year Worst Fall was smaller than the category average${avgDd3 !== null ? ` (${avgDd3.toFixed(2)}%)` : ''}.` },
+                { id: 'lowerFee', label: 'Lower Fee than Avg', sub: avgFee !== null ? `≤ ${avgFee.toFixed(2)}%` : '', tip: `Cheaper funds with an Expense Ratio below the category average${avgFee !== null ? ` (${avgFee.toFixed(2)}%)` : ''}.` }
+            ];
+
             const tenureOpts = [
                 { v: 0, l: 'Any tenure' },
                 { v: 1, l: '1+ Years' },
@@ -1571,7 +1637,9 @@
             ];
             const mkInfo = (tip) => `<span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="${tip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>`;
             const starBadge = `<svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`;
-            const topFiltersHtml = `
+
+            gid('filter-modal-body').innerHTML = `
+                <!-- 1. Highlighted FundPulse Scores -->
                 <div class="sm:col-span-2 p-3.5 rounded-2xl bg-emerald-50/75 dark:bg-emerald-950/25 border border-emerald-300/70 dark:border-emerald-700/50 flex flex-col gap-3">
                     <div class="flex items-center justify-between gap-2">
                         <div class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-800 dark:text-emerald-300 tracking-tight">
@@ -1584,7 +1652,7 @@
                         <div class="flex flex-col gap-1">
                             <div class="flex items-center gap-1">
                                 <label class="text-[11px] font-bold text-emerald-900 dark:text-emerald-200">★ Return Score</label>
-                                ${mkInfo('Scores the fund out of 100 based on past multi-year returns and consistency in beating its benchmark.')}
+                                ${mkInfo('Scores the fund out of 100 based on multi-year returns and consistency in beating its benchmark.')}
                             </div>
                             <select id="filter-min-ret-score" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-300/70 dark:border-emerald-700/60 text-zinc-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
                                 ${scoreOpts.map(o => `<option value="${o.v}" ${minReturnScoreFilter === o.v ? 'selected' : ''}>${o.l}</option>`).join('')}
@@ -1593,7 +1661,7 @@
                         <div class="flex flex-col gap-1">
                             <div class="flex items-center gap-1">
                                 <label class="text-[11px] font-bold text-emerald-900 dark:text-emerald-200">★ Safety Score</label>
-                                ${mkInfo('Scores the fund out of 100 based on crash protection and risk metrics. Higher = historically smaller falls.')}
+                                ${mkInfo('Scores the fund out of 100 purely on crash protection (Worst Fall & Ulcer). Higher = calmer ride.')}
                             </div>
                             <select id="filter-min-saf-score" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-300/70 dark:border-emerald-700/60 text-zinc-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
                                 ${scoreOpts.map(o => `<option value="${o.v}" ${minSafetyScoreFilter === o.v ? 'selected' : ''}>${o.l}</option>`).join('')}
@@ -1610,16 +1678,26 @@
                         </div>
                     </div>
                 </div>
-                <div class="flex flex-col gap-1.5 pb-3 border-b border-zinc-200 dark:border-white/10">
-                    <div class="flex items-center gap-1.5">
-                        <label class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Morningstar Rating</label>
-                        ${mkInfo('Independent Morningstar Star Rating (1 to 5 stars). More stars reflect stronger historical risk-adjusted performance.')}
+
+                <!-- 2. Simple Plain-English Beat Category Average Toggles -->
+                <div class="sm:col-span-2 flex flex-col gap-2.5 pb-3.5 border-b border-zinc-200 dark:border-white/10">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-zinc-800 dark:text-zinc-200">Simple Filters (Click to toggle)</span>
+                        <span class="text-[11px] text-zinc-400">Compared to category average</span>
                     </div>
-                    <select id="filter-min-rating" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/50">
-                        ${ratingOpts.map(o => `<option value="${o.v}" ${minRatingFilter === o.v ? 'selected' : ''}>${o.l}</option>`).join('')}
-                    </select>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${quickToggles.map(t => {
+                            const on = !!modalDraftToggles[t.id];
+                            return `<button type="button" data-toggle-filter="${t.id}" onclick="toggleDraftFilterPill('${t.id}')" data-tooltip="${t.tip}" class="info-tooltip px-3 py-2 rounded-xl text-xs font-semibold transition-all border flex items-center justify-between gap-2 text-left ${on ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:border-emerald-400/60'}">
+                                <span class="truncate">${t.label}${t.sub ? ` <span class="opacity-70 font-medium text-[11px]">(${t.sub})</span>` : ''}</span>
+                                <span class="pill-check font-bold text-xs shrink-0">${on ? '✓' : '+'}</span>
+                            </button>`;
+                        }).join('')}
+                    </div>
                 </div>
-                <div class="flex flex-col gap-1.5 pb-3 border-b border-zinc-200 dark:border-white/10">
+
+                <!-- 3. Clean Basics Dropdowns -->
+                <div class="flex flex-col gap-1.5">
                     <div class="flex items-center gap-1.5">
                         <label class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Min AUM (Fund Size)</label>
                         ${mkInfo('Minimum total money managed by the fund (Assets Under Management in ₹ Crores).')}
@@ -1628,7 +1706,7 @@
                         ${aumOpts.map(o => `<option value="${o.v}" ${minAumFilter === o.v ? 'selected' : ''}>${o.l}</option>`).join('')}
                     </select>
                 </div>
-                <div class="flex flex-col gap-1.5 pb-3 border-b border-zinc-200 dark:border-white/10 sm:col-span-2">
+                <div class="flex flex-col gap-1.5">
                     <div class="flex items-center gap-1.5">
                         <label class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Min Fund Manager Tenure</label>
                         ${mkInfo('Filters funds where the longest-serving active fund manager has managed the scheme for at least this many years.')}
@@ -1637,24 +1715,16 @@
                         ${tenureOpts.map(o => `<option value="${o.v}" ${minTenureFilter === o.v ? 'selected' : ''}>${o.l}</option>`).join('')}
                     </select>
                 </div>
-            `;
-            gid('filter-modal-body').innerHTML = topFiltersHtml + filterable.map(m => {
-                const cur = activeMetricFilters[m.id] || 'All';
-                return `
-                    <div class="flex flex-col gap-1.5">
-                        <div class="flex items-center gap-1.5">
-                            <label class="text-xs font-semibold text-zinc-600 dark:text-zinc-400">${m.label}</label>
-                            ${mkInfo(m.tip)}
-                        </div>
-                        <select class="metric-filter w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/50" data-metric="${m.id}">
-                            <option value="All" ${cur === 'All' ? 'selected' : ''}>All</option>
-                            <option value="25" ${cur === '25' ? 'selected' : ''}>Top 25%</option>
-                            <option value="50" ${cur === '50' ? 'selected' : ''}>Top 50%</option>
-                            <option value="75" ${cur === '75' ? 'selected' : ''}>Top 75%</option>
-                        </select>
+                <div class="flex flex-col gap-1.5 sm:col-span-2">
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Morningstar Rating</label>
+                        ${mkInfo('Independent Morningstar Star Rating (1 to 5 stars). More stars reflect stronger historical risk-adjusted performance.')}
                     </div>
-                `;
-            }).join('');
+                    <select id="filter-min-rating" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/50">
+                        ${ratingOpts.map(o => `<option value="${o.v}" ${minRatingFilter === o.v ? 'selected' : ''}>${o.l}</option>`).join('')}
+                    </select>
+                </div>
+            `;
         }
 
         function openFilterModal() {
@@ -1667,15 +1737,14 @@
             gid('filter-modal').classList.remove('flex');
         }
         function updateFilterBadge() {
-            const cnt = Object.values(activeMetricFilters).filter(v => v && v !== 'All').length
-                + (minTenureFilter > 0 ? 1 : 0) + (minRatingFilter > 0 ? 1 : 0) + (minAumFilter > 0 ? 1 : 0)
-                + (minReturnScoreFilter > 0 ? 1 : 0) + (minSafetyScoreFilter > 0 ? 1 : 0) + (minManagerScoreFilter > 0 ? 1 : 0);
+            const cnt = getActiveFilterCount();
             gid('filter-btn-label').textContent = cnt > 0 ? `Filters (${cnt})` : 'Filters';
         }
         function applyScreenerFilters() {
+            activeQuickPreset = null;
             activeMetricFilters = {};
-            document.querySelectorAll('.metric-filter').forEach(s => {
-                if (s.value !== 'All') activeMetricFilters[s.dataset.metric] = s.value;
+            Object.entries(modalDraftToggles).forEach(([k, v]) => {
+                if (v) activeMetricFilters[k] = true;
             });
             minTenureFilter = parseFloat(gid('filter-min-tenure')?.value || '0') || 0;
             minRatingFilter = parseInt(gid('filter-min-rating')?.value || '0', 10) || 0;
@@ -1685,10 +1754,13 @@
             minManagerScoreFilter = parseInt(gid('filter-min-fm-score')?.value || '0', 10) || 0;
             closeFilterModal();
             updateFilterBadge();
+            renderQuickFilterChips();
             renderScreenerTable();
         }
         function resetScreenerFilters() {
+            activeQuickPreset = null;
             activeMetricFilters = {};
+            modalDraftToggles = {};
             minTenureFilter = 0;
             minRatingFilter = 0;
             minAumFilter = 0;
@@ -1697,6 +1769,7 @@
             minManagerScoreFilter = 0;
             closeFilterModal();
             updateFilterBadge();
+            renderQuickFilterChips();
             renderScreenerTable();
         }
 
@@ -1745,7 +1818,9 @@
         async function loadCategory(slug, opts = {}) {
             if (!slug) return;
             gid('category-select').value = slug;
+            activeQuickPreset = null;
             activeMetricFilters = {};
+            modalDraftToggles = {};
             minTenureFilter = 0;
             minRatingFilter = 0;
             minAumFilter = 0;
@@ -1754,6 +1829,7 @@
             minManagerScoreFilter = 0;
             screenerSort = { col: 'cagr5y', asc: false };
             updateFilterBadge();
+            renderQuickFilterChips();
             screenerSearchQuery = '';
             if (gid('screener-search')) gid('screener-search').value = '';
 
@@ -1835,15 +1911,29 @@
             if (minManagerScoreFilter > 0) {
                 list = list.filter(f => f.managerScore !== null && f.managerScore !== undefined && f.managerScore >= minManagerScoreFilter);
             }
-            Object.entries(activeMetricFilters).forEach(([metric, val]) => {
-                if (val && val !== 'All') {
-                    const pct = parseInt(val, 10) / 100;
-                    list = list.filter(f => {
-                        const r = f.ranks?.[metric];
-                        return r && (r.rank / r.total) <= pct;
-                    });
-                }
-            });
+            if (activeMetricFilters.above3y) {
+                const avg = getCategoryAverage(screenerFunds, 'cagr3y');
+                if (avg !== null) list = list.filter(f => f.cagr3y !== null && f.cagr3y !== undefined && f.cagr3y >= avg);
+            }
+            if (activeMetricFilters.above5y) {
+                const avg = getCategoryAverage(screenerFunds, 'cagr5y');
+                if (avg !== null) list = list.filter(f => f.cagr5y !== null && f.cagr5y !== undefined && f.cagr5y >= avg);
+            }
+            if (activeMetricFilters.above7y) {
+                const avg = getCategoryAverage(screenerFunds, 'cagr7y');
+                if (avg !== null) list = list.filter(f => f.cagr7y !== null && f.cagr7y !== undefined && f.cagr7y >= avg);
+            }
+            if (activeMetricFilters.beatBench70) {
+                list = list.filter(f => f.consistency5y !== null && f.consistency5y !== undefined && f.consistency5y >= 70);
+            }
+            if (activeMetricFilters.lowerFall3y) {
+                const avg = getCategoryAverage(screenerFunds, 'maxDd3y');
+                if (avg !== null) list = list.filter(f => f.maxDd3y !== null && f.maxDd3y !== undefined && f.maxDd3y <= avg);
+            }
+            if (activeMetricFilters.lowerFee) {
+                const avg = getCategoryAverage(screenerFunds, 'expenseRatio');
+                if (avg !== null) list = list.filter(f => f.expenseRatio !== null && f.expenseRatio !== undefined && f.expenseRatio <= avg);
+            }
             return list;
         }
 
