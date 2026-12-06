@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T04:59:14.698Z",
+  "updatedAt": "2026-12-06T05:10:47.488Z",
   "dataSource": "AMFI Public NAV Disclosures + FinAPI Pro Portfolio Data",
   "totalCategories": 37,
   "totalFunds": 1766,
@@ -648,7 +648,7 @@
       "benchmarkIsin": null,
       "benchmarkName": "",
       "benchmarkShortName": "",
-      "medianCagr3y": 6.88,
+      "medianCagr3y": 6.89,
       "medianCagr5y": 6.47,
       "averages": {
         "expenseRatio": 0.15,
@@ -677,7 +677,7 @@
       "benchmarkName": "",
       "benchmarkShortName": "",
       "medianCagr3y": 5.97,
-      "medianCagr5y": 5.82,
+      "medianCagr5y": 5.81,
       "averages": {
         "expenseRatio": 0.12,
         "aumCr": 2933,

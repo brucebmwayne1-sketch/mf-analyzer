@@ -1203,12 +1203,39 @@ async function main() {
   const proMemoryCache = new Map();
   let finApiNavHits = 0, mfApiFallbacks = 0, navCacheHits = 0, proLiveHits = 0, proCacheHits = 0, mgrTenureHits = 0, mgrFallbackHits = 0, arbCleanedFunds = 0, failedNavs = 0;
 
+  function normalizeFaceValueSplits(sortedNavs) {
+    if (!sortedNavs || sortedNavs.length < 2) return false;
+    let adjusted = false;
+    // Scan from newest back to oldest so today's actual AMFI NAV stays unchanged
+    for (let i = sortedNavs.length - 1; i >= 1; i--) {
+      const prev = sortedNavs[i - 1].nav;
+      const curr = sortedNavs[i].nav;
+      if (!prev || !curr) continue;
+      const ratio = prev / curr;
+      let factor = null;
+      if (ratio >= 9.5 && ratio <= 10.5) factor = 0.1;
+      else if (ratio >= 95 && ratio <= 105) factor = 0.01;
+      else if (ratio >= 0.095 && ratio <= 0.105) factor = 10;
+      else if (ratio >= 0.0095 && ratio <= 0.0105) factor = 100;
+      if (factor !== null) {
+        for (let j = 0; j < i; j++) {
+          sortedNavs[j].nav = roundNum(sortedNavs[j].nav * factor, 4);
+        }
+        adjusted = true;
+      }
+    }
+    return adjusted;
+  }
+
   async function getNavHistory(isin) {
     if (navMemoryCache.has(isin)) return navMemoryCache.get(isin);
     let navs = null;
     if (fromCache || syncMissing || refreshProFields) {
       navs = await readLocalCachedNav(isin);
       if (navs) {
+        if (normalizeFaceValueSplits(navs)) {
+          await writeCompactNavFile(isin, navs);
+        }
         navCacheHits++;
         navMemoryCache.set(isin, navs);
         return navs;
@@ -1227,7 +1254,10 @@ async function main() {
       if (navs && navs.length > 0) mfApiFallbacks++;
       else failedNavs++;
     }
-    if (navs && navs.length > 0) await writeCompactNavFile(isin, navs);
+    if (navs && navs.length > 0) {
+      normalizeFaceValueSplits(navs);
+      await writeCompactNavFile(isin, navs);
+    }
     navMemoryCache.set(isin, navs);
     return navs;
   }
