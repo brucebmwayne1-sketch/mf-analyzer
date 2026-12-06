@@ -1066,7 +1066,7 @@ function enrichCategoryScoresAndStyle(funds, catMeta, portfolioMap) {
         const temperament = tempScore !== null ? (tempScore >= 67 ? 'Defensive' : (tempScore <= 33 ? 'Aggressive' : 'Balanced')) : null;
         const quality = (f.roe !== null && catRoeP70 !== null) ? (f.roe >= catRoeP70 ? 'High Quality' : 'Standard') : null;
         const turnoverStyle = f.turnover !== null ? (f.turnover < 30 ? 'Buy & Hold' : (f.turnover > 100 ? 'Active Churn' : 'Moderate')) : null;
-        const conviction = f.holdingsCount !== null ? (f.holdingsCount <= 35 ? 'Focused' : (f.holdingsCount >= 75 ? 'Diversified' : 'Balanced')) : null;
+        const conviction = f.holdingsCount !== null ? (f.holdingsCount <= 35 ? 'Concentrated' : (f.holdingsCount >= 75 ? 'Well Diversified' : 'Balanced')) : null;
         styleBox = {
           type: 'equity',
           size,
@@ -1605,6 +1605,80 @@ async function main() {
 
     await fs.writeFile(path.join(CATEGORIES_DIR, `${catMeta.slug}.json`), JSON.stringify(categoryPayload));
 
+    const avgCagr3y = avgField('cagr3y', 2);
+    const avgCagr5y = avgField('cagr5y', 2);
+
+    // Modal risk level from FinAPI portfolios (fallback by group/slug)
+    const riskCounts = new Map();
+    for (const r of results) {
+      const rl = catPortfolioMap.get(r.isin)?.riskLevel;
+      if (rl) {
+        const clean = String(rl).replace(/\s+risk$/i, '').trim();
+        riskCounts.set(clean, (riskCounts.get(clean) || 0) + 1);
+      }
+    }
+    let riskLabel = '';
+    let maxRc = 0;
+    for (const [k, v] of riskCounts.entries()) {
+      if (v > maxRc) { maxRc = v; riskLabel = k; }
+    }
+    if (!riskLabel) {
+      if (catMeta.group === 'Equity') riskLabel = 'Very High';
+      else if (catMeta.group === 'Hybrid') riskLabel = catMeta.slug.includes('arbitrage') ? 'Low' : (catMeta.slug.includes('conservative') ? 'Moderately High' : 'High');
+      else if (catMeta.group === 'Debt') riskLabel = catMeta.slug.includes('overnight') || catMeta.slug.includes('liquid') ? 'Low' : (catMeta.slug.includes('credit') ? 'High' : 'Moderate');
+      else riskLabel = 'Very High';
+    }
+
+    // Hybrid category average Equity / Debt / Other split
+    let hybridAlloc = null;
+    if (catMeta.group === 'Hybrid') {
+      const eqVals = [], dbVals = [], othVals = [];
+      for (const r of results) {
+        const aa = catPortfolioMap.get(r.isin)?.assetAllocation;
+        if (aa && (aa.equity || aa.debt || aa.cash || aa.other)) {
+          const e = Number(aa.equity) || 0;
+          const d = (Number(aa.debt) || 0) + (Number(aa.cash) || 0);
+          const o = Number(aa.other) || 0;
+          const tot = e + d + o;
+          if (tot > 20) {
+            eqVals.push((e / tot) * 100);
+            dbVals.push((d / tot) * 100);
+            othVals.push((o / tot) * 100);
+          }
+        }
+      }
+      if (eqVals.length) {
+        const eq = Math.round(eqVals.reduce((a, b) => a + b, 0) / eqVals.length);
+        const oth = Math.round(othVals.reduce((a, b) => a + b, 0) / othVals.length);
+        const db = Math.max(0, 100 - eq - oth);
+        const isHedged = catMeta.slug.includes('arbitrage') || catMeta.slug.includes('equity-savings');
+        hybridAlloc = { equity: eq, debt: db, other: oth, isHedged };
+      }
+    }
+
+    // Plain-English Debt category description using actual avg duration + credit quality
+    let debtSummary = '';
+    if (catMeta.group === 'Debt') {
+      const slug = catMeta.slug;
+      const aaaTxt = averages.aaaSovPct !== null ? `${Math.round(averages.aaaSovPct)}% AAA/Sov` : 'High-grade bonds';
+      const durTxt = averages.modDuration !== null ? `~${averages.modDuration.toFixed(1)}y dur.` : '';
+      if (slug.includes('overnight')) debtSummary = `1-day maturity · ${aaaTxt} · lowest risk`;
+      else if (slug.includes('liquid')) debtSummary = `Up to 91-day T-bills & CDs · ${aaaTxt}`;
+      else if (slug.includes('ultra-short')) debtSummary = `3–6 mo duration bonds · ${aaaTxt}`;
+      else if (slug.includes('low-duration')) debtSummary = `6–12 mo duration bonds · ${aaaTxt}`;
+      else if (slug.includes('money-market')) debtSummary = `Up to 1Y money market paper · ${aaaTxt}`;
+      else if (slug.includes('short-duration')) debtSummary = `1–3Y short duration bonds (${durTxt || '~2y'}) · ${aaaTxt}`;
+      else if (slug.includes('medium-duration')) debtSummary = `3–4Y medium duration (${durTxt || '~3.5y'}) · ${aaaTxt}`;
+      else if (slug.includes('long-duration')) debtSummary = `7Y+ long bonds (${durTxt || '~8y'}) · high rate sensitivity`;
+      else if (slug.includes('corporate-bond')) debtSummary = `Top-rated corporate bonds · ${aaaTxt}${durTxt ? ' · ' + durTxt : ''}`;
+      else if (slug.includes('banking-and-psu')) debtSummary = `Bank & PSU bonds · ${aaaTxt}${durTxt ? ' · ' + durTxt : ''}`;
+      else if (slug.includes('credit-risk')) debtSummary = `Lower-rated bonds for higher yield · ${aaaTxt}`;
+      else if (slug.includes('gilt')) debtSummary = `Govt securities (zero default risk) · ${durTxt || 'rate sensitive'}`;
+      else if (slug.includes('dynamic-bond')) debtSummary = `Flexible duration across rate cycles · ${aaaTxt}`;
+      else if (slug.includes('floater')) debtSummary = `Floating-rate bonds · adjusts with RBI rates · ${aaaTxt}`;
+      else debtSummary = [durTxt, aaaTxt].filter(Boolean).join(' · ');
+    }
+
     const entry = {
       name: category,
       displayName: catMeta.displayName,
@@ -1615,8 +1689,13 @@ async function main() {
       benchmarkIsin: benchmark?.isin || null,
       benchmarkName: benchmark?.name || '',
       benchmarkShortName: benchmark?.shortName || '',
+      avgCagr3y,
+      avgCagr5y,
       medianCagr3y: medians.cagr3y,
       medianCagr5y: medians.cagr5y,
+      riskLabel,
+      hybridAlloc,
+      debtSummary,
       averages,
       beatBenchmark5y
     };
