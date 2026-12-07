@@ -1823,10 +1823,17 @@ async function main() {
             name: x.name,
             cagr3y: x.cagr3y,
             cagr5y: x.cagr5y,
+            cagr10y: x.cagr10y,
+            consistency5y: x.consistency5y,
+            leadManager: x.leadManager,
+            maxManagerTenureYrs: x.maxManagerTenureYrs,
+            turnover: x.turnover,
+            expenseRatio: x.expenseRatio,
             morningStarRating: x.morningStarRating,
             returnScore: x.returnScore,
             safetyScore: x.safetyScore
           });
+          const activeInCat = cFunds.filter((f) => !/index|etf|nifty|sensex/i.test(f.name));
           categorySpotlights.push({
             slug: cat.slug,
             displayName: cat.displayName,
@@ -1835,57 +1842,54 @@ async function main() {
             top3_5y: elig5.slice(0, 3).map(slimSpot),
             bottom3_5y: (elig5.length >= 6 ? elig5.slice(-3).reverse() : elig5.slice(-Math.min(3, elig5.length)).reverse()).map(slimSpot),
             top3_3y: elig3.slice(0, 3).map(slimSpot),
-            bottom3_3y: (elig3.length >= 6 ? elig3.slice(-3).reverse() : elig3.slice(-Math.min(3, elig3.length)).reverse()).map(slimSpot)
+            bottom3_3y: (elig3.length >= 6 ? elig3.slice(-3).reverse() : elig3.slice(-Math.min(3, elig3.length)).reverse()).map(slimSpot),
+            indexBeaters: activeInCat
+              .filter((f) => f.consistency5y !== null && f.consistency5y >= 80)
+              .sort((a, b) => b.consistency5y - a.consistency5y || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
+              .slice(0, 3)
+              .map(slimSpot),
+            veteranManagers: activeInCat
+              .filter((f) => f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs >= 7)
+              .sort((a, b) => b.maxManagerTenureYrs - a.maxManagerTenureYrs || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
+              .slice(0, 3)
+              .map(slimSpot),
+            highestReturnScore: activeInCat
+              .filter((f) => f.returnScore !== null)
+              .sort((a, b) => b.returnScore - a.returnScore || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
+              .slice(0, 3)
+              .map(slimSpot),
+            highestSafetyScore: activeInCat
+              .filter((f) => f.safetyScore !== null)
+              .sort((a, b) => b.safetyScore - a.safetyScore || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
+              .slice(0, 3)
+              .map(slimSpot),
+            history10y: activeInCat
+              .filter((f) => f.cagr10y !== null)
+              .sort((a, b) => b.cagr10y - a.cagr10y)
+              .slice(0, 3)
+              .map(slimSpot),
+            lowChurn: activeInCat
+              .filter((f) => f.group === 'Equity' && f.turnover !== null && f.turnover > 0 && f.turnover < 25 && f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs >= 5 && f.cagr3y !== null)
+              .sort((a, b) => (b.cagr5y ?? b.cagr3y ?? -99) - (a.cagr5y ?? a.cagr3y ?? -99))
+              .slice(0, 3)
+              .map(slimSpot),
+            lowestExpense: activeInCat
+              .filter((f) => f.expenseRatio !== null && f.expenseRatio > 0 && f.cagr3y !== null)
+              .sort((a, b) => a.expenseRatio - b.expenseRatio || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
+              .slice(0, 3)
+              .map(slimSpot)
           });
         }
       }
     } catch {}
   }
 
-  // Core diversified active equity & hybrid pools (exclude Sectoral / Thematic noise)
-  const coreActiveEquity = allFundsFlat.filter(
-    (f) => f.group === 'Equity' && f.slug !== 'equity-scheme-sectoral-thematic' && !/index|etf|nifty|sensex/i.test(f.name)
-  );
-  const coreEquityAndHybrid = allFundsFlat.filter(
-    (f) => (f.group === 'Equity' || f.group === 'Hybrid') && f.slug !== 'equity-scheme-sectoral-thematic' && f.slug !== 'hybrid-scheme-arbitrage-fund'
-  );
-
   const discoverPayload = {
     updatedAt: manifest.updatedAt,
-    categorySpotlights,
-    screens: {
-      indexBeaters: coreEquityAndHybrid
-        .filter((f) => f.consistency5y !== null && f.consistency5y >= 80)
-        .sort((a, b) => b.consistency5y - a.consistency5y || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
-        .slice(0, 20),
-      veteranManagers: coreEquityAndHybrid
-        .filter((f) => f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs >= 7)
-        .sort((a, b) => b.maxManagerTenureYrs - a.maxManagerTenureYrs || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
-        .slice(0, 20),
-      highestReturnScore: coreEquityAndHybrid
-        .filter((f) => f.returnScore !== null)
-        .sort((a, b) => b.returnScore - a.returnScore || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
-        .slice(0, 20),
-      highestSafetyScore: coreEquityAndHybrid
-        .filter((f) => f.safetyScore !== null)
-        .sort((a, b) => b.safetyScore - a.safetyScore || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
-        .slice(0, 20),
-      history10y: coreEquityAndHybrid
-        .filter((f) => f.cagr10y !== null)
-        .sort((a, b) => b.cagr10y - a.cagr10y)
-        .slice(0, 20),
-      lowChurn: coreActiveEquity
-        .filter((f) => f.turnover !== null && f.turnover > 0 && f.turnover < 25 && f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs >= 5 && f.cagr3y !== null)
-        .sort((a, b) => (b.cagr5y ?? b.cagr3y ?? -99) - (a.cagr5y ?? a.cagr3y ?? -99))
-        .slice(0, 20),
-      lowestExpense: coreActiveEquity
-        .filter((f) => f.expenseRatio !== null && f.expenseRatio > 0 && f.cagr3y !== null)
-        .sort((a, b) => a.expenseRatio - b.expenseRatio || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
-        .slice(0, 20)
-    }
+    categorySpotlights
   };
   await fs.writeFile(path.join(PUBLIC_DATA_DIR, 'discover.json'), JSON.stringify(discoverPayload));
-  console.log(`Generated discover.json (${categorySpotlights.length} category spotlights, 7 smart screens).`);
+  console.log(`Generated discover.json (${categorySpotlights.length} unified category spotlights across 9 lenses).`);
 
   const elapsedSec = ((Date.now() - startTime) / 1000).toFixed(1);
   console.log(`\nDone in ${elapsedSec}s! NAVs(cache:${navCacheHits}, live:${finApiNavHits}, mfapi:${mfApiFallbacks}, fail:${failedNavs}) | Pro(live:${proLiveHits}, cache:${proCacheHits}) | Groww(tenure:${mgrTenureHits}, kuvera:${mgrFallbackHits}, arbCleaned:${arbCleanedFunds})`);

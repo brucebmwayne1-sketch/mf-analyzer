@@ -126,23 +126,86 @@
 
             <!-- HOME VIEW: HERO + POPULARITY-ORDERED CATEGORY DISCOVERY -->
             <div id="home-discovery" class="flex flex-col gap-8">
-                <!-- Hero Banner -->
-                <div class="relative rounded-[2rem] bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 px-6 py-10 sm:px-10 sm:py-12 shadow-fintech dark:shadow-fintech-dark overflow-hidden bg-grid-pattern">
-                    <div class="max-w-3xl">
-                        <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-zinc-900 dark:text-white leading-[1.12]">
-                            Find mutual funds that actually beat the index.
-                        </h2>
-                        <p id="home-hero-sub" class="mt-3.5 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-2xl leading-relaxed">
-                            Compare 1,700+ Direct Plan mutual funds across Equity, Hybrid, Debt, and Index categories — see real returns, worst falls, and how often each fund beats the index. Free, clean, and ad-free.
-                        </p>
-
-                        <!-- Hero Global Fund Search -->
-                        <div class="relative max-w-xl mt-6" id="home-search-container">
-                            <div class="relative flex items-center bg-white dark:bg-zinc-900 rounded-2xl ring-1 ring-zinc-300 dark:ring-white/15 shadow-sm focus-within:ring-2 focus-within:ring-brand-500/60 transition-all">
-                                <svg class="absolute left-4 w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                                <input id="home-search-input" type="text" autocomplete="off" placeholder="Jump to any fund (e.g. Parag Parikh Flexi, Quant Small Cap)..." class="w-full pl-11 pr-4 py-3 bg-transparent border-0 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none">
+                <!-- Hero Banner (overflow-visible so search dropdown is never clipped) -->
+                <div class="relative z-30 rounded-[2rem] bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 px-6 py-8 sm:px-10 sm:py-10 shadow-fintech dark:shadow-fintech-dark">
+                    <div class="absolute inset-0 rounded-[2rem] overflow-hidden bg-grid-pattern pointer-events-none"></div>
+                    <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                        <!-- Left: Punchy Headline + Global Search -->
+                        <div class="lg:col-span-7">
+                            <div id="home-hero-kicker" class="text-xs font-semibold tracking-wide text-brand-600 dark:text-brand-400">
+                                1,766 Direct Plans · Daily AMFI NAVs · Free &amp; Ad-Free
                             </div>
-                            <div id="home-suggestions" class="hidden absolute left-0 right-0 mt-2 bg-cardLight dark:bg-cardDark rounded-2xl shadow-2xl ring-1 ring-zinc-200 dark:ring-white/10 z-50 overflow-hidden"></div>
+                            <h2 class="mt-2.5 text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight text-zinc-900 dark:text-white leading-[1.08]">
+                                Mutual funds, scored on what actually matters.
+                            </h2>
+                            <p id="home-hero-sub" class="mt-3 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-xl leading-relaxed">
+                                Skip the 1-year return trap. Compare consistency, crash safety, and manager skill — scored out of 100.
+                            </p>
+
+                            <!-- Hero Global Fund Search -->
+                            <div class="relative max-w-xl mt-6" id="home-search-container">
+                                <div class="relative flex items-center bg-white dark:bg-zinc-900 rounded-2xl ring-1 ring-zinc-300 dark:ring-white/15 shadow-sm focus-within:ring-2 focus-within:ring-brand-500/60 transition-all">
+                                    <svg class="absolute left-4 w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                                    <input id="home-search-input" type="text" autocomplete="off" placeholder="Search any fund (e.g. Parag Parikh Flexi, HDFC Mid Cap)..." class="w-full pl-11 pr-4 py-3 bg-transparent border-0 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none">
+                                </div>
+                                <div id="home-suggestions" class="hidden absolute left-0 right-0 mt-2 bg-cardLight dark:bg-zinc-900 rounded-2xl shadow-2xl ring-1 ring-zinc-300 dark:ring-white/15 z-50 overflow-hidden"></div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Restrained FundPulse Proprietary Scores Preview -->
+                        <div class="lg:col-span-5">
+                            <div class="rounded-2xl bg-zinc-50/90 dark:bg-[#0c0c0e] border border-zinc-200 dark:border-white/10 p-5 flex flex-col gap-4">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">FundPulse Proprietary Scores</span>
+                                    <a href="methodology.html" target="_blank" rel="noopener" class="text-[11px] font-semibold text-brand-600 dark:text-brand-400 hover:underline">How we score ↗</a>
+                                </div>
+
+                                <div class="flex flex-col gap-3.5">
+                                    <div>
+                                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                                            <div>
+                                                <span class="text-xs font-bold text-zinc-900 dark:text-white">Return Score</span>
+                                                <span class="text-[11px] text-zinc-500 dark:text-zinc-400 ml-1.5">3Y, 5Y &amp; 7Y consistency</span>
+                                            </div>
+                                            <span class="text-xs font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">92<span class="text-zinc-400 font-medium">/100</span></span>
+                                        </div>
+                                        <div class="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
+                                            <div class="h-full rounded-full bg-emerald-500" style="width:92%"></div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                                            <div>
+                                                <span class="text-xs font-bold text-zinc-900 dark:text-white">Safety Score</span>
+                                                <span class="text-[11px] text-zinc-500 dark:text-zinc-400 ml-1.5">Worst fall &amp; recovery speed</span>
+                                            </div>
+                                            <span class="text-xs font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">94<span class="text-zinc-400 font-medium">/100</span></span>
+                                        </div>
+                                        <div class="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
+                                            <div class="h-full rounded-full bg-emerald-500" style="width:94%"></div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                                            <div>
+                                                <span class="text-xs font-bold text-zinc-900 dark:text-white">Manager Score</span>
+                                                <span class="text-[11px] text-zinc-500 dark:text-zinc-400 ml-1.5">Tenure &amp; index-beating skill</span>
+                                            </div>
+                                            <span class="text-xs font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">88<span class="text-zinc-400 font-medium">/100</span></span>
+                                        </div>
+                                        <div class="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
+                                            <div class="h-full rounded-full bg-emerald-500" style="width:88%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="pt-3 border-t border-zinc-200/80 dark:border-white/5 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
+                                    <span>Ranked inside each SEBI category</span>
+                                    <span class="font-semibold text-zinc-700 dark:text-zinc-300">Zero commissions</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -509,41 +572,34 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- WORKSPACE 3: DISCOVER (TOPPERS, BACKBENCHERS & SCREENS)   -->
+        <!-- WORKSPACE 3: DISCOVER (UNIFIED CATEGORY LEADERBOARD)      -->
         <!-- ========================================================= -->
-        <section id="workspace-discover" class="hidden flex-col gap-8 flex-grow">
+        <section id="workspace-discover" class="hidden flex-col gap-6 flex-grow">
             <!-- Compact Discover Header -->
-            <div class="rounded-3xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-6 sm:p-8 shadow-fintech dark:shadow-fintech-dark flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="space-y-1.5 max-w-2xl">
-                    <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-400 text-[11px] font-bold uppercase tracking-wider">
-                        Quantitative Radar
-                    </div>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Discover Mutual Funds</h2>
+            <div class="rounded-3xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-6 sm:p-7 shadow-fintech dark:shadow-fintech-dark flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1 max-w-2xl">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Discover by Category</h2>
                     <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                        Explore highest return funds, worst return funds, and 7 practical screens across Direct Plan Growth funds. Click any fund to inspect it or compare all 3 side by side.
+                        Top 3 Direct Plan funds in every major category — switch any filter below or click <strong class="text-zinc-700 dark:text-zinc-200">Compare all 3</strong>.
                     </p>
                 </div>
                 <a href="methodology.html" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:border-brand-500 transition-colors shrink-0 self-start md:self-center">
                     <svg class="w-3.5 h-3.5 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    Score &amp; Style Formulas ↗
+                    Score Formulas ↗
                 </a>
             </div>
 
-            <!-- Section A: Category Toppers & Worst Performers -->
+            <!-- Unified Lens Controls + Category Cards Grid -->
             <div class="flex flex-col gap-4">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div>
-                        <h3 class="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white">Category Toppers &amp; Worst Performers</h3>
-                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Top 3 highest and lowest return funds in every major category</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <!-- Highest / Worst Return Funds Switch -->
-                        <div class="flex p-1 bg-zinc-200/70 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10">
-                            <button id="disc-mode-top" onclick="setDiscoverSpotlightMode('top')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all">Highest Return Funds</button>
-                            <button id="disc-mode-bottom" onclick="setDiscoverSpotlightMode('bottom')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Worst Return Funds</button>
-                        </div>
-                        <!-- 5Y / 3Y Switch -->
-                        <div class="flex p-1 bg-zinc-200/70 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10">
+                <!-- All 9 Lenses in one clean bar -->
+                <div id="disc-lens-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+
+                <!-- Sub-bar: Active lens explanation + 5Y/3Y (when applicable) + Asset Group Tabs -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-0.5">
+                    <p id="disc-lens-desc" class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <!-- 5Y / 3Y Switch (only visible for Highest / Worst Return) -->
+                        <div id="disc-horizon-wrap" class="flex p-1 bg-zinc-200/70 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10">
                             <button id="disc-hor-5y" onclick="setDiscoverSpotlightHorizon('5y')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition-all">5Y</button>
                             <button id="disc-hor-3y" onclick="setDiscoverSpotlightHorizon('3y')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">3Y</button>
                         </div>
@@ -551,19 +607,10 @@
                         <div id="disc-group-tabs" class="flex p-1 bg-zinc-200/70 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10"></div>
                     </div>
                 </div>
+
                 <div id="discover-spotlights-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     <div class="col-span-full py-10 text-center text-sm text-zinc-400">Loading category highlights...</div>
                 </div>
-            </div>
-
-            <!-- Section B: 7 Practical Smart Screens -->
-            <div class="flex flex-col gap-5">
-                <div>
-                    <h3 class="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white">Smart Screens</h3>
-                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Pick any practical screen below to inspect the top 20 matching Direct Plan funds (excludes sectoral &amp; thematic noise)</p>
-                </div>
-                <div id="discover-screens-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
-                <div id="discover-screen-results" class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 shadow-fintech dark:shadow-fintech-dark overflow-hidden"></div>
             </div>
         </section>
 
@@ -669,10 +716,9 @@
 
         let activeWorkspace = 'screener'; // 'screener' | 'analyzer' | 'discover'
         let discoverData = null;
-        let discoverSpotlightMode = 'top'; // 'top' | 'bottom'
+        let discoverSpotlightMode = 'top'; // 'top' | 'bottom' | 'indexBeaters' | 'veteranManagers' | 'highestReturnScore' | 'highestSafetyScore' | 'history10y' | 'lowChurn' | 'lowestExpense'
         let discoverSpotlightHorizon = '5y'; // '5y' | '3y'
         let discoverSpotlightGroup = 'All';
-        let discoverActiveScreen = 'indexBeaters';
         let homeGroupFilter = 'All';
         let manifestData = null;
         let precomputedBenchmarks = [];
@@ -952,70 +998,102 @@
         }
 
         // ============================================================
-        // WORKSPACE 3: DISCOVER (LAZY-LOADED PRE-COMPUTED INSIGHTS)
+        // WORKSPACE 3: DISCOVER (UNIFIED CATEGORY LEADERBOARD)
         // ============================================================
-        const DISCOVER_SCREENS_META = [
+        const DISCOVER_LENSES = [
+            {
+                id: 'top',
+                label: 'Highest Return',
+                hasHorizon: true,
+                desc: (h) => `Top 3 highest ${h.toUpperCase()} trailing return funds in each category`,
+                subLabel: (h) => `${h.toUpperCase()} CAGR`,
+                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
+                fmtMetric: (f, h) => {
+                    const v = h === '5y' ? f.cagr5y : f.cagr3y;
+                    return v !== null && v !== undefined ? `${v.toFixed(2)}%` : 'NA';
+                },
+                metricCls: () => 'text-emerald-600 dark:text-emerald-400'
+            },
+            {
+                id: 'bottom',
+                label: 'Worst Return',
+                hasHorizon: true,
+                isWorst: true,
+                desc: (h) => `Bottom 3 lowest ${h.toUpperCase()} trailing return funds in each category`,
+                subLabel: (h) => `${h.toUpperCase()} CAGR`,
+                activeCls: 'bg-rose-600 text-white shadow-sm border-rose-600',
+                fmtMetric: (f, h) => {
+                    const v = h === '5y' ? f.cagr5y : f.cagr3y;
+                    return v !== null && v !== undefined ? `${v.toFixed(2)}%` : 'NA';
+                },
+                metricCls: (f, h) => {
+                    const v = h === '5y' ? f.cagr5y : f.cagr3y;
+                    return v !== null && v < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400';
+                }
+            },
             {
                 id: 'indexBeaters',
-                title: '80%+ Index Beaters',
-                badge: 'Consistency',
-                desc: 'Beat their category benchmark in 80%+ of 5-year rolling periods',
-                colLabel: '5Y Consistency',
-                fmtMetric: (f) => f.consistency5y !== null ? `${f.consistency5y.toFixed(1)}%` : 'NA',
+                label: '80%+ Index Beaters',
+                desc: () => 'Top 3 funds per category beating their benchmark in 80%+ of 5Y rolling periods',
+                subLabel: () => '5Y Beat Rate',
+                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
+                fmtMetric: (f) => f.consistency5y !== null && f.consistency5y !== undefined ? `${f.consistency5y.toFixed(1)}%` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400'
             },
             {
                 id: 'veteranManagers',
-                title: 'Fund Manager Tenure > 7 Years',
-                badge: 'Experience',
-                desc: 'Funds managed by the same lead manager for over 7 years',
-                colLabel: 'Lead Manager & Tenure',
-                fmtMetric: (f) => `${f.leadManager || 'NA'}${f.maxManagerTenureYrs !== null ? ` (${f.maxManagerTenureYrs.toFixed(1)}y)` : ''}`,
-                metricCls: () => 'text-zinc-900 dark:text-white'
+                label: 'Manager Tenure > 7Y',
+                desc: () => 'Top 3 funds per category led by the same fund manager for over 7 years',
+                subLabel: () => 'Lead Manager Tenure',
+                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
+                fmtMetric: (f) => f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs !== undefined ? `${f.maxManagerTenureYrs.toFixed(1)}y` : 'NA',
+                metricCls: () => 'text-emerald-600 dark:text-emerald-400',
+                extraSub: (f) => f.leadManager ? `<span class="text-zinc-600 dark:text-zinc-300 font-medium truncate max-w-[140px]">${f.leadManager}</span>` : ''
             },
             {
                 id: 'highestReturnScore',
-                title: 'Highest Return Score',
-                badge: 'FundPulse Score',
-                desc: 'Top-ranked funds by FundPulse Return Score across core equity & hybrid categories',
-                colLabel: 'Return Score',
+                label: 'Highest Return Score',
+                desc: () => 'Top 3 funds per category by FundPulse Return Score (out of 100)',
+                subLabel: () => 'Return Score',
+                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
                 fmtMetric: (f) => f.returnScore !== null && f.returnScore !== undefined ? `${Math.round(f.returnScore)}/100` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400'
             },
             {
                 id: 'highestSafetyScore',
-                title: 'Highest Safety Score',
-                badge: 'Downside Safety',
-                desc: 'Top-ranked funds by FundPulse Safety Score for shallow falls & steady recoveries',
-                colLabel: 'Safety Score',
+                label: 'Highest Safety Score',
+                desc: () => 'Top 3 funds per category by FundPulse Safety Score (shallowest falls & fast recovery)',
+                subLabel: () => 'Safety Score',
+                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
                 fmtMetric: (f) => f.safetyScore !== null && f.safetyScore !== undefined ? `${Math.round(f.safetyScore)}/100` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400'
             },
             {
                 id: 'history10y',
-                title: '10+ Years History',
-                badge: 'Long Track Record',
-                desc: 'Highest 10-year return funds tested across multiple market ups and downs',
-                colLabel: '10Y CAGR',
-                fmtMetric: (f) => f.cagr10y !== null ? `${f.cagr10y.toFixed(2)}%` : 'NA',
+                label: '10+ Years History',
+                desc: () => 'Top 3 highest 10-year compounding funds in each category',
+                subLabel: () => '10Y CAGR',
+                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
+                fmtMetric: (f) => f.cagr10y !== null && f.cagr10y !== undefined ? `${f.cagr10y.toFixed(2)}%` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400'
             },
             {
                 id: 'lowChurn',
-                title: 'Low Churn (Buy & Hold)',
-                badge: 'Low Turnover',
-                desc: 'Active equity funds with under 25% portfolio turnover & 5Y+ manager tenure',
-                colLabel: 'Turnover · Tenure',
-                fmtMetric: (f) => `${f.turnover !== null ? Math.round(f.turnover) + '%' : 'NA'} · ${f.maxManagerTenureYrs !== null ? f.maxManagerTenureYrs.toFixed(1) + 'y' : 'NA'}`,
-                metricCls: () => 'text-emerald-600 dark:text-emerald-400'
+                label: 'Low Churn',
+                desc: () => 'Top 3 active equity funds per category with under 25% portfolio turnover & 5Y+ manager tenure',
+                subLabel: () => 'Annual Turnover',
+                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
+                fmtMetric: (f) => f.turnover !== null && f.turnover !== undefined ? `${Math.round(f.turnover)}%` : 'NA',
+                metricCls: () => 'text-emerald-600 dark:text-emerald-400',
+                extraSub: (f) => f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs !== undefined ? `<span>Tenure ${f.maxManagerTenureYrs.toFixed(1)}y</span>` : ''
             },
             {
                 id: 'lowestExpense',
-                title: 'Lowest Expense Ratio',
-                badge: 'Low Cost',
-                desc: 'Lowest expense ratio active Direct Plan equity funds (excludes Index funds)',
-                colLabel: 'Expense Ratio',
-                fmtMetric: (f) => f.expenseRatio !== null ? `${f.expenseRatio.toFixed(2)}%` : 'NA',
+                label: 'Lowest Expense Ratio',
+                desc: () => 'Top 3 lowest expense ratio active Direct Plan funds in each category',
+                subLabel: () => 'Expense Ratio',
+                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
+                fmtMetric: (f) => f.expenseRatio !== null && f.expenseRatio !== undefined ? `${f.expenseRatio.toFixed(2)}%` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400'
             }
         ];
@@ -1033,17 +1111,10 @@
                 }
             }
             renderDiscoverSpotlights();
-            renderDiscoverScreens();
         }
 
         function setDiscoverSpotlightMode(mode) {
             discoverSpotlightMode = mode;
-            gid('disc-mode-top').className = mode === 'top'
-                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all'
-                : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all';
-            gid('disc-mode-bottom').className = mode === 'bottom'
-                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm transition-all'
-                : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all';
             renderDiscoverSpotlights();
         }
 
@@ -1061,15 +1132,6 @@
             renderDiscoverSpotlights();
         }
 
-        function selectDiscoverScreen(screenId) {
-            discoverActiveScreen = screenId;
-            renderDiscoverScreens();
-            const resEl = gid('discover-screen-results');
-            if (resEl && window.innerWidth < 768) {
-                resEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        }
-
         async function compareDiscoverFunds(isins, benchIsin) {
             if (!isins || !isins.length) return;
             if (benchIsin) setAnalyzerBenchmark(benchIsin);
@@ -1084,38 +1146,66 @@
 
         function renderDiscoverSpotlights() {
             if (!discoverData) return;
+            const lens = DISCOVER_LENSES.find(l => l.id === discoverSpotlightMode) || DISCOVER_LENSES[0];
+
+            // Render unified lens tabs
+            gid('disc-lens-tabs').innerHTML = DISCOVER_LENSES.map(l => {
+                const active = l.id === lens.id;
+                const cls = active
+                    ? l.activeCls
+                    : 'bg-cardLight dark:bg-cardDark text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-white/10 hover:border-zinc-300 dark:hover:border-white/25 hover:text-zinc-900 dark:hover:text-white';
+                return `<button onclick="setDiscoverSpotlightMode('${l.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${cls}">${l.label}</button>`;
+            }).join('');
+
+            // Toggle 5Y/3Y switch visibility
+            const horWrap = gid('disc-horizon-wrap');
+            if (horWrap) horWrap.classList.toggle('hidden', !lens.hasHorizon);
+
             const groups = ['All', 'Equity', 'Hybrid', 'Debt'];
             gid('disc-group-tabs').innerHTML = groups.map(g => {
                 const active = discoverSpotlightGroup === g;
                 return `<button onclick="setDiscoverSpotlightGroup('${g}')" class="px-2.5 py-1.5 rounded-lg text-xs transition-all ${active ? 'font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'}">${g}</button>`;
             }).join('');
 
-            const key = `${discoverSpotlightMode === 'top' ? 'top3' : 'bottom3'}_${discoverSpotlightHorizon}`;
-            const retField = discoverSpotlightHorizon === '5y' ? 'cagr5y' : 'cagr3y';
-            const isTop = discoverSpotlightMode === 'top';
-            const spots = (discoverData.categorySpotlights || []).filter(s => discoverSpotlightGroup === 'All' || s.group === discoverSpotlightGroup);
+            const key = lens.hasHorizon
+                ? `${lens.id === 'top' ? 'top3' : 'bottom3'}_${discoverSpotlightHorizon}`
+                : lens.id;
+            const isWorst = !!lens.isWorst;
+            const spots = (discoverData.categorySpotlights || [])
+                .filter(s => discoverSpotlightGroup === 'All' || s.group === discoverSpotlightGroup)
+                .map(cat => ({ cat, list: (cat[key] || []).filter(Boolean) }))
+                .filter(x => x.list.length > 0);
 
-            gid('discover-spotlights-grid').innerHTML = spots.map(cat => {
-                const list = (cat[key] || []).filter(Boolean);
-                if (!list.length) return '';
+            const descEl = gid('disc-lens-desc');
+            if (descEl) {
+                descEl.textContent = `${lens.desc(discoverSpotlightHorizon)} · ${spots.length} ${spots.length === 1 ? 'category' : 'categories'}`;
+            }
+
+            if (!spots.length) {
+                gid('discover-spotlights-grid').innerHTML = `<div class="col-span-full rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 py-10 px-4 text-center text-sm text-zinc-500 dark:text-zinc-400">No ${discoverSpotlightGroup === 'All' ? '' : discoverSpotlightGroup + ' '}categories have funds matching <strong>${lens.label}</strong>. Try switching to <strong>All</strong> or <strong>Equity</strong>.</div>`;
+                return;
+            }
+
+            gid('discover-spotlights-grid').innerHTML = spots.map(({ cat, list }) => {
                 const isinArg = JSON.stringify(list.map(x => x.isin)).replace(/"/g, "'");
                 return `
                     <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-5 flex flex-col gap-3.5 shadow-sm hover:border-zinc-300 dark:hover:border-white/20 transition-colors">
                         <div class="flex items-center justify-between gap-2">
                             <button onclick="loadCategory('${cat.slug}')" class="text-left group min-w-0">
                                 <div class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">${cat.displayName}</div>
-                                <div class="text-[11px] text-zinc-400">${cat.group} · ${discoverSpotlightHorizon.toUpperCase()} CAGR</div>
+                                <div class="text-[11px] text-zinc-400">${cat.group} · ${lens.subLabel(discoverSpotlightHorizon)}</div>
                             </button>
-                            <button onclick="compareDiscoverFunds(${isinArg}, '${cat.benchmarkIsin || ''}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-500/10 hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 transition-colors shrink-0">
+                            ${list.length >= 2 ? `<button onclick="compareDiscoverFunds(${isinArg}, '${cat.benchmarkIsin || ''}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-500/10 hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 transition-colors shrink-0">
                                 Compare all ${list.length} →
-                            </button>
+                            </button>` : ''}
                         </div>
                         <div class="divide-y divide-zinc-100 dark:divide-white/5">
                             ${list.map((f, idx) => {
-                                const val = f[retField];
-                                const valCls = isTop ? 'text-emerald-600 dark:text-emerald-400' : (val !== null && val < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400');
-                                const badgeTxt = isTop ? `#${idx + 1}` : `B${idx + 1}`;
-                                const badgeCls = isTop ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400' : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400';
+                                const valTxt = lens.fmtMetric(f, discoverSpotlightHorizon);
+                                const valCls = lens.metricCls(f, discoverSpotlightHorizon);
+                                const badgeTxt = isWorst ? `B${idx + 1}` : `#${idx + 1}`;
+                                const badgeCls = isWorst ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400' : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400';
+                                const extraSub = lens.extraSub ? lens.extraSub(f) : '';
                                 return `
                                     <div class="py-2.5 first:pt-1 last:pb-0 flex items-center justify-between gap-3">
                                         <div class="flex items-center gap-2.5 min-w-0">
@@ -1123,12 +1213,12 @@
                                             <div class="min-w-0">
                                                 <button onclick="openFundInAnalyzer({ isin: '${f.isin}', name: '${f.name.replace(/'/g, "\\'")}' }, '${cat.benchmarkIsin || ''}')" class="text-xs font-semibold text-zinc-900 dark:text-zinc-100 hover:text-brand-600 dark:hover:text-brand-400 text-left truncate max-w-full block" title="${f.name}">${getShortName(f.name)}</button>
                                                 <div class="flex items-center gap-2 mt-0.5 text-[10px] text-zinc-400 tabular-nums">
-                                                    ${f.morningStarRating ? `<span class="text-amber-400 tracking-tighter">${'★'.repeat(f.morningStarRating)}</span>` : ''}
+                                                    ${extraSub || (f.cagr5y !== null && f.cagr5y !== undefined && !lens.hasHorizon ? `<span>5Y ${f.cagr5y.toFixed(1)}%</span>` : '')}
                                                     ${f.returnScore !== null && f.returnScore !== undefined ? `<span>Ret ${f.returnScore} · Saf ${f.safetyScore ?? 'NA'}</span>` : ''}
                                                 </div>
                                             </div>
                                         </div>
-                                        <span class="text-sm font-extrabold tabular-nums shrink-0 ${valCls}">${val !== null && val !== undefined ? val.toFixed(2) + '%' : 'NA'}</span>
+                                        <span class="text-sm font-extrabold tabular-nums shrink-0 ${valCls}">${valTxt}</span>
                                     </div>
                                 `;
                             }).join('')}
@@ -1136,88 +1226,6 @@
                     </div>
                 `;
             }).join('');
-        }
-
-        function renderDiscoverScreens() {
-            if (!discoverData) return;
-            const screensObj = discoverData.screens || {};
-
-            gid('discover-screens-grid').innerHTML = DISCOVER_SCREENS_META.map(s => {
-                const items = screensObj[s.id] || [];
-                const active = discoverActiveScreen === s.id;
-                const top1 = items[0];
-                return `
-                    <button onclick="selectDiscoverScreen('${s.id}')" class="text-left p-4 rounded-2xl border transition-all flex flex-col gap-2 ${active ? 'bg-brand-500/[0.07] dark:bg-brand-500/[0.12] border-brand-500 ring-1 ring-brand-500/40 shadow-sm' : 'bg-cardLight dark:bg-cardDark border-zinc-200 dark:border-white/10 hover:border-zinc-300 dark:hover:border-white/20'}">
-                        <div class="flex items-center justify-between gap-2 w-full">
-                            <span class="text-sm font-bold text-zinc-900 dark:text-white">${s.title}</span>
-                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${active ? 'bg-brand-500 text-white' : 'bg-zinc-100 dark:bg-white/10 text-zinc-500 dark:text-zinc-400'}">${s.badge}</span>
-                        </div>
-                        <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">${s.desc}</p>
-                        ${top1 ? `<div class="mt-auto pt-2 border-t border-zinc-200/60 dark:border-white/5 flex items-center justify-between gap-2 text-[11px] w-full tabular-nums">
-                            <span class="text-zinc-400 truncate">#1 ${getShortName(top1.name)}</span>
-                            <span class="font-bold shrink-0 ${s.metricCls(top1)}">${s.fmtMetric(top1)}</span>
-                        </div>` : ''}
-                    </button>
-                `;
-            }).join('');
-
-            const meta = DISCOVER_SCREENS_META.find(s => s.id === discoverActiveScreen) || DISCOVER_SCREENS_META[0];
-            const list = screensObj[meta.id] || [];
-            const top3Isins = JSON.stringify(list.slice(0, 3).map(x => x.isin)).replace(/"/g, "'");
-            const topBench = list[0]?.benchmarkIsin || 'INF789F01XA0';
-
-            const fmtScoreMini = (v) => {
-                if (v === null || v === undefined || isNaN(v)) return '<span class="text-zinc-400">NA</span>';
-                const cls = v >= 70 ? 'text-emerald-600 dark:text-emerald-400' : (v >= 40 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400');
-                return `<span class="font-bold ${cls}">${Math.round(v)}</span>`;
-            };
-
-            const showRetCol = meta.id !== 'highestReturnScore';
-            const showSafCol = meta.id !== 'highestSafetyScore';
-
-            gid('discover-screen-results').innerHTML = `
-                <div class="px-5 py-4 bg-zinc-50/80 dark:bg-[#161618] border-b border-zinc-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h4 class="text-base font-bold text-zinc-900 dark:text-white">${meta.title} <span class="text-xs font-medium text-zinc-400 ml-1">(${list.length} funds)</span></h4>
-                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">${meta.desc}</p>
-                    </div>
-                    ${list.length >= 2 ? `<button onclick="compareDiscoverFunds(${top3Isins}, '${topBench}')" class="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm transition-colors shrink-0 self-start sm:self-center">Compare Top ${Math.min(3, list.length)} →</button>` : ''}
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
-                        <thead class="bg-zinc-50/40 dark:bg-zinc-900/40 border-b border-zinc-200 dark:border-white/10 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
-                            <tr>
-                                <th class="px-4 py-3 text-center w-10">#</th>
-                                <th class="px-4 py-3">Fund Name</th>
-                                <th class="px-4 py-3">Category</th>
-                                <th class="px-4 py-3 text-right">${meta.colLabel}</th>
-                                <th class="px-4 py-3 text-right">5Y CAGR</th>
-                                ${showRetCol ? '<th class="px-4 py-3 text-right">Return Score</th>' : ''}
-                                ${showSafCol ? '<th class="px-4 py-3 text-right">Safety Score</th>' : ''}
-                                <th class="px-4 py-3 text-right">Rating</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-zinc-100 dark:divide-white/5">
-                            ${list.map((f, i) => `
-                                <tr class="hover:bg-zinc-50/70 dark:hover:bg-zinc-800/35 transition-colors">
-                                    <td class="px-4 py-3 text-center text-xs font-semibold text-zinc-400">${i + 1}</td>
-                                    <td class="px-4 py-3 max-w-[280px] truncate">
-                                        <button onclick="openFundInAnalyzer({ isin: '${f.isin}', name: '${f.name.replace(/'/g, "\\'")}' }, '${f.benchmarkIsin || ''}')" class="font-semibold text-zinc-900 dark:text-zinc-100 hover:text-brand-600 dark:hover:text-brand-400 text-left truncate max-w-full block" title="${f.name}">${f.name}</button>
-                                    </td>
-                                    <td class="px-4 py-3 text-xs text-zinc-500 dark:text-zinc-400">
-                                        <button onclick="loadCategory('${f.slug}')" class="hover:text-brand-600 dark:hover:text-brand-400 hover:underline">${f.category}</button>
-                                    </td>
-                                    <td class="px-4 py-3 text-right font-bold ${meta.metricCls(f)}">${meta.fmtMetric(f)}</td>
-                                    <td class="px-4 py-3 text-right font-semibold ${f.cagr5y !== null && f.cagr5y >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400'}">${f.cagr5y !== null ? f.cagr5y.toFixed(2) + '%' : 'NA'}</td>
-                                    ${showRetCol ? `<td class="px-4 py-3 text-right">${fmtScoreMini(f.returnScore)}</td>` : ''}
-                                    ${showSafCol ? `<td class="px-4 py-3 text-right">${fmtScoreMini(f.safetyScore)}</td>` : ''}
-                                    <td class="px-4 py-3 text-right"><div class="flex justify-end">${renderStarsHtml(f.morningStarRating)}</div></td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            `;
         }
 
         async function loadNavParsed(isin) {
@@ -4086,8 +4094,8 @@
                 })) : [];
 
                 gid('data-freshness').textContent = `${manifestData.totalFunds.toLocaleString('en-IN')} Direct Growth Funds · Updated ${formatFullDate(manifestData.updatedAt)}`;
-                const heroSub = gid('home-hero-sub');
-                if (heroSub) heroSub.textContent = `Compare ${manifestData.totalFunds.toLocaleString('en-IN')} Direct Plan mutual funds across Equity, Hybrid, Debt, and Index categories — see real returns, worst falls, and how often each fund beats the index. Free, clean, and ad-free.`;
+                const heroKicker = gid('home-hero-kicker');
+                if (heroKicker) heroKicker.textContent = `${manifestData.totalFunds.toLocaleString('en-IN')} Direct Plans · Daily AMFI NAVs · Free & Ad-Free`;
 
                 // Populate Screener category switcher (popularity ordered)
                 const catSelect = gid('category-select');
@@ -4138,7 +4146,7 @@
                         const words = q.split(/\s+/).filter(w => w.length > 1 && !['and', 'fund', 'direct', 'growth', 'plan'].includes(w));
                         const matches = globalFundIndex.filter(f => words.every(w => f.searchStr.includes(w))).slice(0, 30);
                         box.innerHTML = matches.length
-                            ? `<ul class="max-h-72 overflow-auto py-1.5 scrollbar-hide">${matches.map(m => `<li class="px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 border-b border-zinc-100 dark:border-white/5 last:border-0 cursor-pointer transition-colors flex items-center justify-between gap-3" onclick="gid('home-search-input').value='';gid('home-suggestions').classList.add('hidden');openFundInAnalyzer({isin:'${m.isin}',name:'${m.name.replace(/'/g, "\\'")}',benchmarkIsin:'${m.benchmarkIsin}'})"><span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">${m.name}</span><span class="text-[11px] font-medium text-zinc-400 shrink-0">${m.category}</span></li>`).join('')}</ul>`
+                            ? `<ul class="max-h-96 overflow-y-auto py-1.5 divide-y divide-zinc-100 dark:divide-white/5">${matches.map(m => `<li class="px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 cursor-pointer transition-colors flex items-start justify-between gap-3" onclick="gid('home-search-input').value='';gid('home-suggestions').classList.add('hidden');openFundInAnalyzer({isin:'${m.isin}',name:'${m.name.replace(/'/g, "\\'")}',benchmarkIsin:'${m.benchmarkIsin}'})"><span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug">${m.name}</span><span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-white/5 px-2 py-0.5 rounded-md shrink-0 mt-0.5">${m.category}</span></li>`).join('')}</ul>`
                             : '<div class="p-4 text-sm text-zinc-500">No direct funds matched.</div>';
                         box.classList.remove('hidden');
                     }, 100);
