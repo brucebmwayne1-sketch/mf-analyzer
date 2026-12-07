@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Ideas Dashboard — FundPulse by Alex &amp; Allen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+                    colors: {
+                        bgDark: '#09090b',
+                        cardDark: '#121215',
+                        bgLight: '#f8fafc',
+                        cardLight: '#ffffff',
+                        brand: { 400: '#34d399', 500: '#10b981', 600: '#059669' }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        body { -webkit-font-smoothing: antialiased; }
+        input[type="range"] { accent-color: #10b981; }
+    </style>
+</head>
+<body class="bg-bgLight dark:bg-bgDark text-zinc-900 dark:text-zinc-100 font-sans min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/85 dark:bg-bgDark/85 border-b border-zinc-200 dark:border-white/10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="index.html" class="w-9 h-9 rounded-xl bg-zinc-900 dark:bg-white flex items-center justify-center shrink-0 shadow-sm hover:opacity-90 transition-opacity" title="Back to FundPulse">
+                    <svg class="w-5 h-5 text-white dark:text-zinc-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3.5l2.5-7 4 14 2.5-7H21"/>
+                    </svg>
+                </a>
+                <div class="min-w-0">
+                    <div class="flex items-baseline gap-2 flex-wrap">
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-zinc-900 dark:text-white leading-none">FundPulse Ideas</h1>
+                        <span class="text-[11px] font-semibold text-brand-600 dark:text-brand-400">by Alex &amp; Allen</span>
+                    </div>
+                    <p id="board-updated" class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">Product roadmap · Ranked best to worst</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openIdeaModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    Add Idea
+                </button>
+                <a href="index.html" class="hidden sm:inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:border-brand-500 transition-colors">
+                    ← Open App
+                </a>
+                <button id="theme-toggle" class="p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors" title="Toggle Light/Dark Mode"></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6 flex-grow">
+
+        <!-- Local Edits Sync Banner (Hidden until user edits/adds in browser) -->
+        <div id="sync-banner" class="hidden rounded-2xl bg-brand-500/10 border border-brand-500/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed">
+                <strong class="text-brand-700 dark:text-brand-300">Saved in your browser!</strong>
+                Click <strong>Copy Updates</strong> and paste into chat whenever you want me to save these changes permanently to the live dashboard.
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="copyUpdatesForChat()" class="px-3 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition-colors">Copy Updates</button>
+                <button onclick="resetLocalChanges()" class="px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-white/15 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors">Reset</button>
+            </div>
+        </div>
+
+        <!-- Top KPI Summary Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 shadow-sm">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Total Ideas</div>
+                <div id="kpi-total" class="text-2xl font-extrabold tabular-nums text-zinc-900 dark:text-white mt-1">—</div>
+                <div class="text-[11px] text-zinc-400 mt-0.5">Ranked #1 best to worst</div>
+            </div>
+            <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 shadow-sm">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Must Build Next</div>
+                <div id="kpi-p0" class="text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">—</div>
+                <div class="text-[11px] text-zinc-400 mt-0.5">Highest ROI priorities</div>
+            </div>
+            <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 shadow-sm">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Quick Wins</div>
+                <div id="kpi-quick" class="text-2xl font-extrabold tabular-nums text-sky-600 dark:text-sky-400 mt-1">—</div>
+                <div class="text-[11px] text-zinc-400 mt-0.5">Effort score 1–3 (fast build)</div>
+            </div>
+            <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 shadow-sm">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">In Progress / Shipped</div>
+                <div id="kpi-done" class="text-2xl font-extrabold tabular-nums text-zinc-900 dark:text-white mt-1">—</div>
+                <div class="text-[11px] text-zinc-400 mt-0.5">Active &amp; completed builds</div>
+            </div>
+        </div>
+
+        <!-- Simple How Scoring Works Strip -->
+        <div class="rounded-2xl bg-zinc-100/80 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/10 px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span><strong class="text-zinc-900 dark:text-white">Impact (1–10):</strong> Value for everyday investors &amp; channel growth <span class="text-zinc-400">(10 = huge)</span></span>
+                <span><strong class="text-zinc-900 dark:text-white">Effort (1–10):</strong> Time &amp; complexity to build <span class="text-zinc-400">(1 = easiest, 10 = hardest)</span></span>
+            </div>
+            <div class="text-[11px] font-semibold text-brand-700 dark:text-brand-400 shrink-0">
+                Priority Score = 75% Impact + 25% Ease
+            </div>
+        </div>
+
+        <!-- Filter & Sort Toolbar -->
+        <div class="flex flex-col gap-3">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- Priority Tier Pills -->
+                <div id="tier-tabs" class="flex flex-wrap p-1 bg-zinc-200/70 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10 w-fit gap-0.5"></div>
+                <!-- Search + Sort -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative flex-grow sm:flex-grow-0">
+                        <svg class="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input id="search-input" type="text" placeholder="Search ideas..." class="w-full sm:w-48 pl-8 pr-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand-500/50">
+                    </div>
+                    <select id="status-filter" class="px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-xs font-medium text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-brand-500/50">
+                        <option value="all">All Statuses</option>
+                        <option value="idea">Idea</option>
+                        <option value="planned">Planned</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="shipped">Shipped</option>
+                        <option value="parked">Parked / Skip</option>
+                    </select>
+                    <select id="category-filter" class="px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-xs font-medium text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-brand-500/50">
+                        <option value="all">All Areas</option>
+                    </select>
+                    <select id="sort-select" class="px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-xs font-semibold text-zinc-800 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500/50">
+                        <option value="best">Best → Worst (Priority)</option>
+                        <option value="easiest">Lowest Effort First (Quick Wins)</option>
+                        <option value="impact">Highest Impact First</option>
+                        <option value="votes">Most Upvoted</option>
+                        <option value="worst">Worst → Best</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ranked Ideas List -->
+        <div id="ideas-list" class="flex flex-col gap-3">
+            <div class="py-12 text-center text-sm text-zinc-400">Loading ideas...</div>
+        </div>
+    </main>
+
+    <!-- Add / Edit Idea Modal -->
+    <div id="idea-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="w-full max-w-lg rounded-3xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-zinc-200 dark:border-white/10 flex items-center justify-between">
+                <h3 id="modal-title" class="text-base font-bold text-zinc-900 dark:text-white">Add New Idea</h3>
+                <button onclick="closeIdeaModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/10 transition-colors">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="idea-form" class="p-6 flex flex-col gap-4 max-h-[82vh] overflow-y-auto">
+                <input type="hidden" id="f-id">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Idea Title *</label>
+                    <input id="f-title" required type="text" placeholder="e.g. Portfolio Overlap Checker" class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/60">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">What is it? (Simple explanation) *</label>
+                    <textarea id="f-summary" required rows="2" placeholder="Describe what the feature does in 1–2 plain sentences..." class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/60"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Why does it matter?</label>
+                    <textarea id="f-why" rows="2" placeholder="Why would everyday investors or YouTube viewers care?" class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/60"></textarea>
+                </div>
+
+                <!-- Live Impact & Effort Sliders -->
+                <div class="rounded-2xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/10 p-4 flex flex-col gap-3.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-zinc-800 dark:text-zinc-200">Auto Priority Preview</span>
+                        <span id="f-preview-badge" class="text-xs font-extrabold tabular-nums px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Score 80/100 · High Value</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-semibold text-zinc-700 dark:text-zinc-300">Impact Score <span class="text-zinc-400 font-normal">(1 = Low, 10 = Game-changer)</span></span>
+                            <span id="f-impact-val" class="font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">8 / 10</span>
+                        </div>
+                        <input id="f-impact" type="range" min="1" max="10" value="8" oninput="updateModalPreview()" class="w-full">
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-semibold text-zinc-700 dark:text-zinc-300">Effort Score <span class="text-zinc-400 font-normal">(1 = Super Easy, 10 = Huge Build)</span></span>
+                            <span id="f-effort-val" class="font-extrabold tabular-nums text-amber-600 dark:text-amber-400">3 / 10</span>
+                        </div>
+                        <input id="f-effort" type="range" min="1" max="10" value="3" oninput="updateModalPreview()" class="w-full">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Area</label>
+                        <select id="f-category" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-xs font-medium text-zinc-900 dark:text-white">
+                            <option>Portfolio Tools</option>
+                            <option>Screener</option>
+                            <option>Deep Analyzer</option>
+                            <option>Discover</option>
+                            <option>YouTube &amp; Growth</option>
+                            <option>UX &amp; Mobile</option>
+                            <option>Data &amp; Accuracy</option>
+                            <option>Platform</option>
+                            <option>Content</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Status</label>
+                        <select id="f-status" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-xs font-medium text-zinc-900 dark:text-white">
+                            <option value="idea">Idea</option>
+                            <option value="planned">Planned</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="shipped">Shipped</option>
+                            <option value="parked">Parked / Skip</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Suggested By</label>
+                        <select id="f-owner" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-xs font-medium text-zinc-900 dark:text-white">
+                            <option value="Alex">Alex</option>
+                            <option value="Allen">Allen</option>
+                            <option value="Both">Both</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeIdeaModal()" class="px-4 py-2 rounded-xl border border-zinc-200 dark:border-white/10 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm transition-colors">Save Idea</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        const STORAGE_KEY = 'fundpulse-ideas-overrides-v2';
+        const TIER_META = {
+            p0: { label: 'Must Build Next', short: 'Must Build', pill: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25' },
+            p1: { label: 'High Value', short: 'High Value', pill: 'bg-sky-500/15 text-sky-700 dark:text-sky-400 border border-sky-500/25' },
+            p2: { label: 'Good to Have', short: 'Good to Have', pill: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25' },
+            p3: { label: 'Later / Skip', short: 'Later / Skip', pill: 'bg-zinc-500/15 text-zinc-600 dark:text-zinc-400 border border-zinc-500/25' }
+        };
+        const STATUS_META = {
+            idea: { label: 'Idea', cls: 'bg-zinc-100 dark:bg-white/10 text-zinc-700 dark:text-zinc-300' },
+            planned: { label: 'Planned', cls: 'bg-sky-500/15 text-sky-700 dark:text-sky-300' },
+            in_progress: { label: 'In Progress', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' },
+            shipped: { label: 'Shipped ✓', cls: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' },
+            parked: { label: 'Parked / Skip', cls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' }
+        };
+
+        let baseIdeas = [];
+        let ideas = [];
+        let activeTier = 'all';
+        let hasLocalEdits = false;
+
+        const gid = (id) => document.getElementById(id);
+
+        function calcPriorityScore(impactScore, effortScore) {
+            const imp = Math.max(1, Math.min(10, Number(impactScore) || 5));
+            const eff = Math.max(1, Math.min(10, Number(effortScore) || 5));
+            return Math.round((imp * 7.5) + ((11 - eff) * 2.5));
+        }
+
+        function deriveTier(score) {
+            if (score >= 83) return 'p0';
+            if (score >= 68) return 'p1';
+            if (score >= 50) return 'p2';
+            return 'p3';
+        }
+
+        function effortLabel(e) {
+            if (e <= 3) return { txt: 'Easy', cls: 'text-emerald-600 dark:text-emerald-400', bar: 'bg-emerald-500' };
+            if (e <= 6) return { txt: 'Medium', cls: 'text-amber-600 dark:text-amber-400', bar: 'bg-amber-500' };
+            return { txt: 'Heavy', cls: 'text-rose-600 dark:text-rose-400', bar: 'bg-rose-500' };
+        }
+
+        function impactLabel(i) {
+            if (i >= 8) return { txt: 'High', cls: 'text-emerald-600 dark:text-emerald-400', bar: 'bg-emerald-500' };
+            if (i >= 5) return { txt: 'Medium', cls: 'text-amber-600 dark:text-amber-400', bar: 'bg-amber-500' };
+            return { txt: 'Low', cls: 'text-zinc-500 dark:text-zinc-400', bar: 'bg-zinc-400' };
+        }
+
+        function scoreColor(s) {
+            if (s >= 80) return 'text-emerald-600 dark:text-emerald-400';
+            if (s >= 60) return 'text-sky-600 dark:text-sky-400';
+            if (s >= 45) return 'text-amber-600 dark:text-amber-400';
+            return 'text-rose-600 dark:text-rose-400';
+        }
+
+        function esc(str) {
+            return String(str ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+        }
+
+        function showToast(msg) {
+            const el = document.createElement('div');
+            el.className = 'px-4 py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold shadow-lg transition-all';
+            el.textContent = msg;
+            gid('toast-box').appendChild(el);
+            setTimeout(() => el.remove(), 2600);
+        }
+
+        function initTheme() {
+            const saved = localStorage.getItem('fundpulse-theme');
+            const dark = saved ? saved === 'dark' : true;
+            document.documentElement.classList.toggle('dark', dark);
+            renderThemeIcon(dark);
+            gid('theme-toggle').onclick = () => {
+                const next = !document.documentElement.classList.contains('dark');
+                document.documentElement.classList.toggle('dark', next);
+                localStorage.setItem('fundpulse-theme', next ? 'dark' : 'light');
+                renderThemeIcon(next);
+            };
+        }
+
+        function renderThemeIcon(dark) {
+            gid('theme-toggle').innerHTML = dark
+                ? '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"/></svg>'
+                : '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>';
+        }
+
+        function saveLocal() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(ideas));
+                hasLocalEdits = true;
+                gid('sync-banner').classList.remove('hidden');
+            } catch {}
+        }
+
+        function resetLocalChanges() {
+            localStorage.removeItem(STORAGE_KEY);
+            hasLocalEdits = false;
+            ideas = JSON.parse(JSON.stringify(baseIdeas));
+            gid('sync-banner').classList.add('hidden');
+            recomputeRanks();
+            renderAll();
+            showToast('Reset to saved dashboard');
+        }
+
+        function recomputeRanks() {
+            ideas.forEach(item => {
+                item.score = calcPriorityScore(item.impactScore, item.effortScore);
+                item.tier = deriveTier(item.score);
+            });
+            const ordered = [...ideas].sort((a, b) => b.score - a.score || a.effortScore - b.effortScore || b.impactScore - a.impactScore);
+            ordered.forEach((item, idx) => { item.rank = idx + 1; });
+        }
+
+        function renderKpis() {
+            gid('kpi-total').textContent = ideas.length;
+            gid('kpi-p0').textContent = ideas.filter(x => x.tier === 'p0').length;
+            gid('kpi-quick').textContent = ideas.filter(x => x.effortScore <= 3 && x.tier !== 'p3').length;
+            const activeDone = ideas.filter(x => x.status === 'in_progress' || x.status === 'shipped').length;
+            gid('kpi-done').textContent = activeDone;
+        }
+
+        function renderTierTabs() {
+            const tabs = [
+                { key: 'all', label: `All (${ideas.length})` },
+                { key: 'p0', label: `Must Build (${ideas.filter(x => x.tier === 'p0').length})` },
+                { key: 'p1', label: `High Value (${ideas.filter(x => x.tier === 'p1').length})` },
+                { key: 'p2', label: `Good to Have (${ideas.filter(x => x.tier === 'p2').length})` },
+                { key: 'p3', label: `Later / Skip (${ideas.filter(x => x.tier === 'p3').length})` }
+            ];
+            gid('tier-tabs').innerHTML = tabs.map(t => {
+                const on = activeTier === t.key;
+                return `<button onclick="setTier('${t.key}')" class="px-3 py-1.5 rounded-lg text-xs transition-all ${on ? 'bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-bold' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium'}">${t.label}</button>`;
+            }).join('');
+        }
+
+        function renderCategoryOptions() {
+            const sel = gid('category-filter');
+            const prev = sel.value;
+            const cats = [...new Set(ideas.map(x => x.category).filter(Boolean))].sort();
+            sel.innerHTML = '<option value="all">All Areas</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+            if (cats.includes(prev)) sel.value = prev;
+        }
+
+        function setTier(t) {
+            activeTier = t;
+            renderTierTabs();
+            renderIdeasList();
+        }
+
+        function upvoteIdea(id) {
+            const item = ideas.find(x => x.id === id);
+            if (!item) return;
+            item.votes = (item.votes || 0) + 1;
+            saveLocal();
+            renderIdeasList();
+        }
+
+        function changeStatus(id, nextStatus) {
+            const item = ideas.find(x => x.id === id);
+            if (!item) return;
+            item.status = nextStatus;
+            saveLocal();
+            renderKpis();
+            renderIdeasList();
+            showToast(`Marked "${item.title}" as ${STATUS_META[nextStatus].label}`);
+        }
+
+        function deleteIdea(id) {
+            const item = ideas.find(x => x.id === id);
+            if (!item) return;
+            ideas = ideas.filter(x => x.id !== id);
+            recomputeRanks();
+            saveLocal();
+            renderAll();
+            showToast(`Removed "${item.title}"`);
+        }
+
+        function renderIdeasList() {
+            const q = gid('search-input').value.trim().toLowerCase();
+            const statusF = gid('status-filter').value;
+            const catF = gid('category-filter').value;
+            const sortBy = gid('sort-select').value;
+
+            let list = ideas.filter(item => {
+                if (activeTier !== 'all' && item.tier !== activeTier) return false;
+                if (statusF !== 'all' && item.status !== statusF) return false;
+                if (catF !== 'all' && item.category !== catF) return false;
+                if (q && !(`${item.title} ${item.summary} ${item.why} ${item.category}`).toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            if (sortBy === 'best') list.sort((a, b) => a.rank - b.rank);
+            else if (sortBy === 'worst') list.sort((a, b) => b.rank - a.rank);
+            else if (sortBy === 'easiest') list.sort((a, b) => a.effortScore - b.effortScore || b.impactScore - a.impactScore);
+            else if (sortBy === 'impact') list.sort((a, b) => b.impactScore - a.impactScore || a.effortScore - b.effortScore);
+            else if (sortBy === 'votes') list.sort((a, b) => (b.votes || 0) - (a.votes || 0) || a.rank - b.rank);
+
+            if (!list.length) {
+                gid('ideas-list').innerHTML = `<div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 py-12 text-center text-sm text-zinc-400">No ideas match these filters.</div>`;
+                return;
+            }
+
+            gid('ideas-list').innerHTML = list.map(item => {
+                const tm = TIER_META[item.tier] || TIER_META.p2;
+                const sm = STATUS_META[item.status] || STATUS_META.idea;
+                const imp = impactLabel(item.impactScore);
+                const eff = effortLabel(item.effortScore);
+                const isLow = item.tier === 'p3';
+
+                return `
+                    <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 sm:p-5 shadow-sm hover:border-zinc-300 dark:hover:border-white/20 transition-all ${isLow ? 'opacity-80' : ''}">
+                        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                            <!-- Left: Rank + Upvote + Text -->
+                            <div class="flex items-start gap-3.5 min-w-0 flex-1">
+                                <div class="flex flex-col items-center gap-1.5 shrink-0 pt-0.5">
+                                    <div class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-extrabold tabular-nums ${item.rank <= 5 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 ring-1 ring-emerald-500/25' : (item.rank <= 10 ? 'bg-sky-500/15 text-sky-700 dark:text-sky-400' : 'bg-zinc-100 dark:bg-white/10 text-zinc-500 dark:text-zinc-400')}">
+                                        #${item.rank}
+                                    </div>
+                                    <button onclick="upvoteIdea('${esc(item.id)}')" class="w-9 py-1 rounded-lg border border-zinc-200 dark:border-white/10 hover:border-brand-500 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 hover:text-brand-600 dark:hover:text-brand-400 flex flex-col items-center leading-tight transition-colors tabular-nums" title="Upvote this idea">
+                                        <span>▲</span>
+                                        <span>${item.votes || 0}</span>
+                                    </button>
+                                </div>
+
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${tm.pill}">${tm.label}</span>
+                                        <span class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">${esc(item.category)}</span>
+                                        ${item.effortScore <= 3 && item.tier !== 'p3' ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">⚡ Quick Win</span>' : ''}
+                                        ${item.owner ? `<span class="text-[10px] text-zinc-400">· ${esc(item.owner)}</span>` : ''}
+                                    </div>
+                                    <h3 class="text-base font-bold text-zinc-900 dark:text-white leading-snug">${esc(item.title)}</h3>
+                                    <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 mt-1.5 leading-relaxed">${esc(item.summary)}</p>
+                                    ${item.why ? `<p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed"><strong class="text-zinc-700 dark:text-zinc-300">Why:</strong> ${esc(item.why)}</p>` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Right: Priority + Impact + Effort Score Box & Actions -->
+                            <div class="flex flex-col justify-between gap-3 lg:w-64 shrink-0 lg:border-l lg:border-zinc-200/70 lg:dark:border-white/10 lg:pl-5">
+                                <div class="grid grid-cols-3 lg:grid-cols-1 gap-2.5">
+                                    <!-- Priority Score -->
+                                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-1 rounded-xl bg-zinc-50 dark:bg-white/[0.03] px-3 py-2 border border-zinc-200/70 dark:border-white/5">
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Priority</span>
+                                        <span class="text-base font-extrabold tabular-nums ${scoreColor(item.score)}">${item.score}<span class="text-[11px] font-semibold text-zinc-400">/100</span></span>
+                                    </div>
+                                    <!-- Impact Score -->
+                                    <div class="rounded-xl bg-zinc-50 dark:bg-white/[0.03] px-3 py-2 border border-zinc-200/70 dark:border-white/5">
+                                        <div class="flex items-center justify-between text-[11px] mb-1">
+                                            <span class="font-semibold text-zinc-500 dark:text-zinc-400">Impact</span>
+                                            <span class="font-bold tabular-nums ${imp.cls}">${item.impactScore}/10 · ${imp.txt}</span>
+                                        </div>
+                                        <div class="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
+                                            <div class="h-full rounded-full ${imp.bar}" style="width:${item.impactScore * 10}%"></div>
+                                        </div>
+                                    </div>
+                                    <!-- Effort Score -->
+                                    <div class="rounded-xl bg-zinc-50 dark:bg-white/[0.03] px-3 py-2 border border-zinc-200/70 dark:border-white/5">
+                                        <div class="flex items-center justify-between text-[11px] mb-1">
+                                            <span class="font-semibold text-zinc-500 dark:text-zinc-400">Effort</span>
+                                            <span class="font-bold tabular-nums ${eff.cls}">${item.effortScore}/10 · ${eff.txt}</span>
+                                        </div>
+                                        <div class="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
+                                            <div class="h-full rounded-full ${eff.bar}" style="width:${item.effortScore * 10}%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Status + Edit -->
+                                <div class="flex items-center justify-between gap-2">
+                                    <select onchange="changeStatus('${esc(item.id)}', this.value)" class="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500/50 ${sm.cls}">
+                                        ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${item.status === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+                                    </select>
+                                    <button onclick="openIdeaModal('${esc(item.id)}')" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-white/10 text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-zinc-300 dark:hover:border-white/20 transition-colors">Edit</button>
+                                    <button onclick="deleteIdea('${esc(item.id)}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 transition-colors" title="Remove idea">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateModalPreview() {
+            const imp = Number(gid('f-impact').value);
+            const eff = Number(gid('f-effort').value);
+            const score = calcPriorityScore(imp, eff);
+            const tier = TIER_META[deriveTier(score)];
+            gid('f-impact-val').textContent = `${imp} / 10 (${impactLabel(imp).txt})`;
+            gid('f-effort-val').textContent = `${eff} / 10 (${effortLabel(eff).txt})`;
+            const badge = gid('f-preview-badge');
+            badge.textContent = `Score ${score}/100 · ${tier.short}`;
+            badge.className = `text-xs font-extrabold tabular-nums px-2.5 py-0.5 rounded-full ${tier.pill}`;
+        }
+
+        function openIdeaModal(editId = null) {
+            const item = editId ? ideas.find(x => x.id === editId) : null;
+            gid('modal-title').textContent = item ? 'Edit Idea' : 'Add New Idea';
+            gid('f-id').value = item ? item.id : '';
+            gid('f-title').value = item ? item.title : '';
+            gid('f-summary').value = item ? item.summary : '';
+            gid('f-why').value = item ? (item.why || '') : '';
+            gid('f-impact').value = item ? item.impactScore : 8;
+            gid('f-effort').value = item ? item.effortScore : 3;
+            gid('f-category').value = item ? item.category : 'Portfolio Tools';
+            gid('f-status').value = item ? item.status : 'idea';
+            gid('f-owner').value = item ? (item.owner || 'Alex') : 'Alex';
+            updateModalPreview();
+            gid('idea-modal').classList.remove('hidden');
+            setTimeout(() => gid('f-title').focus(), 40);
+        }
+
+        function closeIdeaModal() {
+            gid('idea-modal').classList.add('hidden');
+        }
+
+        gid('idea-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const existingId = gid('f-id').value;
+            const impactScore = Number(gid('f-impact').value);
+            const effortScore = Number(gid('f-effort').value);
+            const score = calcPriorityScore(impactScore, effortScore);
+            const entry = {
+                id: existingId || ('idea-' + Date.now()),
+                title: gid('f-title').value.trim(),
+                summary: gid('f-summary').value.trim(),
+                why: gid('f-why').value.trim(),
+                category: gid('f-category').value,
+                status: gid('f-status').value,
+                owner: gid('f-owner').value,
+                impactScore,
+                effortScore,
+                impact: impactLabel(impactScore).txt,
+                effort: effortLabel(effortScore).txt,
+                score,
+                tier: deriveTier(score),
+                addedDate: new Date().toISOString().slice(0, 10)
+            };
+
+            if (existingId) {
+                const idx = ideas.findIndex(x => x.id === existingId);
+                if (idx >= 0) ideas[idx] = { ...ideas[idx], ...entry };
+                showToast(`Updated "${entry.title}"`);
+            } else {
+                ideas.push({ ...entry, votes: 1 });
+                showToast(`Added "${entry.title}" (Score ${score}/100)`);
+            }
+
+            recomputeRanks();
+            saveLocal();
+            renderAll();
+            closeIdeaModal();
+        });
+
+        async function copyUpdatesForChat() {
+            const payload = ideas
+                .slice()
+                .sort((a, b) => a.rank - b.rank)
+                .map(x => `#${x.rank} [${x.score}/100 | Impact ${x.impactScore} | Effort ${x.effortScore} | ${STATUS_META[x.status]?.label || x.status}] ${x.title} (${x.category}) — ${x.summary}`)
+                .join('\n');
+            const text = `Update FundPulse Ideas Dashboard with this latest list:\n\n${payload}`;
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('Copied! Paste into chat to save live.');
+            } catch {
+                prompt('Copy this summary and paste into chat:', text);
+            }
+        }
+
+        function renderAll() {
+            renderKpis();
+            renderTierTabs();
+            renderCategoryOptions();
+            renderIdeasList();
+        }
+
+        async function init() {
+            initTheme();
+            try {
+                const res = await fetch(`data/ideas.json?v=${Date.now()}`);
+                const data = await res.json();
+                baseIdeas = data.ideas || [];
+                if (data.updatedAt) {
+                    gid('board-updated').textContent = `Product roadmap · Updated ${data.updatedAt} · Ranked best to worst`;
+                }
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    ideas = JSON.parse(saved);
+                    hasLocalEdits = true;
+                    gid('sync-banner').classList.remove('hidden');
+                } else {
+                    ideas = JSON.parse(JSON.stringify(baseIdeas));
+                }
+                recomputeRanks();
+                renderAll();
+            } catch (err) {
+                gid('ideas-list').innerHTML = `<div class="py-12 text-center text-sm text-rose-500">Failed to load ideas (${esc(err.message)}).</div>`;
+            }
+
+            gid('search-input').addEventListener('input', renderIdeasList);
+            gid('status-filter').addEventListener('change', renderIdeasList);
+            gid('category-filter').addEventListener('change', renderIdeasList);
+            gid('sort-select').addEventListener('change', renderIdeasList);
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeIdeaModal(); });
+        }
+
+        init();
+    </script>
+</body>
+</html>
