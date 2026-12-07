@@ -155,11 +155,6 @@
                             <p id="home-cat-subtitle" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Ordered by investor popularity. Click any category to open its screener.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2.5">
-                            <div class="flex items-center gap-1 p-1 bg-zinc-200/60 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10" id="home-sort-tabs">
-                                <button onclick="setHomeSort('popular')" data-sort="popular" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white transition-all">Popular</button>
-                                <button onclick="setHomeSort('5y')" data-sort="5y" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Highest 5Y</button>
-                                <button onclick="setHomeSort('3y')" data-sort="3y" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Highest 3Y</button>
-                            </div>
                             <div class="flex p-1 bg-zinc-200/60 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10 w-fit flex-wrap" id="home-group-tabs"></div>
                         </div>
                     </div>
@@ -525,7 +520,7 @@
                     </div>
                     <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Discover Mutual Funds</h2>
                     <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                        Explore category toppers, backbenchers, and 9 transparent data screens across Direct Plan Growth funds. Click any fund to inspect it or compare all 3 side by side.
+                        Explore highest return funds, worst return funds, and 7 practical screens across Direct Plan Growth funds. Click any fund to inspect it or compare all 3 side by side.
                     </p>
                 </div>
                 <a href="methodology.html" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:border-brand-500 transition-colors shrink-0 self-start md:self-center">
@@ -534,18 +529,18 @@
                 </a>
             </div>
 
-            <!-- Section A: Category Toppers & Backbenchers -->
+            <!-- Section A: Category Toppers & Worst Performers -->
             <div class="flex flex-col gap-4">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div>
-                        <h3 class="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white">Category Toppers &amp; Backbenchers</h3>
-                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Top 3 and bottom 3 performers in every major category by trailing returns</p>
+                        <h3 class="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white">Category Toppers &amp; Worst Performers</h3>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Top 3 highest and lowest return funds in every major category</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <!-- Top 3 / Backbenchers Switch -->
+                        <!-- Highest / Worst Return Funds Switch -->
                         <div class="flex p-1 bg-zinc-200/70 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10">
-                            <button id="disc-mode-top" onclick="setDiscoverSpotlightMode('top')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all">Top 3 Funds</button>
-                            <button id="disc-mode-bottom" onclick="setDiscoverSpotlightMode('bottom')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Backbenchers</button>
+                            <button id="disc-mode-top" onclick="setDiscoverSpotlightMode('top')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all">Highest Return Funds</button>
+                            <button id="disc-mode-bottom" onclick="setDiscoverSpotlightMode('bottom')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Worst Return Funds</button>
                         </div>
                         <!-- 5Y / 3Y Switch -->
                         <div class="flex p-1 bg-zinc-200/70 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10">
@@ -561,13 +556,13 @@
                 </div>
             </div>
 
-            <!-- Section B: 9 Curated Smart Screens -->
+            <!-- Section B: 7 Practical Smart Screens -->
             <div class="flex flex-col gap-5">
                 <div>
                     <h3 class="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white">Smart Screens</h3>
-                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Pick any quantitative filter below to inspect the top 20 matching Direct Plan funds</p>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Pick any practical screen below to inspect the top 20 matching Direct Plan funds (excludes sectoral &amp; thematic noise)</p>
                 </div>
-                <div id="discover-screens-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+                <div id="discover-screens-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
                 <div id="discover-screen-results" class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 shadow-fintech dark:shadow-fintech-dark overflow-hidden"></div>
             </div>
         </section>
@@ -679,7 +674,6 @@
         let discoverSpotlightGroup = 'All';
         let discoverActiveScreen = 'indexBeaters';
         let homeGroupFilter = 'All';
-        let homeSortMode = 'popular'; // 'popular' | '5y' | '3y'
         let manifestData = null;
         let precomputedBenchmarks = [];
         let globalFundIndex = [];
@@ -965,81 +959,63 @@
                 id: 'indexBeaters',
                 title: '80%+ Index Beaters',
                 badge: 'Consistency',
-                desc: 'Beat their category benchmark on 80%+ of 5Y rolling periods',
+                desc: 'Beat their category benchmark in 80%+ of 5-year rolling periods',
                 colLabel: '5Y Consistency',
                 fmtMetric: (f) => f.consistency5y !== null ? `${f.consistency5y.toFixed(1)}%` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400'
             },
             {
                 id: 'veteranManagers',
-                title: 'Veteran Fund Managers',
-                badge: 'Continuity',
-                desc: 'Longest-serving active fund managers running the same scheme',
+                title: 'Fund Manager Tenure > 7 Years',
+                badge: 'Experience',
+                desc: 'Funds managed by the same lead manager for over 7 years',
                 colLabel: 'Lead Manager & Tenure',
                 fmtMetric: (f) => `${f.leadManager || 'NA'}${f.maxManagerTenureYrs !== null ? ` (${f.maxManagerTenureYrs.toFixed(1)}y)` : ''}`,
                 metricCls: () => 'text-zinc-900 dark:text-white'
             },
             {
-                id: 'calmestEquity',
-                title: 'Calmest Equity Funds',
-                badge: 'Low Volatility',
-                desc: 'Active equity funds with the shallowest 3Y Worst Fall & lowest Ulcer',
-                colLabel: '3Y Worst Fall',
-                fmtMetric: (f) => f.maxDd3y !== null ? `-${f.maxDd3y.toFixed(2)}%` : 'NA',
+                id: 'highestReturnScore',
+                title: 'Highest Return Score',
+                badge: 'FundPulse Score',
+                desc: 'Top-ranked funds by FundPulse Return Score across core equity & hybrid categories',
+                colLabel: 'Return Score',
+                fmtMetric: (f) => f.returnScore !== null && f.returnScore !== undefined ? `${Math.round(f.returnScore)}/100` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400'
             },
             {
-                id: 'deepValue',
-                title: 'Deep Value Picks',
-                badge: 'Valuation',
-                desc: 'Active equity funds trading at the lowest portfolio P/E & P/B multiples',
-                colLabel: 'P/E · P/B',
-                fmtMetric: (f) => `${f.pe !== null ? f.pe.toFixed(1) : 'NA'} · ${f.pb !== null ? f.pb.toFixed(2) : 'NA'}`,
+                id: 'highestSafetyScore',
+                title: 'Highest Safety Score',
+                badge: 'Downside Safety',
+                desc: 'Top-ranked funds by FundPulse Safety Score for shallow falls & steady recoveries',
+                colLabel: 'Safety Score',
+                fmtMetric: (f) => f.safetyScore !== null && f.safetyScore !== undefined ? `${Math.round(f.safetyScore)}/100` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400'
             },
             {
-                id: 'highGrowth',
-                title: 'High-Growth Multiples',
-                badge: 'Growth Tilt',
-                desc: 'Active equity funds paying the highest portfolio P/E multiples',
-                colLabel: 'P/E · P/B',
-                fmtMetric: (f) => `${f.pe !== null ? f.pe.toFixed(1) : 'NA'} · ${f.pb !== null ? f.pb.toFixed(2) : 'NA'}`,
-                metricCls: () => 'text-amber-600 dark:text-amber-400'
-            },
-            {
-                id: 'lowestExpense',
-                title: 'Lowest Expense Ratio',
-                badge: 'Low Fee',
-                desc: 'Cheapest active Direct Plan equity funds (excludes Index funds)',
-                colLabel: 'Exp. Ratio',
-                fmtMetric: (f) => f.expenseRatio !== null ? `${f.expenseRatio.toFixed(2)}%` : 'NA',
-                metricCls: () => 'text-emerald-600 dark:text-emerald-400'
-            },
-            {
-                id: 'highestExpense',
-                title: 'Fee Alert (Highest Expense)',
-                badge: 'High Fee',
-                desc: 'Most expensive active Direct Plan equity funds to watch out for',
-                colLabel: 'Exp. Ratio',
-                fmtMetric: (f) => f.expenseRatio !== null ? `${f.expenseRatio.toFixed(2)}%` : 'NA',
-                metricCls: () => 'text-rose-600 dark:text-rose-400'
-            },
-            {
-                id: 'battleTested',
-                title: 'Battle-Tested (10Y+)',
-                badge: 'Long Cycle',
-                desc: 'Highest 10-year compounding funds tested across multiple market cycles',
+                id: 'history10y',
+                title: '10+ Years History',
+                badge: 'Long Track Record',
+                desc: 'Highest 10-year return funds tested across multiple market ups and downs',
                 colLabel: '10Y CAGR',
                 fmtMetric: (f) => f.cagr10y !== null ? `${f.cagr10y.toFixed(2)}%` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400'
             },
             {
-                id: 'trueBuyAndHold',
-                title: 'True Buy-and-Hold',
-                badge: 'Low Churn',
-                desc: 'Active equity funds with < 25% portfolio turnover & 5Y+ manager tenure',
+                id: 'lowChurn',
+                title: 'Low Churn (Buy & Hold)',
+                badge: 'Low Turnover',
+                desc: 'Active equity funds with under 25% portfolio turnover & 5Y+ manager tenure',
                 colLabel: 'Turnover · Tenure',
                 fmtMetric: (f) => `${f.turnover !== null ? Math.round(f.turnover) + '%' : 'NA'} · ${f.maxManagerTenureYrs !== null ? f.maxManagerTenureYrs.toFixed(1) + 'y' : 'NA'}`,
+                metricCls: () => 'text-emerald-600 dark:text-emerald-400'
+            },
+            {
+                id: 'lowestExpense',
+                title: 'Lowest Expense Ratio',
+                badge: 'Low Cost',
+                desc: 'Lowest expense ratio active Direct Plan equity funds (excludes Index funds)',
+                colLabel: 'Expense Ratio',
+                fmtMetric: (f) => f.expenseRatio !== null ? `${f.expenseRatio.toFixed(2)}%` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400'
             }
         ];
@@ -1196,6 +1172,9 @@
                 return `<span class="font-bold ${cls}">${Math.round(v)}</span>`;
             };
 
+            const showRetCol = meta.id !== 'highestReturnScore';
+            const showSafCol = meta.id !== 'highestSafetyScore';
+
             gid('discover-screen-results').innerHTML = `
                 <div class="px-5 py-4 bg-zinc-50/80 dark:bg-[#161618] border-b border-zinc-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -1213,8 +1192,8 @@
                                 <th class="px-4 py-3">Category</th>
                                 <th class="px-4 py-3 text-right">${meta.colLabel}</th>
                                 <th class="px-4 py-3 text-right">5Y CAGR</th>
-                                <th class="px-4 py-3 text-right">Return Score</th>
-                                <th class="px-4 py-3 text-right">Safety Score</th>
+                                ${showRetCol ? '<th class="px-4 py-3 text-right">Return Score</th>' : ''}
+                                ${showSafCol ? '<th class="px-4 py-3 text-right">Safety Score</th>' : ''}
                                 <th class="px-4 py-3 text-right">Rating</th>
                             </tr>
                         </thead>
@@ -1230,8 +1209,8 @@
                                     </td>
                                     <td class="px-4 py-3 text-right font-bold ${meta.metricCls(f)}">${meta.fmtMetric(f)}</td>
                                     <td class="px-4 py-3 text-right font-semibold ${f.cagr5y !== null && f.cagr5y >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400'}">${f.cagr5y !== null ? f.cagr5y.toFixed(2) + '%' : 'NA'}</td>
-                                    <td class="px-4 py-3 text-right">${fmtScoreMini(f.returnScore)}</td>
-                                    <td class="px-4 py-3 text-right">${fmtScoreMini(f.safetyScore)}</td>
+                                    ${showRetCol ? `<td class="px-4 py-3 text-right">${fmtScoreMini(f.returnScore)}</td>` : ''}
+                                    ${showSafCol ? `<td class="px-4 py-3 text-right">${fmtScoreMini(f.safetyScore)}</td>` : ''}
                                     <td class="px-4 py-3 text-right"><div class="flex justify-end">${renderStarsHtml(f.morningStarRating)}</div></td>
                                 </tr>
                             `).join('')}
@@ -1315,25 +1294,6 @@
             renderCategoryCards();
         }
 
-        function setHomeSort(mode) {
-            homeSortMode = mode;
-            const sub = gid('home-cat-subtitle');
-            if (sub) {
-                sub.textContent = mode === '5y'
-                    ? 'Sorted by highest 5Y average return. Click any category to open its screener.'
-                    : (mode === '3y'
-                        ? 'Sorted by highest 3Y average return. Click any category to open its screener.'
-                        : 'Ordered by investor popularity. Click any category to open its screener.');
-            }
-            document.querySelectorAll('#home-sort-tabs button').forEach(btn => {
-                const active = btn.dataset.sort === mode;
-                btn.className = active
-                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white transition-all'
-                    : 'px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all';
-            });
-            renderCategoryCards();
-        }
-
         const HYBRID_MANDATES = {
             'hybrid-scheme-aggressive-hybrid-fund': { eq: 72, db: 28, oth: 0, lines: [{ dot: 'bg-emerald-500', txt: 'Equity 65–80%' }, { dot: 'bg-sky-400', txt: 'Debt 20–35%' }] },
             'hybrid-scheme-balanced-hybrid-fund': { eq: 50, db: 50, oth: 0, lines: [{ dot: 'bg-emerald-500', txt: 'Equity 40–60%' }, { dot: 'bg-sky-400', txt: 'Debt 40–60%' }] },
@@ -1376,25 +1336,18 @@
                 ? [...manifestData.categories]
                 : manifestData.categories.filter(c => c.group === homeGroupFilter);
 
-            if (homeSortMode === '5y') {
-                filtered.sort((a, b) => (b.avgCagr5y ?? -999) - (a.avgCagr5y ?? -999) || a.popularityRank - b.popularityRank);
-            } else if (homeSortMode === '3y') {
-                filtered.sort((a, b) => (b.avgCagr3y ?? -999) - (a.avgCagr3y ?? -999) || a.popularityRank - b.popularityRank);
-            } else {
-                filtered.sort((a, b) => a.popularityRank - b.popularityRank || a.displayName.localeCompare(b.displayName));
-            }
+            filtered.sort((a, b) => a.popularityRank - b.popularityRank || a.displayName.localeCompare(b.displayName));
 
             grid.innerHTML = filtered.map(cat => {
                 const a3 = cat.avgCagr3y ?? cat.medianCagr3y;
                 const a5 = cat.avgCagr5y ?? cat.medianCagr5y;
                 const avg3Str = a3 !== null && a3 !== undefined ? `${a3.toFixed(1)}%` : 'NA';
                 const avg5Str = a5 !== null && a5 !== undefined ? `${a5.toFixed(1)}%` : 'NA';
-                const primaryIs3y = homeSortMode === '3y';
-                const mainVal = primaryIs3y ? a3 : a5;
-                const mainStr = primaryIs3y ? avg3Str : avg5Str;
-                const mainLbl = primaryIs3y ? '3Y avg' : '5Y avg';
-                const secStr = primaryIs3y ? avg5Str : avg3Str;
-                const secLbl = primaryIs3y ? '5Y avg' : '3Y avg';
+                const mainVal = a5;
+                const mainStr = avg5Str;
+                const mainLbl = '5Y avg';
+                const secStr = avg3Str;
+                const secLbl = '3Y avg';
 
                 const extraVisual = cat.group === 'Hybrid'
                     ? renderHybridMandateDonut(cat.slug)

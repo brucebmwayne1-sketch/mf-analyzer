@@ -1842,53 +1842,50 @@ async function main() {
     } catch {}
   }
 
-  const activeEquity = allFundsFlat.filter((f) => f.group === 'Equity' && !/index|etf|nifty|sensex/i.test(f.name));
-  const equityAndHybrid = allFundsFlat.filter((f) => f.group === 'Equity' || f.group === 'Hybrid');
+  // Core diversified active equity & hybrid pools (exclude Sectoral / Thematic noise)
+  const coreActiveEquity = allFundsFlat.filter(
+    (f) => f.group === 'Equity' && f.slug !== 'equity-scheme-sectoral-thematic' && !/index|etf|nifty|sensex/i.test(f.name)
+  );
+  const coreEquityAndHybrid = allFundsFlat.filter(
+    (f) => (f.group === 'Equity' || f.group === 'Hybrid') && f.slug !== 'equity-scheme-sectoral-thematic' && f.slug !== 'hybrid-scheme-arbitrage-fund'
+  );
 
   const discoverPayload = {
     updatedAt: manifest.updatedAt,
     categorySpotlights,
     screens: {
-      indexBeaters: equityAndHybrid
+      indexBeaters: coreEquityAndHybrid
         .filter((f) => f.consistency5y !== null && f.consistency5y >= 80)
         .sort((a, b) => b.consistency5y - a.consistency5y || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
         .slice(0, 20),
-      veteranManagers: equityAndHybrid
-        .filter((f) => f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs >= 5)
+      veteranManagers: coreEquityAndHybrid
+        .filter((f) => f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs >= 7)
         .sort((a, b) => b.maxManagerTenureYrs - a.maxManagerTenureYrs || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
         .slice(0, 20),
-      calmestEquity: activeEquity
-        .filter((f) => f.maxDd3y !== null && f.cagr3y !== null && f.safetyScore !== null)
-        .sort((a, b) => a.maxDd3y - b.maxDd3y || (a.ulcerIndex3y ?? 99) - (b.ulcerIndex3y ?? 99))
+      highestReturnScore: coreEquityAndHybrid
+        .filter((f) => f.returnScore !== null)
+        .sort((a, b) => b.returnScore - a.returnScore || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
         .slice(0, 20),
-      deepValue: activeEquity
-        .filter((f) => f.pe !== null && f.pe > 5 && f.cagr3y !== null)
-        .sort((a, b) => a.pe - b.pe || (a.pb ?? 99) - (b.pb ?? 99))
+      highestSafetyScore: coreEquityAndHybrid
+        .filter((f) => f.safetyScore !== null)
+        .sort((a, b) => b.safetyScore - a.safetyScore || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
         .slice(0, 20),
-      highGrowth: activeEquity
-        .filter((f) => f.pe !== null && f.pe > 0 && f.cagr3y !== null)
-        .sort((a, b) => b.pe - a.pe)
-        .slice(0, 20),
-      lowestExpense: activeEquity
-        .filter((f) => f.expenseRatio !== null && f.expenseRatio > 0 && f.cagr3y !== null)
-        .sort((a, b) => a.expenseRatio - b.expenseRatio || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
-        .slice(0, 20),
-      highestExpense: activeEquity
-        .filter((f) => f.expenseRatio !== null && f.expenseRatio > 0 && f.expenseRatio <= 2.75 && f.cagr3y !== null)
-        .sort((a, b) => b.expenseRatio - a.expenseRatio)
-        .slice(0, 20),
-      battleTested: equityAndHybrid
+      history10y: coreEquityAndHybrid
         .filter((f) => f.cagr10y !== null)
         .sort((a, b) => b.cagr10y - a.cagr10y)
         .slice(0, 20),
-      trueBuyAndHold: activeEquity
+      lowChurn: coreActiveEquity
         .filter((f) => f.turnover !== null && f.turnover > 0 && f.turnover < 25 && f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs >= 5 && f.cagr3y !== null)
         .sort((a, b) => (b.cagr5y ?? b.cagr3y ?? -99) - (a.cagr5y ?? a.cagr3y ?? -99))
+        .slice(0, 20),
+      lowestExpense: coreActiveEquity
+        .filter((f) => f.expenseRatio !== null && f.expenseRatio > 0 && f.cagr3y !== null)
+        .sort((a, b) => a.expenseRatio - b.expenseRatio || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
         .slice(0, 20)
     }
   };
   await fs.writeFile(path.join(PUBLIC_DATA_DIR, 'discover.json'), JSON.stringify(discoverPayload));
-  console.log(`Generated discover.json (${categorySpotlights.length} category spotlights, 9 smart screens).`);
+  console.log(`Generated discover.json (${categorySpotlights.length} category spotlights, 7 smart screens).`);
 
   const elapsedSec = ((Date.now() - startTime) / 1000).toFixed(1);
   console.log(`\nDone in ${elapsedSec}s! NAVs(cache:${navCacheHits}, live:${finApiNavHits}, mfapi:${mfApiFallbacks}, fail:${failedNavs}) | Pro(live:${proLiveHits}, cache:${proCacheHits}) | Groww(tenure:${mgrTenureHits}, kuvera:${mgrFallbackHits}, arbCleaned:${arbCleanedFunds})`);
