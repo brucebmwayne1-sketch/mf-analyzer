@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-09T19:18:35.291Z",
+  "updatedAt": "2026-12-10T16:47:09.756Z",
   "dataSource": "AMFI Public NAV Disclosures + FinAPI Pro Portfolio Data",
   "totalCategories": 37,
-  "totalFunds": 1768,
+  "totalFunds": 1766,
   "categories": [
     {
       "name": "Open Ended Schemes(Equity Scheme - Flexi Cap Fund)",
@@ -1236,7 +1236,7 @@
       "group": "Index & FoF",
       "popularityRank": 34,
       "slug": "other-scheme-index-funds",
-      "count": 400,
+      "count": 398,
       "benchmarkIsin": "INF789F01XA0",
       "benchmarkName": "Nifty 50 (UTI Index Fund)",
       "benchmarkShortName": "Nifty 50",

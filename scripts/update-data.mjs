@@ -867,10 +867,11 @@ function alignSeries(fundNavs, indexNavs) {
   return aligned;
 }
 
-function calculateConsistencyScore(alignedSeries, windowYears) {
-  if (alignedSeries.length < windowYears * 250) return null;
+function calculateConsistencyStats(alignedSeries, windowYears) {
+  if (!alignedSeries || alignedSeries.length < windowYears * 250) return { beatPct: null, avgAlpha: null };
   let winCount = 0;
   let totalWindows = 0;
+  let sumAlpha = 0;
   const windowDays = windowYears * 365;
   const windowMs = windowDays * 24 * 60 * 60 * 1000;
 
@@ -883,14 +884,18 @@ function calculateConsistencyScore(alignedSeries, windowYears) {
     const end = alignedSeries[j];
     const actualDays = (end.dateMs - start.dateMs) / (1000 * 60 * 60 * 24);
     if (Math.abs(actualDays - windowDays) <= 15) {
-      const fundRet = (end.fundNav - start.fundNav) / start.fundNav;
-      const indexRet = (end.indexNav - start.indexNav) / start.indexNav;
-      if (fundRet > indexRet) winCount++;
+      const fundCagr = (Math.pow(end.fundNav / start.fundNav, 365 / actualDays) - 1) * 100;
+      const indexCagr = (Math.pow(end.indexNav / start.indexNav, 365 / actualDays) - 1) * 100;
+      if (fundCagr > indexCagr) winCount++;
+      sumAlpha += (fundCagr - indexCagr);
       totalWindows++;
     }
   }
-  if (totalWindows < 100) return null;
-  return (winCount / totalWindows) * 100;
+  if (totalWindows < 100) return { beatPct: null, avgAlpha: null };
+  return {
+    beatPct: (winCount / totalWindows) * 100,
+    avgAlpha: sumAlpha / totalWindows
+  };
 }
 
 function calculateSharpeAndSortino(sortedNavs, years, riskFreeRatePercent = 6.0) {
@@ -1138,10 +1143,15 @@ function computeMetricsForNavs(sortedNavs, benchmarkNavs, dateCutoffs) {
 
   let consistency3y = null;
   let consistency5y = null;
+  let rolling5yAvgAlpha = null;
   if (benchmarkNavs && benchmarkNavs.length > 0) {
     const aligned = alignSeries(sortedNavs, benchmarkNavs);
-    if (aligned.length >= 5 * 240) consistency3y = calculateConsistencyScore(aligned, 3);
-    if (aligned.length >= 7 * 240) consistency5y = calculateConsistencyScore(aligned, 5);
+    if (aligned.length >= 5 * 240) consistency3y = calculateConsistencyStats(aligned, 3).beatPct;
+    if (aligned.length >= 7 * 240) {
+      const r5 = calculateConsistencyStats(aligned, 5);
+      consistency5y = r5.beatPct;
+      rolling5yAvgAlpha = r5.avgAlpha;
+    }
   }
 
   return {
@@ -1152,6 +1162,7 @@ function computeMetricsForNavs(sortedNavs, benchmarkNavs, dateCutoffs) {
     cagr10y: roundNum(calculateCagrFromNav(sortedNavs, 10), 2),
     consistency3y: roundNum(consistency3y, 2),
     consistency5y: roundNum(consistency5y, 2),
+    rolling5yAvgAlpha: roundNum(rolling5yAvgAlpha, 2),
     sharpe3y: roundNum(ss3y.sharpe, 2),
     sharpe5y: roundNum(ss5y.sharpe, 2),
     sharpe7y: roundNum(ss7y.sharpe, 2),
@@ -1793,6 +1804,7 @@ async function main() {
     cagr5y: f.cagr5y ?? null,
     cagr10y: f.cagr10y ?? null,
     consistency5y: f.consistency5y ?? null,
+    rolling5yAvgAlpha: f.rolling5yAvgAlpha ?? null,
     maxDd3y: f.maxDd3y ?? null,
     ulcerIndex3y: f.ulcerIndex3y ?? null,
     expenseRatio: f.expenseRatio ?? null,
@@ -1825,13 +1837,15 @@ async function main() {
             cagr5y: x.cagr5y,
             cagr10y: x.cagr10y,
             consistency5y: x.consistency5y,
+            rolling5yAvgAlpha: x.rolling5yAvgAlpha,
             leadManager: x.leadManager,
             maxManagerTenureYrs: x.maxManagerTenureYrs,
             turnover: x.turnover,
             expenseRatio: x.expenseRatio,
             morningStarRating: x.morningStarRating,
             returnScore: x.returnScore,
-            safetyScore: x.safetyScore
+            safetyScore: x.safetyScore,
+            managerScore: x.managerScore
           });
           const activeInCat = cFunds.filter((f) => !/index|etf|nifty|sensex/i.test(f.name));
           categorySpotlights.push({
@@ -1843,9 +1857,9 @@ async function main() {
             bottom3_5y: (elig5.length >= 6 ? elig5.slice(-3).reverse() : elig5.slice(-Math.min(3, elig5.length)).reverse()).map(slimSpot),
             top3_3y: elig3.slice(0, 3).map(slimSpot),
             bottom3_3y: (elig3.length >= 6 ? elig3.slice(-3).reverse() : elig3.slice(-Math.min(3, elig3.length)).reverse()).map(slimSpot),
-            indexBeaters: activeInCat
-              .filter((f) => f.consistency5y !== null && f.consistency5y >= 80)
-              .sort((a, b) => b.consistency5y - a.consistency5y || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
+            consistentPerformers: activeInCat
+              .filter((f) => f.consistency5y !== null && f.consistency5y >= 75 && f.rolling5yAvgAlpha !== null && f.rolling5yAvgAlpha > 0)
+              .sort((a, b) => b.rolling5yAvgAlpha - a.rolling5yAvgAlpha || b.consistency5y - a.consistency5y)
               .slice(0, 3)
               .map(slimSpot),
             veteranManagers: activeInCat

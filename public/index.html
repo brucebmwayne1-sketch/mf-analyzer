@@ -691,7 +691,7 @@
                     </div>
                 </div>
 
-                <div id="discover-spotlights-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <div id="discover-spotlights-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     <div class="col-span-full py-10 text-center text-sm text-zinc-400">Loading category highlights...</div>
                 </div>
             </div>
@@ -908,7 +908,7 @@
         let minReturnScoreFilter = 0;
         let minSafetyScoreFilter = 0;
         let minManagerScoreFilter = 0;
-        let activeQuickPreset = null; // 'allRounders' | 'defensive' | 'veteran' | null
+        const activeQuickPresets = new Set(); // stackable: 'allRounders' | 'defensive' | 'veteran'
         let isRestoringRoute = false;
 
         // Decluttered column toggles + 3Y default horizon
@@ -1227,13 +1227,15 @@
                 }
             },
             {
-                id: 'indexBeaters',
-                label: '80%+ Index Beaters',
-                desc: () => 'Top 3 funds per category beating their benchmark in 80%+ of 5Y rolling periods',
-                subLabel: () => '5Y Beat Rate',
+                id: 'consistentPerformers',
+                label: 'Consistent Performers',
+                desc: () => 'Beat their category benchmark in 75%+ of 5Y rolling periods, ranked by avg extra return per year',
+                subLabel: () => '5Y Avg Outperformance vs Index',
                 activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
-                fmtMetric: (f) => f.consistency5y !== null && f.consistency5y !== undefined ? `${f.consistency5y.toFixed(1)}%` : 'NA',
-                metricCls: () => 'text-emerald-600 dark:text-emerald-400'
+                fmtMetric: (f) => f.rolling5yAvgAlpha !== null && f.rolling5yAvgAlpha !== undefined ? `+${f.rolling5yAvgAlpha.toFixed(2)}%` : 'NA',
+                metricSub: () => '/yr vs index',
+                metricCls: () => 'text-emerald-600 dark:text-emerald-400',
+                extraSub: (f) => f.consistency5y !== null && f.consistency5y !== undefined ? `<span class="text-emerald-600/90 dark:text-emerald-400/90 font-semibold">Beat index ${Math.round(f.consistency5y)}% of 5Y periods</span>` : ''
             },
             {
                 id: 'veteranManagers',
@@ -1339,6 +1341,28 @@
             await addMultipleFundsByIsin(items);
         }
 
+        function renderDiscoverScoreRing(score, label, tipText) {
+            const valid = score !== null && score !== undefined && Number.isFinite(score);
+            const val = valid ? Math.max(0, Math.min(100, Math.round(score))) : 0;
+            const r = 16;
+            const circ = 2 * Math.PI * r;
+            const offset = circ * (1 - val / 100);
+            const strokeColor = !valid ? '#a1a1aa' : (val >= 70 ? '#10b981' : (val >= 40 ? '#f59e0b' : '#f43f5e'));
+            const txtCls = !valid ? 'text-zinc-400 dark:text-zinc-500' : (val >= 70 ? 'text-emerald-600 dark:text-emerald-400' : (val >= 40 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'));
+            return `
+                <div class="info-tooltip flex flex-col items-center gap-0.5 shrink-0 cursor-help" data-tooltip="${tipText}">
+                    <div class="relative w-10 h-10 flex items-center justify-center">
+                        <svg class="w-10 h-10 -rotate-90" viewBox="0 0 40 40">
+                            <circle cx="20" cy="20" r="${r}" fill="none" stroke="currentColor" stroke-width="3.6" class="text-zinc-200/80 dark:text-zinc-800"></circle>
+                            ${valid ? `<circle cx="20" cy="20" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>` : ''}
+                        </svg>
+                        <span class="absolute text-[11px] font-extrabold tabular-nums leading-none ${txtCls}">${valid ? val : 'NA'}</span>
+                    </div>
+                    <span class="text-[9.5px] font-semibold tracking-tight text-zinc-500 dark:text-zinc-400 leading-none">${label}</span>
+                </div>
+            `;
+        }
+
         function renderDiscoverSpotlights() {
             if (!discoverData) return;
             const lens = DISCOVER_LENSES.find(l => l.id === discoverSpotlightMode) || DISCOVER_LENSES[0];
@@ -1384,36 +1408,49 @@
             gid('discover-spotlights-grid').innerHTML = spots.map(({ cat, list }) => {
                 const isinArg = JSON.stringify(list.map(x => x.isin)).replace(/"/g, "'");
                 return `
-                    <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-5 flex flex-col gap-3.5 shadow-sm hover:border-zinc-300 dark:hover:border-white/20 transition-colors">
-                        <div class="flex items-center justify-between gap-2">
+                    <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-5 sm:p-6 flex flex-col gap-4 shadow-sm hover:border-zinc-300 dark:hover:border-white/20 transition-colors">
+                        <div class="flex items-center justify-between gap-2 pb-1 border-b border-zinc-100 dark:border-white/5">
                             <button onclick="loadCategory('${cat.slug}')" class="text-left group min-w-0">
-                                <div class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">${cat.displayName}</div>
-                                <div class="text-[11px] text-zinc-400">${cat.group} · ${lens.subLabel(discoverSpotlightHorizon)}</div>
+                                <div class="text-base font-bold text-zinc-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">${cat.displayName}</div>
+                                <div class="text-[11px] text-zinc-400 mt-0.5">${cat.group} · ${lens.subLabel(discoverSpotlightHorizon)}</div>
                             </button>
-                            ${list.length >= 2 ? `<button onclick="compareDiscoverFunds(${isinArg}, '${cat.benchmarkIsin || ''}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-500/10 hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 transition-colors shrink-0">
+                            ${list.length >= 2 ? `<button onclick="compareDiscoverFunds(${isinArg}, '${cat.benchmarkIsin || ''}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-500/10 hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 transition-colors shrink-0">
                                 Compare all ${list.length} →
                             </button>` : ''}
                         </div>
                         <div class="divide-y divide-zinc-100 dark:divide-white/5">
                             ${list.map((f, idx) => {
                                 const valTxt = lens.fmtMetric(f, discoverSpotlightHorizon);
+                                const valSub = lens.metricSub ? lens.metricSub(f) : '';
                                 const valCls = lens.metricCls(f, discoverSpotlightHorizon);
                                 const badgeTxt = isWorst ? `B${idx + 1}` : `#${idx + 1}`;
                                 const badgeCls = isWorst ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400' : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400';
                                 const extraSub = lens.extraSub ? lens.extraSub(f) : '';
+                                const subLine = extraSub || (f.cagr5y !== null && f.cagr5y !== undefined && !lens.hasHorizon ? `<span>5Y CAGR ${f.cagr5y.toFixed(1)}%</span>` : (f.cagr3y !== null && f.cagr3y !== undefined && lens.hasHorizon ? `<span>${discoverSpotlightHorizon === '5y' ? '3Y: ' + f.cagr3y.toFixed(1) + '%' : (f.cagr5y !== null ? '5Y: ' + f.cagr5y.toFixed(1) + '%' : '')}</span>` : ''));
+                                const safeName = f.name.replace(/'/g, "\\'");
                                 return `
-                                    <div class="py-2.5 first:pt-1 last:pb-0 flex items-center justify-between gap-3">
-                                        <div class="flex items-center gap-2.5 min-w-0">
-                                            <span class="w-6 h-6 rounded-md text-[10px] font-extrabold flex items-center justify-center shrink-0 tabular-nums ${badgeCls}">${badgeTxt}</span>
-                                            <div class="min-w-0">
-                                                <button onclick="openFundInAnalyzer({ isin: '${f.isin}', name: '${f.name.replace(/'/g, "\\'")}' }, '${cat.benchmarkIsin || ''}')" class="text-xs font-semibold text-zinc-900 dark:text-zinc-100 hover:text-brand-600 dark:hover:text-brand-400 text-left truncate max-w-full block" title="${f.name}">${getShortName(f.name)}</button>
-                                                <div class="flex items-center gap-2 mt-0.5 text-[10px] text-zinc-400 tabular-nums">
-                                                    ${extraSub || (f.cagr5y !== null && f.cagr5y !== undefined && !lens.hasHorizon ? `<span>5Y ${f.cagr5y.toFixed(1)}%</span>` : '')}
-                                                    ${f.returnScore !== null && f.returnScore !== undefined ? `<span>Ret ${f.returnScore} · Saf ${f.safetyScore ?? 'NA'}</span>` : ''}
+                                    <div class="py-3 first:pt-1 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                                            <span class="w-7 h-7 rounded-lg text-[11px] font-extrabold flex items-center justify-center shrink-0 tabular-nums ${badgeCls}">${badgeTxt}</span>
+                                            <div class="min-w-0 flex-1">
+                                                <button onclick="openFundInAnalyzer({ isin: '${f.isin}', name: '${safeName}' }, '${cat.benchmarkIsin || ''}')" class="text-sm font-bold text-zinc-900 dark:text-zinc-100 hover:text-brand-600 dark:hover:text-brand-400 text-left leading-snug line-clamp-1 block max-w-full" title="${f.name}">${getShortName(f.name)}</button>
+                                                <div class="flex items-center gap-2 mt-0.5 text-[11px] text-zinc-400 tabular-nums">
+                                                    ${subLine}
                                                 </div>
                                             </div>
                                         </div>
-                                        <span class="text-sm font-extrabold tabular-nums shrink-0 ${valCls}">${valTxt}</span>
+                                        <div class="flex items-center justify-between sm:justify-end gap-3 pl-10 sm:pl-0 shrink-0">
+                                            <button type="button" onclick="openFundInAnalyzer({ isin: '${f.isin}', name: '${safeName}' }, '${cat.benchmarkIsin || ''}')" class="flex items-center gap-2 hover:opacity-90 transition-opacity" title="Open FundPulse Scorecard in Deep Analyzer">
+                                                ${renderDiscoverScoreRing(f.returnScore, 'Return', 'Return Score (/100): Past returns & consistency in beating the benchmark.')}
+                                                ${renderDiscoverScoreRing(f.safetyScore, 'Safety', 'Safety Score (/100): Smaller falls in market crashes & faster recoveries.')}
+                                                ${renderDiscoverScoreRing(f.managerScore, 'Manager', 'Manager Score (/100): How long the current fund manager has led this scheme.')}
+                                            </button>
+                                            <div class="w-px h-8 bg-zinc-200/80 dark:bg-white/10 hidden sm:block"></div>
+                                            <div class="text-right min-w-[74px]">
+                                                <div class="text-base font-extrabold tabular-nums leading-tight ${valCls}">${valTxt}</div>
+                                                ${valSub ? `<div class="text-[10px] font-medium text-zinc-400 leading-tight mt-0.5">${valSub}</div>` : ''}
+                                            </div>
+                                        </div>
                                     </div>
                                 `;
                             }).join('')}
@@ -1706,27 +1743,20 @@
             ];
             const hasAny = getActiveFilterCount() > 0;
             wrap.innerHTML = presets.map(p => {
-                const on = activeQuickPreset === p.id;
-                return `<button type="button" onclick="toggleQuickPreset('${p.id}')" class="info-tooltip px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border ${on ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : 'bg-emerald-50/60 dark:bg-emerald-950/25 border-emerald-300/60 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/45'}" data-tooltip="${p.tip}">${p.label}</button>`;
+                const on = activeQuickPresets.has(p.id);
+                return `<button type="button" onclick="toggleQuickPreset('${p.id}')" class="info-tooltip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border ${on ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : 'bg-emerald-50/60 dark:bg-emerald-950/25 border-emerald-300/60 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/45'}" data-tooltip="${p.tip}">${on ? '<span class="text-[10px] leading-none">✓</span>' : ''}${p.label}</button>`;
             }).join('') + (hasAny ? `<button type="button" onclick="resetScreenerFilters()" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors">Clear filters ×</button>` : '');
         }
 
         function toggleQuickPreset(id) {
-            if (activeQuickPreset === id) {
-                activeQuickPreset = null;
-                minReturnScoreFilter = 0;
-                minSafetyScoreFilter = 0;
-                minManagerScoreFilter = 0;
+            if (activeQuickPresets.has(id)) {
+                activeQuickPresets.delete(id);
             } else {
-                activeQuickPreset = id;
-                activeMetricFilters = {};
-                minTenureFilter = 0;
-                minRatingFilter = 0;
-                minAumFilter = 0;
-                minReturnScoreFilter = id === 'allRounders' ? 70 : 0;
-                minSafetyScoreFilter = id === 'allRounders' ? 70 : (id === 'defensive' ? 75 : 0);
-                minManagerScoreFilter = id === 'veteran' ? 75 : 0;
+                activeQuickPresets.add(id);
             }
+            minReturnScoreFilter = activeQuickPresets.has('allRounders') ? 70 : 0;
+            minSafetyScoreFilter = activeQuickPresets.has('defensive') ? 75 : (activeQuickPresets.has('allRounders') ? 70 : 0);
+            minManagerScoreFilter = activeQuickPresets.has('veteran') ? 75 : 0;
             updateFilterBadge();
             renderQuickFilterChips();
             renderScreenerTable();
@@ -1907,7 +1937,7 @@
             gid('filter-btn-label').textContent = cnt > 0 ? `Filters (${cnt})` : 'Filters';
         }
         function applyScreenerFilters() {
-            activeQuickPreset = null;
+            activeQuickPresets.clear();
             activeMetricFilters = {};
             Object.entries(modalDraftToggles).forEach(([k, v]) => {
                 if (v) activeMetricFilters[k] = true;
@@ -1924,7 +1954,7 @@
             renderScreenerTable();
         }
         function resetScreenerFilters() {
-            activeQuickPreset = null;
+            activeQuickPresets.clear();
             activeMetricFilters = {};
             modalDraftToggles = {};
             minTenureFilter = 0;
@@ -1984,7 +2014,7 @@
         async function loadCategory(slug, opts = {}) {
             if (!slug) return;
             gid('category-select').value = slug;
-            activeQuickPreset = null;
+            activeQuickPresets.clear();
             activeMetricFilters = {};
             modalDraftToggles = {};
             minTenureFilter = 0;
@@ -2764,10 +2794,18 @@
                 }
 
                 const headlineTag = [sb.size, sb.valTag || sb.style].filter(Boolean).join(' · ') || 'Style Unavailable';
-                const peTxt = p.fundamentals?.pe ? `P/E ${p.fundamentals.pe.toFixed(1)}` : '';
-                const pbTxt = p.fundamentals?.pb ? `P/B ${p.fundamentals.pb.toFixed(2)}` : '';
-                const medTxt = (sb.catMedPe || sb.catMedPb) ? `Cat. Med: ${sb.catMedPe ? 'P/E ' + sb.catMedPe.toFixed(1) : ''}${sb.catMedPe && sb.catMedPb ? ' · ' : ''}${sb.catMedPb ? 'P/B ' + sb.catMedPb.toFixed(2) : ''}` : '';
-                const valBarPct = sb.valRatio !== null ? Math.max(4, Math.min(96, ((sb.valRatio - 0.6) / 1.0) * 100)) : null;
+                const valLabel = sb.valTag || sb.style || 'Blend';
+                const valBarPct = sb.valRatio !== null ? Math.max(5, Math.min(95, ((sb.valRatio - 0.60) / 0.80) * 100)) : null;
+                const valBadgeCls = (valLabel === 'Deep Value' || valLabel === 'Value')
+                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25'
+                    : (valLabel === 'High Growth'
+                        ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/25'
+                        : 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25');
+                const valInfoTip = [
+                    'Shows whether this fund buys cheaper Value stocks (green), balanced Blend stocks (orange), or pricier High Growth stocks (red) relative to peers in its category.',
+                    p.fundamentals?.pe ? `Portfolio P/E: ${p.fundamentals.pe.toFixed(1)}` : '',
+                    p.fundamentals?.pb ? `P/B: ${p.fundamentals.pb.toFixed(2)}` : ''
+                ].filter(Boolean).join(' · ');
 
                 return `
                     <div class="rounded-2xl bg-zinc-50/70 dark:bg-[#161618] border border-zinc-200 dark:border-white/10 p-6 flex flex-col gap-5 relative overflow-hidden">
@@ -2783,17 +2821,19 @@
                         ${renderStyleGridHtml(sb, color)}
 
                         ${valBarPct !== null ? `
-                            <div class="pt-3 border-t border-zinc-200/70 dark:border-white/5 space-y-1.5">
-                                <div class="flex items-center justify-between text-[11px] tabular-nums">
-                                    <span class="font-semibold text-zinc-700 dark:text-zinc-300">Valuation: <strong>${sb.valRatio.toFixed(2)}&times;</strong> category median</span>
-                                    <span class="text-zinc-400">${[peTxt, pbTxt].filter(Boolean).join(' · ')}</span>
+                            <div class="w-full max-w-[290px] mx-auto pt-3 border-t border-zinc-200/70 dark:border-white/5 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
+                                        Valuation Style ${mkInfo(valInfoTip)}
+                                    </span>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${valBadgeCls}">${valLabel}</span>
                                 </div>
-                                <div class="relative h-2 rounded-full bg-gradient-to-r from-emerald-400 via-zinc-300 dark:via-zinc-700 to-rose-400">
-                                    <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white dark:bg-zinc-950 border-2 shadow" style="left:${valBarPct}%; border-color:${color}"></div>
+                                <div class="relative h-2 rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500">
+                                    <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white dark:bg-zinc-950 border-2 border-zinc-900 dark:border-white shadow-md" style="left:${valBarPct}%"></div>
                                 </div>
-                                <div class="flex justify-between text-[10px] text-zinc-400">
+                                <div class="flex justify-between text-[10px] font-medium text-zinc-400">
                                     <span>Deep Value</span>
-                                    <span>${medTxt || '1.00× Median'}</span>
+                                    <span>Blend</span>
                                     <span>High Growth</span>
                                 </div>
                             </div>
