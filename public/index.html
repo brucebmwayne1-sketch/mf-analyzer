@@ -90,12 +90,12 @@
         <div class="max-w-[1520px] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3">
             <!-- Brand -->
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <button onclick="goHome()" class="w-8 h-8 rounded-lg bg-brand-600 dark:bg-zinc-800 dark:ring-1 dark:ring-zinc-700 flex items-center justify-center shadow-sm hover:scale-105 transition-transform shrink-0 focus:outline-none" aria-label="FundPulse Home">
+                <a href="./" onclick="return handleSpaLink(event, () => goHome())" class="w-8 h-8 rounded-lg bg-brand-600 dark:bg-zinc-800 dark:ring-1 dark:ring-zinc-700 flex items-center justify-center shadow-sm hover:scale-105 transition-transform shrink-0 focus:outline-none" aria-label="FundPulse Home">
                     <svg class="w-4 h-4 text-white dark:text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M3 12h4l3-7 4 14 3-7h4"></path></svg>
-                </button>
+                </a>
                 <div class="flex flex-col min-w-0">
                     <div class="flex items-baseline gap-1.5 leading-none">
-                        <button onclick="goHome()" class="text-base sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-white leading-none hover:opacity-85 transition-opacity focus:outline-none">FundPulse</button>
+                        <a href="./" onclick="return handleSpaLink(event, () => goHome())" class="text-base sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-white leading-none hover:opacity-85 transition-opacity focus:outline-none">FundPulse</a>
                         <a href="https://www.youtube.com/@finalexnallen/videos" target="_blank" rel="noopener" class="text-[11px] sm:text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline leading-none whitespace-nowrap" title="Alex &amp; Allen on YouTube">by Alex &amp; Allen</a>
                     </div>
                     <span id="data-freshness" class="hidden md:block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-1 truncate">Loading catalog...</span>
@@ -104,19 +104,19 @@
 
             <!-- Desktop Workspace Switcher (Mobile uses native fixed bottom tab bar) -->
             <div class="hidden md:flex p-1 bg-zinc-200/60 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10">
-                <button id="nav-screener" onclick="switchWorkspace('screener')" class="justify-center px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap">
+                <a id="nav-screener" href="./" onclick="return handleSpaLink(event, () => switchWorkspace('screener'))" class="justify-center px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap">
                     Screener
-                </button>
-                <button id="nav-analyzer" onclick="switchWorkspace('analyzer')" class="justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap">
+                </a>
+                <a id="nav-analyzer" href="?view=analyzer" onclick="return handleSpaLink(event, () => switchWorkspace('analyzer'))" class="justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap">
                     <span>Deep Analyzer</span>
                     <span id="nav-compare-badge" class="hidden px-1.5 py-0.5 text-[11px] font-bold rounded-md bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] leading-none tabular-nums">0</span>
-                </button>
-                <button id="nav-discover" onclick="switchWorkspace('discover')" class="justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap">
+                </a>
+                <a id="nav-discover" href="?view=discover" onclick="return handleSpaLink(event, () => switchWorkspace('discover'))" class="justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap">
                     Discover
-                </button>
-                <button id="nav-xray" onclick="switchWorkspace('xray')" class="justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap">
+                </a>
+                <a id="nav-xray" href="?view=xray" onclick="return handleSpaLink(event, () => switchWorkspace('xray'))" class="justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap">
                     Portfolio X-Ray
-                </button>
+                </a>
             </div>
 
             <!-- Right Actions -->
@@ -203,10 +203,10 @@
                 <div class="bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 p-3 sm:p-4 shadow-fintech dark:shadow-fintech-dark flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3.5">
                     <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 flex-grow min-w-0">
                         <div class="flex items-center gap-2 min-w-0">
-                            <button onclick="goHome()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition-colors shrink-0" title="All Categories">
+                            <a href="./" onclick="return handleSpaLink(event, () => goHome())" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition-colors shrink-0" title="All Categories">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                                 <span class="hidden sm:inline">All Categories</span>
-                            </button>
+                            </a>
 
                             <div class="relative flex-1 sm:flex-none sm:min-w-[260px] min-w-0">
                                 <select id="category-select" aria-label="Switch Category" class="w-full appearance-none pl-3 pr-8 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 cursor-pointer truncate"></select>
@@ -1336,6 +1336,26 @@
             });
         }
 
+        function buildCategoryHref(slug) {
+            return `?category=${encodeURIComponent(slug)}`;
+        }
+        function buildFundHref(isin, benchIsin = null) {
+            const b = benchIsin || currentCategoryPayload?.benchmarkIsin || 'INF789F01XA0';
+            return `?view=analyzer&funds=${encodeURIComponent(isin)}&bench=${encodeURIComponent(b)}`;
+        }
+        function buildFundsHref(isins, benchIsin = null) {
+            const b = benchIsin || 'INF789F01XA0';
+            return `?view=analyzer&funds=${isins.map(encodeURIComponent).join(',')}&bench=${encodeURIComponent(b)}`;
+        }
+        function handleSpaLink(e, fn) {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                return true;
+            }
+            e.preventDefault();
+            fn();
+            return false;
+        }
+
         function pushRoute(paramsObj, replace = false) {
             if (isRestoringRoute) return;
             const url = new URL(window.location.origin + window.location.pathname);
@@ -1732,13 +1752,13 @@
                 return `
                     <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-5 sm:p-6 flex flex-col gap-4 shadow-sm hover:border-zinc-300 dark:hover:border-white/20 transition-colors">
                         <div class="flex items-center justify-between gap-2 pb-1 border-b border-zinc-100 dark:border-white/5">
-                            <button onclick="loadCategory('${cat.slug}')" class="text-left group min-w-0">
+                            <a href="${buildCategoryHref(cat.slug)}" onclick="return handleSpaLink(event, () => loadCategory('${cat.slug}'))" class="text-left group min-w-0">
                                 <div class="text-base font-bold text-zinc-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">${cat.displayName}</div>
                                 <div class="text-[11px] text-zinc-400 mt-0.5">${cat.group} · ${lens.subLabel(discoverSpotlightHorizon)}</div>
-                            </button>
-                            ${list.length >= 2 ? `<button onclick="compareDiscoverFunds(${isinArg}, '${cat.benchmarkIsin || ''}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-500/10 hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 transition-colors shrink-0">
+                            </a>
+                            ${list.length >= 2 ? `<a href="${buildFundsHref(list.map(x => x.isin), cat.benchmarkIsin)}" onclick="return handleSpaLink(event, () => compareDiscoverFunds(${isinArg}, '${cat.benchmarkIsin || ''}'))" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-500/10 hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 transition-colors shrink-0">
                                 Compare all ${list.length} →
-                            </button>` : ''}
+                            </a>` : ''}
                         </div>
                         <div class="divide-y divide-zinc-100 dark:divide-white/5">
                             ${list.map((f, idx) => {
@@ -1750,23 +1770,24 @@
                                 const extraSub = lens.extraSub ? lens.extraSub(f) : '';
                                 const subLine = extraSub || (f.cagr5y !== null && f.cagr5y !== undefined && !lens.hasHorizon ? `<span>5Y CAGR ${f.cagr5y.toFixed(1)}%</span>` : (f.cagr3y !== null && f.cagr3y !== undefined && lens.hasHorizon ? `<span>${discoverSpotlightHorizon === '5y' ? '3Y: ' + f.cagr3y.toFixed(1) + '%' : (f.cagr5y !== null ? '5Y: ' + f.cagr5y.toFixed(1) + '%' : '')}</span>` : ''));
                                 const safeName = f.name.replace(/'/g, "\\'");
+                                const fHref = buildFundHref(f.isin, cat.benchmarkIsin || '');
                                 return `
                                     <div class="py-3 first:pt-1 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                         <div class="flex items-center gap-3 min-w-0 flex-1">
                                             <span class="w-7 h-7 rounded-lg text-[11px] font-extrabold flex items-center justify-center shrink-0 tabular-nums ${badgeCls}">${badgeTxt}</span>
                                             <div class="min-w-0 flex-1">
-                                                <button onclick="openFundInAnalyzer({ isin: '${f.isin}', name: '${safeName}' }, '${cat.benchmarkIsin || ''}')" class="text-sm font-bold text-zinc-900 dark:text-zinc-100 hover:text-brand-600 dark:hover:text-brand-400 text-left leading-snug line-clamp-1 block max-w-full" title="${f.name}">${getShortName(f.name)}</button>
+                                                <a href="${fHref}" onclick="return handleSpaLink(event, () => openFundInAnalyzer({ isin: '${f.isin}', name: '${safeName}' }, '${cat.benchmarkIsin || ''}'))" class="text-sm font-bold text-zinc-900 dark:text-zinc-100 hover:text-brand-600 dark:hover:text-brand-400 text-left leading-snug line-clamp-1 block max-w-full" title="${f.name}">${getShortName(f.name)}</a>
                                                 <div class="flex items-center gap-2 mt-0.5 text-[11px] text-zinc-400 tabular-nums">
                                                     ${subLine}
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="flex items-center justify-between sm:justify-end gap-3 pl-10 sm:pl-0 shrink-0">
-                                            <button type="button" onclick="openFundInAnalyzer({ isin: '${f.isin}', name: '${safeName}' }, '${cat.benchmarkIsin || ''}')" class="flex items-center gap-2 hover:opacity-90 transition-opacity" title="Open FundPulse Scorecard in Deep Analyzer">
+                                            <a href="${fHref}" onclick="return handleSpaLink(event, () => openFundInAnalyzer({ isin: '${f.isin}', name: '${safeName}' }, '${cat.benchmarkIsin || ''}'))" class="flex items-center gap-2 hover:opacity-90 transition-opacity" title="Open FundPulse Scorecard in Deep Analyzer">
                                                 ${renderDiscoverScoreRing(f.returnScore, 'Return', 'Return Score (/100): Past returns & consistency in beating the benchmark.')}
                                                 ${renderDiscoverScoreRing(f.safetyScore, 'Safety', 'Safety Score (/100): Smaller falls in market crashes & faster recoveries.')}
                                                 ${renderDiscoverScoreRing(f.managerScore, 'Manager', 'Manager Score (/100): How long the current fund manager has led this scheme.')}
-                                            </button>
+                                            </a>
                                             <div class="w-px h-8 bg-zinc-200/80 dark:bg-white/10 hidden sm:block"></div>
                                             <div class="text-right min-w-[74px]">
                                                 <div class="text-base font-extrabold tabular-nums leading-tight ${valCls}">${valTxt}</div>
@@ -1934,7 +1955,7 @@
                     : `<div class="mt-3.5 pt-3 border-t border-zinc-100 dark:border-white/5 text-[11px] text-zinc-400">${cat.benchmarkShortName ? 'Benchmark: ' + cat.benchmarkShortName : `${cat.group} · Direct Plan Growth`}</div>`;
 
                 return `
-                    <button type="button" onmouseenter="prefetchCategory('${cat.slug}')" ontouchstart="prefetchCategory('${cat.slug}')" onclick="loadCategory('${cat.slug}')" class="group text-left bg-cardLight dark:bg-cardDark hover:bg-white dark:hover:bg-[#18253F] rounded-2xl border border-zinc-200 dark:border-white/10 hover:border-brand-500/45 dark:hover:border-brand-400/40 p-3.5 md:p-5 shadow-sm transition-colors duration-150 flex flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">
+                    <a href="${buildCategoryHref(cat.slug)}" onmouseenter="prefetchCategory('${cat.slug}')" ontouchstart="prefetchCategory('${cat.slug}')" onclick="return handleSpaLink(event, () => loadCategory('${cat.slug}'))" class="group text-left bg-cardLight dark:bg-cardDark hover:bg-white dark:hover:bg-[#18253F] rounded-2xl border border-zinc-200 dark:border-white/10 hover:border-brand-500/45 dark:hover:border-brand-400/40 p-3.5 md:p-5 shadow-sm transition-colors duration-150 flex flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">
                         <div>
                             <div class="flex flex-col md:flex-row md:items-start justify-between gap-0.5 md:gap-2">
                                 <h4 class="text-sm md:text-base font-bold text-zinc-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors leading-snug">${cat.displayName}</h4>
@@ -1953,7 +1974,7 @@
                             <div class="hidden md:block">${extraVisual}</div>
                         </div>
                         <div class="hidden md:block">${beatLine}</div>
-                    </button>
+                    </a>
                 `;
             }).join('');
         }
@@ -2734,11 +2755,12 @@
                 });
                 const nameWrap = document.createElement('div');
                 nameWrap.className = 'truncate min-w-0 flex-1';
-                const btn = document.createElement('button');
+                const btn = document.createElement('a');
+                btn.href = buildFundHref(fund.isin, fund.benchmarkIsin || currentCategoryPayload?.benchmarkIsin);
                 btn.className = 'text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100 hover:text-brand-600 dark:hover:text-brand-400 transition-colors text-left truncate max-w-full block';
                 btn.textContent = fund.name;
-                btn.title = `${fund.name} — Click for full Deep-Dive Analyzer`;
-                btn.addEventListener('click', () => openFundInAnalyzer(fund));
+                btn.title = `${fund.name} — Click for Deep Analyzer (Ctrl/Cmd+Click for new tab)`;
+                btn.addEventListener('click', e => handleSpaLink(e, () => openFundInAnalyzer(fund)));
                 const sub = document.createElement('div');
                 sub.className = 'text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5';
                 if (fund.hasTrueInception) {
@@ -2904,9 +2926,10 @@
                 const card = document.createElement('div');
                 card.className = `rounded-2xl bg-cardLight dark:bg-cardDark border ${isChecked ? 'border-brand-500/60 ring-1 ring-brand-500/30' : 'border-zinc-200 dark:border-white/10'} p-3.5 shadow-sm flex flex-col gap-2.5 transition-all`;
 
-                const topRow = document.createElement('div');
+                const topRow = document.createElement('a');
+                topRow.href = buildFundHref(fund.isin, fund.benchmarkIsin || currentCategoryPayload?.benchmarkIsin);
                 topRow.className = 'flex items-start justify-between gap-3 cursor-pointer';
-                topRow.addEventListener('click', () => openFundInAnalyzer(fund));
+                topRow.addEventListener('click', e => handleSpaLink(e, () => openFundInAnalyzer(fund)));
                 topRow.innerHTML = `
                     <div class="min-w-0 flex-1">
                         <div class="text-sm font-bold text-zinc-900 dark:text-white leading-snug">${fund.name}</div>
@@ -4902,10 +4925,10 @@
             footer.classList.remove('hidden');
             body.innerHTML = items.map(f => `
                 <div class="px-5 py-3 flex items-center justify-between gap-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors">
-                    <button onclick="closeWatchlistModal();openFundInAnalyzer({isin:'${f.isin}',name:'${f.name.replace(/'/g, "\\'")}',benchmarkIsin:'${f.benchmarkIsin || ''}'})" class="text-left min-w-0 flex-1 group">
+                    <a href="${buildFundHref(f.isin, f.benchmarkIsin || '')}" onclick="return handleSpaLink(event, () => { closeWatchlistModal(); openFundInAnalyzer({isin:'${f.isin}',name:'${f.name.replace(/'/g, "\\'")}',benchmarkIsin:'${f.benchmarkIsin || ''}'}); })" class="text-left min-w-0 flex-1 group">
                         <div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-brand-600 dark:group-hover:text-brand-400 leading-snug">${f.name}</div>
                         <div class="text-[11px] text-zinc-400 mt-0.5">${f.category}${f.expenseRatio !== null ? ` · Exp. ${f.expenseRatio}%` : ''}</div>
-                    </button>
+                    </a>
                     <button onclick="toggleWatchlist('${f.isin}', '${f.name.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 transition-colors shrink-0" title="Remove">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
@@ -5942,8 +5965,9 @@
             window.__popularPresets = presets;
             container.innerHTML = presets.map((p, idx) => {
                 const fA = p.funds[0], fB = p.funds[1];
+                const cmpHref = buildFundsHref(p.funds.map(f => f.isin), p.benchIsin);
                 return `
-                    <button onclick="runPopularComparison(${idx})" class="group relative text-left bg-white dark:bg-zinc-900/90 hover:bg-zinc-50 dark:hover:bg-zinc-800/90 border border-zinc-200 dark:border-white/10 hover:border-brand-500/60 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                    <a href="${cmpHref}" onclick="return handleSpaLink(event, () => runPopularComparison(${idx}))" class="group relative text-left bg-white dark:bg-zinc-900/90 hover:bg-zinc-50 dark:hover:bg-zinc-800/90 border border-zinc-200 dark:border-white/10 hover:border-brand-500/60 rounded-2xl p-5 shadow-sm hover:shadow-md transition-colors flex flex-col justify-between gap-4">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">${p.tag}</span>
                             <span class="text-[11px] font-semibold text-zinc-400 group-hover:text-brand-500 transition-colors">Fight →</span>
@@ -5964,7 +5988,7 @@
                                 <span class="text-xs font-bold text-zinc-900 dark:text-white leading-tight line-clamp-2">${getShortName(fB.name)}</span>
                             </div>
                         </div>
-                    </button>
+                    </a>
                 `;
             }).join('');
         }
@@ -6058,7 +6082,7 @@
                         const words = q.split(/\s+/).filter(w => w.length > 1 && !['and', 'fund', 'direct', 'growth', 'plan'].includes(w));
                         const matches = globalFundIndex.filter(f => words.every(w => f.searchStr.includes(w))).slice(0, 30);
                         box.innerHTML = matches.length
-                            ? `<ul class="max-h-96 overflow-y-auto py-1.5 divide-y divide-zinc-100 dark:divide-white/5">${matches.map(m => `<li class="px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 cursor-pointer transition-colors flex items-start justify-between gap-3" onclick="gid('home-search-input').value='';gid('home-suggestions').classList.add('hidden');openFundInAnalyzer({isin:'${m.isin}',name:'${m.name.replace(/'/g, "\\'")}',benchmarkIsin:'${m.benchmarkIsin}'})"><span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug">${m.name}</span><span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-white/5 px-2 py-0.5 rounded-md shrink-0 mt-0.5">${m.category}</span></li>`).join('')}</ul>`
+                            ? `<ul class="max-h-96 overflow-y-auto py-1.5 divide-y divide-zinc-100 dark:divide-white/5">${matches.map(m => `<li><a href="${buildFundHref(m.isin, m.benchmarkIsin)}" class="px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 cursor-pointer transition-colors flex items-start justify-between gap-3" onclick="return handleSpaLink(event, () => { gid('home-search-input').value=''; gid('home-suggestions').classList.add('hidden'); openFundInAnalyzer({isin:'${m.isin}',name:'${m.name.replace(/'/g, "\\'")}',benchmarkIsin:'${m.benchmarkIsin}'}); })"><span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug">${m.name}</span><span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-white/5 px-2 py-0.5 rounded-md shrink-0 mt-0.5">${m.category}</span></a></li>`).join('')}</ul>`
                             : '<div class="p-4 text-sm text-zinc-500">No direct funds matched.</div>';
                         box.classList.remove('hidden');
                     }, 100);
