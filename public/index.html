@@ -484,13 +484,13 @@
                 <!-- Tab 1: Compact Above-the-Fold Overview + Self-Contained SIP/Lumpsum Calculator -->
                 <div id="view-performance" class="flex flex-col flex-grow">
                     <!-- Unified Compact Return + FundPulse Scorecard Strip -->
-                    <div class="px-5 py-4 sm:px-6 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/30 dark:bg-zinc-950/30">
-                        <div id="stats-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+                    <div class="px-5 py-3 sm:px-6 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/30 dark:bg-zinc-950/30">
+                        <div id="stats-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
                     </div>
 
-                    <div class="flex-grow px-5 py-4 sm:px-6 sm:py-5 w-full flex flex-col">
+                    <div class="flex-grow px-5 py-3 sm:px-6 sm:py-4 w-full flex flex-col">
                         <!-- Chart Control Row: Before/Under Split + Manager Markers Toggle (OFF by default) -->
-                        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <div id="manager-tenure-strip" class="hidden flex-1 min-w-0"></div>
                             <div class="flex items-center gap-2 ml-auto shrink-0">
                                 <label id="mgr-markers-toggle-wrap" class="hidden inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/10 select-none hover:border-zinc-300 dark:hover:border-white/20 transition-colors">
@@ -501,7 +501,7 @@
                             </div>
                         </div>
 
-                        <div class="relative w-full h-[350px] sm:h-[370px]">
+                        <div class="relative w-full h-[330px] sm:h-[360px]">
                             <canvas id="equityChart"></canvas>
                         </div>
 
@@ -969,7 +969,7 @@
             if (n.includes('TER')) return n.substring(0, 26);
             const isReg = /\(Regular\)|\bRegular Plan\b/i.test(n);
             const cleaned = n.replace(/[★⭐]\s*/g, '').replace(/\b(Direct|Regular|Plan|Option|Growth|Gr|Fund|Mutual)\b/gi, '').replace(/[-_()]/g, ' ').replace(/\s{2,}/g, ' ').trim();
-            return isReg ? `${cleaned.substring(0, 21)} (Reg)` : cleaned.substring(0, 26);
+            return isReg ? `${cleaned.substring(0, 26)} (Reg)` : cleaned.substring(0, 28);
         }
 
         function loadScriptOnce(src, globalName) {
@@ -3922,7 +3922,7 @@
             const statsGridEl = gid('stats-grid');
             statsGridEl.className = series.length === 1
                 ? 'grid grid-cols-1 max-w-3xl gap-3'
-                : (series.length === 2 ? 'grid-cols-1 lg:grid-cols-2 gap-3.5' : 'grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3.5');
+                : (series.length === 2 ? 'grid grid-cols-1 md:grid-cols-2 gap-3' : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3');
 
             statsGridEl.innerHTML = series.map(s => {
                 const c = getCAGR(s.pNavs[0], s.pNavs.at(-1), s.dObjs[0], s.dObjs.at(-1));
@@ -3934,7 +3934,7 @@
                 const hasScores = !s.isBenchmark && !isReg && (sc.return !== null && sc.return !== undefined || sc.safety !== null && sc.safety !== undefined || sc.manager !== null && sc.manager !== undefined);
                 const mgrInline = pf ? formatManagersDisplay(pf).inlineHtml : '';
 
-                return `<div class="flex flex-col justify-between gap-2.5 px-4 py-3.5 rounded-2xl bg-white dark:bg-[#161618] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
+                return `<div class="flex flex-col justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#161618] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-full h-1" style="background-color:${s.color}"></div>
                     <div class="flex items-center justify-between gap-3">
                         <div class="min-w-0">
