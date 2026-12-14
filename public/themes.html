@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="daylight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Design Directions — FundPulse by Alex &amp; Allen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101828'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338bdf8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    /* ============================================================
+       THREE DISTINCT, NON-AI-SLOP DESIGN SYSTEMS
+       ============================================================ */
+
+    /* DIRECTION 1: DAYLIGHT LEDGER (Porcelain & Cobalt — Calm Indian Fintech) */
+    [data-theme="daylight"] {
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --display-weight: 800;
+      --display-track: -0.03em;
+
+      --bg: #F4F6FA;
+      --surface: #FFFFFF;
+      --surface-alt: #F8FAFC;
+      --surface-tint: #EFF4FF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --ink: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+
+      --brand: #1D4ED8;
+      --brand-hover: #1E40AF;
+      --brand-soft: #DBEAFE;
+      --brand-ink: #1E3A8A;
+
+      --gain: #0F766E;
+      --gain-soft: #CCFBF1;
+      --caution: #B45309;
+      --caution-soft: #FEF3C7;
+      --loss: #BE123C;
+      --loss-soft: #FFE4E6;
+
+      --chart-line: #1D4ED8;
+      --chart-fill-top: rgba(29, 78, 216, 0.16);
+      --chart-fill-bot: rgba(29, 78, 216, 0.00);
+      --chart-line-2: #94A3B8;
+      --chart-grid: #E2E8F0;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --logo-bg: #1D4ED8;
+      --logo-stroke: #FFFFFF;
+    }
+
+    /* DIRECTION 2: MINT & MIST (Friendly Botanical Daylight — Approachable Family Finance) */
+    [data-theme="mint"] {
+      --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Fraunces', Georgia, serif;
+      --display-weight: 600;
+      --display-track: -0.02em;
+
+      --bg: #F5F8F6;
+      --surface: #FFFFFF;
+      --surface-alt: #F9FBFA;
+      --surface-tint: #E9F4EE;
+      --border: #DCE6E0;
+      --border-strong: #C2D4C9;
+
+      --ink: #13221B;
+      --ink-secondary: #42594E;
+      --ink-muted: #647A6F;
+
+      --brand: #157347;
+      --brand-hover: #115E3A;
+      --brand-soft: #DCF2E5;
+      --brand-ink: #0F5132;
+
+      --gain: #157347;
+      --gain-soft: #DCF2E5;
+      --caution: #A16207;
+      --caution-soft: #FEF9C3;
+      --loss: #C2410C;
+      --loss-soft: #FFEDD5;
+
+      --chart-line: #157347;
+      --chart-fill-top: rgba(21, 115, 71, 0.16);
+      --chart-fill-bot: rgba(21, 115, 71, 0.00);
+      --chart-line-2: #9CA3AF;
+      --chart-grid: #E3ECE7;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --shadow-card: 0 2px 10px rgba(19, 34, 27, 0.035);
+      --logo-bg: #157347;
+      --logo-stroke: #FFFFFF;
+    }
+
+    /* DIRECTION 3: MIDNIGHT INK (Refined Deep Navy & Sky — Non-Slop Dark Mode) */
+    [data-theme="midnight"] {
+      --font-body: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --display-weight: 700;
+      --display-track: -0.025em;
+
+      --bg: #0D1321;
+      --surface: #141D30;
+      --surface-alt: #1A253D;
+      --surface-tint: rgba(56, 189, 248, 0.12);
+      --border: #23314D;
+      --border-strong: #32456B;
+
+      --ink: #F1F5F9;
+      --ink-secondary: #B6C3D8;
+      --ink-muted: #7F91B0;
+
+      --brand: #38BDF8;
+      --brand-hover: #0EA5E9;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --brand-ink: #7DD3FC;
+
+      --gain: #2DD4BF;
+      --gain-soft: rgba(45, 212, 191, 0.14);
+      --caution: #FBBF24;
+      --caution-soft: rgba(251, 191, 36, 0.14);
+      --loss: #FB7185;
+      --loss-soft: rgba(251, 113, 133, 0.15);
+
+      --chart-line: #38BDF8;
+      --chart-fill-top: rgba(56, 189, 248, 0.22);
+      --chart-fill-bot: rgba(56, 189, 248, 0.00);
+      --chart-line-2: #64748B;
+      --chart-grid: #1E2B45;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-pill: 999px;
+      --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+      --logo-bg: #38BDF8;
+      --logo-stroke: #0D1321;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* ---- Top Review Switcher Bar (Separate from Product UI) ---- */
+    .studio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: #111827;
+      color: #F9FAFB;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      padding: 10px 20px;
+    }
+    .studio-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .studio-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #D1D5DB;
+    }
+    .studio-badge {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.12);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .theme-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: #E5E7EB;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .theme-btn:hover { background: rgba(255,255,255,0.14); color: #FFFFFF; }
+    .theme-btn.active {
+      background: #FFFFFF;
+      color: #0F172A;
+      border-color: #FFFFFF;
+    }
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(0,0,0,0.2);
+    }
+    .live-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: #93C5FD;
+      text-decoration: none;
+    }
+    .live-link:hover { text-decoration: underline; }
+
+    /* ---- Theme Explainer Strip ---- */
+    .design-note {
+      max-width: 1220px;
+      margin: 20px auto 0;
+      padding: 0 24px;
+    }
+    .design-note-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .design-note-text {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+    .design-note-text strong { color: var(--ink); }
+    .palette-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .palette-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+    }
+
+    /* ---- Simulated FundPulse Prototype Shell ---- */
+    .app-shell {
+      max-width: 1220px;
+      margin: 18px auto 64px;
+      padding: 0 24px;
+    }
+    .app-frame {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    /* App Header */
+    .fp-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .fp-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .fp-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--logo-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fp-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .fp-by {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--brand);
+      margin-left: 6px;
+    }
+    .fp-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .fp-nav-btn {
+      padding: 8px 15px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fp-nav-btn.active {
+      background: var(--surface-tint);
+      color: var(--brand-ink);
+    }
+    .fp-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-subtle {
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      padding: 8px 15px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--brand);
+      color: var(--logo-stroke);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--brand-hover); }
+
+    /* App Body Sections */
+    .fp-content {
+      padding: 32px 28px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    /* Section 1: Friendly Hero + Direct Search */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-card);
+    }
+    .hero-h1 {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: var(--display-weight);
+      line-height: 1.12;
+      letter-spacing: var(--display-track);
+      color: var(--ink);
+      max-width: 16ch;
+    }
+    .hero-sub {
+      margin-top: 14px;
+      font-size: 16px;
+      color: var(--ink-secondary);
+      max-width: 48ch;
+    }
+    .search-box {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      max-width: 520px;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      width: 100%;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--ink);
+      outline: none;
+    }
+    .search-box input::placeholder { color: var(--ink-muted); }
+    .quick-cats {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cat-chip {
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-chip.active {
+      background: var(--surface-tint);
+      border-color: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    /* Right Hero: Clear Score Trio Preview */
+    .score-explain {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .score-explain-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .score-explain-head a {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--brand);
+      text-decoration: none;
+    }
+    .score-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .score-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13.5px;
+    }
+    .score-row-top strong { color: var(--ink); font-weight: 700; }
+    .score-row-top span { color: var(--ink-muted); font-size: 12.5px; }
+    .bar-track {
+      height: 7px;
+      border-radius: 99px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--brand);
+    }
+    .bar-fill.gain { background: var(--gain); }
+
+    /* Section 2: Clean Screener Preview */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .section-sub {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .screener-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .screener-tbl th {
+      text-align: right;
+      padding: 13px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+    .screener-tbl th:first-child { text-align: left; padding-left: 22px; }
+    .screener-tbl td {
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      vertical-align: middle;
+    }
+    .screener-tbl tr:last-child td { border-bottom: none; }
+    .screener-tbl td:first-child { text-align: left; padding-left: 22px; }
+    .screener-tbl tbody tr:hover { background: var(--surface-alt); }
+    .fund-title {
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 14.5px;
+    }
+    .fund-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .val-gain { color: var(--gain); font-weight: 700; }
+    .val-rank { display: block; font-size: 11.5px; color: var(--ink-muted); font-weight: 500; }
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .sp-high { background: var(--gain-soft); color: var(--gain); }
+    .sp-mid { background: var(--caution-soft); color: var(--caution); }
+    .sp-low { background: var(--loss-soft); color: var(--loss); }
+
+    /* Section 3: Deep Analyzer Card (Fund + Score Rings + Growth Chart + SIP Result) */
+    .analyzer-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-card);
+    }
+    .an-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .an-fund-name {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .an-return-line {
+      margin-top: 6px;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .an-cagr {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--gain);
+    }
+    .an-period {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+    .rings-group {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .ring-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .ring-item span {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .an-body {
+      display: grid;
+      grid-template-columns: 1.45fr 0.75fr;
+      gap: 28px;
+      margin-top: 22px;
+      align-items: center;
+    }
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .period-bar {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 10px;
+    }
+    .period-btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .period-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .legend-inline {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+    .leg-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    /* SIP Summary Box */
+    .sip-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sip-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      width: fit-content;
+    }
+    .sip-toggle button {
+      padding: 5px 14px;
+      border: none;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--ink-muted);
+    }
+    .sip-toggle button.active {
+      background: var(--surface-tint);
+      color: var(--brand-ink);
+    }
+    .sip-headline {
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+    .sip-big {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+    .sip-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .sip-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink-secondary);
+    }
+    .sip-row strong { color: var(--ink); font-weight: 700; }
+    .sip-row strong.gain { color: var(--gain); }
+
+    @media (max-width: 900px) {
+      .hero-grid, .an-body { grid-template-columns: 1fr; }
+      .hero-h1 { font-size: 32px; }
+      .screener-tbl { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Theme Switcher Bar -->
+  <div class="studio-bar">
+    <div class="studio-inner">
+      <div class="studio-left">
+        <span class="studio-badge">Design Preview</span>
+        <span>Pick a look for FundPulse (your live app is untouched)</span>
+      </div>
+      <div class="theme-pills" role="tablist" aria-label="Theme Options">
+        <button class="theme-btn active" data-pick="daylight" onclick="pickTheme('daylight')">
+          <span class="swatch" style="background:linear-gradient(135deg,#F4F6FA 50%,#1D4ED8 50%)"></span>
+          1. Daylight Ledger
+        </button>
+        <button class="theme-btn" data-pick="mint" onclick="pickTheme('mint')">
+          <span class="swatch" style="background:linear-gradient(135deg,#F5F8F6 50%,#157347 50%)"></span>
+          2. Mint &amp; Mist
+        </button>
+        <button class="theme-btn" data-pick="midnight" onclick="pickTheme('midnight')">
+          <span class="swatch" style="background:linear-gradient(135deg,#0D1321 50%,#38BDF8 50%)"></span>
+          3. Midnight Ink
+        </button>
+      </div>
+      <a class="live-link" href="index.html">Compare with current Dark &amp; Green ↗</a>
+    </div>
+  </div>
+
+  <!-- Why This Theme Works Note -->
+  <div class="design-note">
+    <div class="design-note-card">
+      <div class="design-note-text" id="theme-rationale"></div>
+      <div class="palette-chips" id="palette-chips"></div>
+    </div>
+  </div>
+
+  <!-- Live Full-Page FundPulse Web Preview -->
+  <div class="app-shell">
+    <div class="app-frame">
+
+      <!-- App Navigation Header -->
+      <header class="fp-header">
+        <div class="fp-brand">
+          <div class="fp-logo">
+            <svg width="18" height="18" fill="none" stroke="var(--logo-stroke)" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 12h4l3-7 4 14 3-7h4"/>
+            </svg>
+          </div>
+          <div>
+            <span class="fp-name">FundPulse</span>
+            <span class="fp-by">by Alex &amp; Allen</span>
+          </div>
+        </div>
+
+        <nav class="fp-nav" aria-label="Main sections">
+          <button class="fp-nav-btn active">Screener</button>
+          <button class="fp-nav-btn">Deep Analyzer</button>
+          <button class="fp-nav-btn">Discover</button>
+          <button class="fp-nav-btn">Portfolio X-Ray</button>
+        </nav>
+
+        <div class="fp-actions">
+          <button class="btn-subtle">★ Watchlist</button>
+          <button class="btn-primary">Compare funds</button>
+        </div>
+      </header>
+
+      <div class="fp-content">
+
+        <!-- 1. Hero + Instant Search -->
+        <section class="hero-grid">
+          <div>
+            <h1 class="hero-h1">Compare Indian mutual funds clearly.</h1>
+            <p class="hero-sub">
+              Look past 1-year returns. Check how consistently a fund beats its benchmark, how well it holds up in crashes, and how long its manager has run it.
+            </p>
+            <div class="search-box">
+              <svg width="18" height="18" fill="none" stroke="var(--ink-muted)" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input type="text" placeholder="Search any of 1,766 funds (try Parag Parikh, HDFC Flexi Cap)..." />
+            </div>
+            <div class="quick-cats">
+              <button class="cat-chip active">Flexi Cap</button>
+              <button class="cat-chip">Mid Cap</button>
+              <button class="cat-chip">Small Cap</button>
+              <button class="cat-chip">Large Cap</button>
+              <button class="cat-chip">Index Funds</button>
+            </div>
+          </div>
+
+          <div class="score-explain">
+            <div class="score-explain-head">
+              <span>FundPulse Scores (out of 100)</span>
+              <a href="methodology.html" target="_blank" rel="noopener">How it works</a>
+            </div>
+            <div class="score-row">
+              <div class="score-row-top">
+                <strong>Return score</strong>
+                <span>Rolling returns and beating the index</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:86%"></div></div>
+            </div>
+            <div class="score-row">
+              <div class="score-row-top">
+                <strong>Safety score</strong>
+                <span>Smaller falls and quicker recoveries</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill gain" style="width:92%"></div></div>
+            </div>
+            <div class="score-row">
+              <div class="score-row-top">
+                <strong>Manager score</strong>
+                <span>Tenure of the current manager</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:78%"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Screener Table Preview -->
+        <section>
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Flexi Cap Funds</h2>
+              <p class="section-sub">46 Direct Plan Growth funds, sorted by 5-year return</p>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-subtle">Filters</button>
+              <button class="btn-subtle">Direct plan</button>
+            </div>
+          </div>
+
+          <div class="sheet">
+            <table class="screener-tbl num">
+              <thead>
+                <tr>
+                  <th>Fund name</th>
+                  <th>3Y return</th>
+                  <th>5Y return</th>
+                  <th>Return score</th>
+                  <th>Safety score</th>
+                  <th>Manager</th>
+                  <th>Expense ratio</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="fund-title">HDFC Flexi Cap Fund</div>
+                    <div class="fund-meta">AUM ₹1.11L Cr, launched Dec 1994</div>
+                  </td>
+                  <td><span class="val-gain">15.95%</span><span class="val-rank">#6 of 37</span></td>
+                  <td><span class="val-gain">18.44%</span><span class="val-rank">#1 of 27</span></td>
+                  <td><span class="score-pill sp-high">96</span></td>
+                  <td><span class="score-pill sp-high">84</span></td>
+                  <td><span class="score-pill sp-low">29</span></td>
+                  <td>0.74%</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="fund-title">Parag Parikh Flexi Cap Fund</div>
+                    <div class="fund-meta">AUM ₹1.24L Cr, launched May 2013</div>
+                  </td>
+                  <td><span class="val-gain">17.81%</span><span class="val-rank">#2 of 37</span></td>
+                  <td><span class="val-gain">16.12%</span><span class="val-rank">#4 of 27</span></td>
+                  <td><span class="score-pill sp-high">72</span></td>
+                  <td><span class="score-pill sp-high">96</span></td>
+                  <td><span class="score-pill sp-high">100</span></td>
+                  <td>0.63%</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="fund-title">ICICI Prudential Flexi Cap Fund</div>
+                    <div class="fund-meta">AUM ₹17,840 Cr, launched Jun 2021</div>
+                  </td>
+                  <td><span class="val-gain">15.36%</span><span class="val-rank">#9 of 37</span></td>
+                  <td><span class="val-gain">16.34%</span><span class="val-rank">#3 of 27</span></td>
+                  <td><span class="score-pill sp-high">81</span></td>
+                  <td><span class="score-pill sp-mid">67</span></td>
+                  <td><span class="score-pill sp-mid">54</span></td>
+                  <td>0.79%</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="fund-title">JM Flexi Cap Fund</div>
+                    <div class="fund-meta">AUM ₹5,612 Cr, launched Jul 2008</div>
+                  </td>
+                  <td><span class="val-gain">12.84%</span><span class="val-rank">#15 of 37</span></td>
+                  <td><span class="val-gain">16.15%</span><span class="val-rank">#5 of 27</span></td>
+                  <td><span class="score-pill sp-high">85</span></td>
+                  <td><span class="score-pill sp-mid">58</span></td>
+                  <td><span class="score-pill sp-mid">48</span></td>
+                  <td>0.51%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. Deep Analyzer Overview + SIP Card Preview -->
+        <section>
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Deep Analyzer preview</h2>
+              <p class="section-sub">How an individual fund page feels in this style</p>
+            </div>
+          </div>
+
+          <div class="analyzer-sheet">
+            <div class="an-top">
+              <div>
+                <div class="an-fund-name">Parag Parikh Flexi Cap Fund</div>
+                <div class="an-return-line num">
+                  <span class="an-cagr">18.30%</span>
+                  <span class="an-period">yearly return since May 2013</span>
+                </div>
+              </div>
+
+              <div class="rings-group num">
+                <div class="ring-item">
+                  <svg width="58" height="58" viewBox="0 0 58 58">
+                    <circle cx="29" cy="29" r="24" fill="none" stroke="var(--border)" stroke-width="5"/>
+                    <circle cx="29" cy="29" r="24" fill="none" stroke="var(--brand)" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="42" transform="rotate(-90 29 29)"/>
+                    <text x="29" y="34" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="800">72</text>
+                  </svg>
+                  <span>Return</span>
+                </div>
+                <div class="ring-item">
+                  <svg width="58" height="58" viewBox="0 0 58 58">
+                    <circle cx="29" cy="29" r="24" fill="none" stroke="var(--border)" stroke-width="5"/>
+                    <circle cx="29" cy="29" r="24" fill="none" stroke="var(--gain)" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="6" transform="rotate(-90 29 29)"/>
+                    <text x="29" y="34" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="800">96</text>
+                  </svg>
+                  <span>Safety</span>
+                </div>
+                <div class="ring-item">
+                  <svg width="58" height="58" viewBox="0 0 58 58">
+                    <circle cx="29" cy="29" r="24" fill="none" stroke="var(--border)" stroke-width="5"/>
+                    <circle cx="29" cy="29" r="24" fill="none" stroke="var(--gain)" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="0" transform="rotate(-90 29 29)"/>
+                    <text x="29" y="34" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="800">100</text>
+                  </svg>
+                  <span>Manager</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="an-body">
+              <div>
+                <div class="chart-controls">
+                  <div class="legend-inline">
+                    <span><span class="leg-dot" style="background:var(--chart-line)"></span>Direct Plan (18.30%)</span>
+                    <span><span class="leg-dot" style="background:var(--chart-line-2)"></span>Regular Plan (17.47%)</span>
+                  </div>
+                  <div class="period-bar">
+                    <button class="period-btn">1Y</button>
+                    <button class="period-btn">3Y</button>
+                    <button class="period-btn">5Y</button>
+                    <button class="period-btn">10Y</button>
+                    <button class="period-btn active">Max</button>
+                  </div>
+                </div>
+
+                <svg width="100%" height="235" viewBox="0 0 640 235" preserveAspectRatio="none" aria-label="Growth curve preview">
+                  <defs>
+                    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="var(--chart-fill-top)" />
+                      <stop offset="100%" stop-color="var(--chart-fill-bot)" />
+                    </linearGradient>
+                  </defs>
+                  <line x1="0" y1="45" x2="640" y2="45" stroke="var(--chart-grid)" stroke-width="1"/>
+                  <line x1="0" y1="100" x2="640" y2="100" stroke="var(--chart-grid)" stroke-width="1"/>
+                  <line x1="0" y1="155" x2="640" y2="155" stroke="var(--chart-grid)" stroke-width="1"/>
+                  <line x1="0" y1="210" x2="640" y2="210" stroke="var(--chart-grid)" stroke-width="1"/>
+
+                  <path d="M0 202 C55 196, 100 184, 150 182 C200 180, 235 162, 285 154 C330 146, 360 165, 395 128 C445 86, 510 72, 575 44 C605 32, 622 25, 640 18 L640 210 L0 210 Z" fill="url(#areaGrad)" />
+                  <path d="M0 205 C55 200, 100 190, 150 188 C200 186, 235 170, 285 164 C330 158, 360 174, 395 142 C445 104, 510 92, 575 68 C605 56, 622 50, 640 44" fill="none" stroke="var(--chart-line-2)" stroke-width="2" stroke-dasharray="5 5"/>
+                  <path d="M0 202 C55 196, 100 184, 150 182 C200 180, 235 162, 285 154 C330 146, 360 165, 395 128 C445 86, 510 72, 575 44 C605 32, 622 25, 640 18" fill="none" stroke="var(--chart-line)" stroke-width="2.75" stroke-linecap="round"/>
+
+                  <text x="6" y="228" fill="var(--ink-muted)" font-size="11">2013</text>
+                  <text x="155" y="228" fill="var(--ink-muted)" font-size="11">2016</text>
+                  <text x="315" y="228" fill="var(--ink-muted)" font-size="11">2020</text>
+                  <text x="475" y="228" fill="var(--ink-muted)" font-size="11">2023</text>
+                  <text x="606" y="228" fill="var(--ink-muted)" font-size="11">2026</text>
+                </svg>
+              </div>
+
+              <div class="sip-card num">
+                <div class="sip-toggle">
+                  <button class="active" id="sip-tab-btn" onclick="togglePreviewCalc('sip')">SIP</button>
+                  <button id="lump-tab-btn" onclick="togglePreviewCalc('lump')">Lumpsum</button>
+                </div>
+                <div>
+                  <div class="sip-headline" id="calc-sub">₹10,000 monthly SIP for 10 years</div>
+                  <div class="sip-big" id="calc-val">₹30,17,827</div>
+                </div>
+                <div class="sip-rows">
+                  <div class="sip-row"><span>Amount invested</span><strong id="calc-inv">₹12,00,000</strong></div>
+                  <div class="sip-row"><span>Total profit</span><strong class="gain" id="calc-prof">+₹18,17,827</strong></div>
+                  <div class="sip-row"><span id="calc-rate-lbl">SIP returns (XIRR)</span><strong class="gain" id="calc-rate">17.57%</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const THEMES = {
+      daylight: {
+        rationale: '<strong>1. Daylight Ledger (Porcelain & Cobalt)</strong> — Clean light-first fintech inspired by Zerodha Coin and Wise. Calm royal blue builds instant trust with everyday Indian investors and removes the dark-mode hacker look.',
+        swatches: ['#F4F6FA', '#FFFFFF', '#0F172A', '#1D4ED8', '#0F766E']
+      },
+      mint: {
+        rationale: '<strong>2. Mint & Mist (Friendly Botanical Light)</strong> — Keeps your green brand identity in a warm, natural daylight leaf green paired with soft Fraunces headings. Friendly, approachable, and easy on the eyes for long sessions.',
+        swatches: ['#F5F8F6', '#FFFFFF', '#13221B', '#157347', '#A16207']
+      },
+      midnight: {
+        rationale: '<strong>3. Midnight Ink (Deep Navy & Sky)</strong> — If you still prefer dark mode, deep indigo-navy paired with calm sky blue and seafoam teal feels like a polished modern product (Linear / Apple Finance) instead of pitch-black + neon green.',
+        swatches: ['#0D1321', '#141D30', '#F1F5F9', '#38BDF8', '#2DD4BF']
+      }
+    };
+
+    function pickTheme(id) {
+      document.documentElement.setAttribute('data-theme', id);
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.pick === id));
+      const t = THEMES[id];
+      document.getElementById('theme-rationale').innerHTML = t.rationale;
+      document.getElementById('palette-chips').innerHTML = t.swatches
+        .map(c => `<span class="palette-dot" style="background:${c}" title="${c}"></span>`)
+        .join('');
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set('style', id);
+        history.replaceState(null, '', u.toString());
+      } catch {}
+    }
+
+    function togglePreviewCalc(mode) {
+      document.getElementById('sip-tab-btn').classList.toggle('active', mode === 'sip');
+      document.getElementById('lump-tab-btn').classList.toggle('active', mode === 'lump');
+      if (mode === 'sip') {
+        document.getElementById('calc-sub').textContent = '₹10,000 monthly SIP for 10 years';
+        document.getElementById('calc-val').textContent = '₹30,17,827';
+        document.getElementById('calc-inv').textContent = '₹12,00,000';
+        document.getElementById('calc-prof').textContent = '+₹18,17,827';
+        document.getElementById('calc-rate-lbl').textContent = 'SIP returns (XIRR)';
+        document.getElementById('calc-rate').textContent = '17.57%';
+      } else {
+        document.getElementById('calc-sub').textContent = '₹10,00,000 lumpsum for 10 years';
+        document.getElementById('calc-val').textContent = '₹52,37,979';
+        document.getElementById('calc-inv').textContent = '₹10,00,000';
+        document.getElementById('calc-prof').textContent = '+₹42,37,979';
+        document.getElementById('calc-rate-lbl').textContent = 'Yearly return (CAGR)';
+        document.getElementById('calc-rate').textContent = '18.02%';
+      }
+    }
+
+    const initial = new URLSearchParams(window.location.search).get('style');
+    pickTheme(THEMES[initial] ? initial : 'daylight');
+  </script>
+</body>
+</html>
