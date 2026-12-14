@@ -678,7 +678,8 @@ function normalizeProDetails(d) {
       aaaSovPct,
       fundManager: managerShort,
       holdingsCount: conc.numberOfHoldings ?? (holdings.length || null),
-      fundHouse: d.fundHouse || d.companyName || ''
+      fundHouse: d.fundHouse || d.companyName || '',
+      inceptionDate: d.inceptionDate || ''
     },
     portfolio: {
       asOf: d.holdingsAsOf || d.portfolioAsOf || '',
@@ -764,7 +765,8 @@ async function readLocalPortfolio(isin) {
         logoUrl: p.logoUrl || '',
         officialBenchmark: p.officialBenchmark || '',
         holdingsCount: p.equityHoldingsCount ?? p.concentration?.count ?? (p.holdings?.length || null),
-        fundHouse: p.fundHouse || ''
+        fundHouse: p.fundHouse || '',
+        inceptionDate: p.inceptionDate || ''
       },
       portfolio: p
     };
@@ -810,12 +812,34 @@ async function readLocalCachedNav(isin) {
   }
 }
 
-function getRiskMetrics(sortedNavs, targetYears) {
-  if (!sortedNavs || sortedNavs.length < 2) return { ulcerIndex: null, maxDd: null };
+function hasStrictMinimumHistory(sortedNavs, years, officialInceptionDate = '') {
+  if (!sortedNavs || sortedNavs.length < 2) return false;
+  const newestDate = new Date(sortedNavs[sortedNavs.length - 1].navDate);
+  const targetDate = new Date(newestDate);
+  targetDate.setFullYear(targetDate.getFullYear() - years);
+  const targetTime = targetDate.getTime();
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  // Earliest NAV must exist on or before targetDate (allow <= 4 calendar days strictly for Sat/Sun/holiday gap)
+  const firstNavTime = new Date(sortedNavs[0].navDate).getTime();
+  if (firstNavTime > targetTime + 4 * DAY_MS) return false;
+
+  // Also enforce official scheme inception date when known (cannot be strictly after targetDate + 4d)
+  if (officialInceptionDate && /^\d{4}-\d{2}-\d{2}/.test(officialInceptionDate)) {
+    const incTime = new Date(officialInceptionDate.slice(0, 10)).getTime();
+    if (Number.isFinite(incTime) && incTime > targetTime + 4 * DAY_MS) return false;
+  }
+  return true;
+}
+
+function getRiskMetrics(sortedNavs, targetYears, officialInceptionDate = '') {
+  if (!hasStrictMinimumHistory(sortedNavs, targetYears, officialInceptionDate)) {
+    return { ulcerIndex: null, maxDd: null };
+  }
   const oldest = new Date(sortedNavs[0].navDate);
   const newest = new Date(sortedNavs[sortedNavs.length - 1].navDate);
   const daysDiff = (newest - oldest) / (1000 * 60 * 60 * 24);
-  if (daysDiff < targetYears * 365 - 20) return { ulcerIndex: null, maxDd: null };
+  if (daysDiff < targetYears * 365 - 5) return { ulcerIndex: null, maxDd: null };
 
   let maxNavSoFar = sortedNavs[0].nav;
   let squaredDrawdownsSum = 0;
@@ -831,25 +855,34 @@ function getRiskMetrics(sortedNavs, targetYears) {
   return { ulcerIndex: Math.sqrt(squaredDrawdownsSum / sortedNavs.length), maxDd };
 }
 
-function calculateCagrFromNav(sortedNavs, years) {
-  if (!sortedNavs || sortedNavs.length < 2) return null;
+function calculateCagrFromNav(sortedNavs, years, officialInceptionDate = '') {
+  if (!hasStrictMinimumHistory(sortedNavs, years, officialInceptionDate)) return null;
   const newest = sortedNavs[sortedNavs.length - 1];
   const newestDate = new Date(newest.navDate);
   const targetDate = new Date(newestDate);
   targetDate.setFullYear(targetDate.getFullYear() - years);
   const targetTime = targetDate.getTime();
+  const DAY_MS = 24 * 60 * 60 * 1000;
 
-  let closest = sortedNavs[0];
-  let minDiff = Math.abs(new Date(closest.navDate).getTime() - targetTime);
-  for (let i = 1; i < sortedNavs.length; i++) {
-    const diff = Math.abs(new Date(sortedNavs[i].navDate).getTime() - targetTime);
-    if (diff < minDiff) { minDiff = diff; closest = sortedNavs[i]; }
+  // Standard convention: last available NAV on or before targetDate; else earliest NAV within <= 4 days
+  let startNav = null;
+  for (let i = 0; i < sortedNavs.length; i++) {
+    const t = new Date(sortedNavs[i].navDate).getTime();
+    if (t <= targetTime) startNav = sortedNavs[i];
+    else {
+      if (!startNav && (t - targetTime) <= 4 * DAY_MS) startNav = sortedNavs[i];
+      break;
+    }
   }
-  const actualDays = (newestDate.getTime() - new Date(closest.navDate).getTime()) / (1000 * 60 * 60 * 24);
-  if (Math.abs(actualDays - years * 365) > 30) return null;
+  if (!startNav) return null;
 
-  const ratio = newest.nav / closest.nav;
-  if (years === 1 && actualDays <= 380) return (ratio - 1) * 100;
+  const startTime = new Date(startNav.navDate).getTime();
+  if (Math.abs(startTime - targetTime) > 7 * DAY_MS) return null;
+  const actualDays = (newestDate.getTime() - startTime) / DAY_MS;
+  if (actualDays < years * 365 - 5) return null;
+
+  const ratio = newest.nav / startNav.nav;
+  if (years === 1 && actualDays <= 375) return (ratio - 1) * 100;
   return (Math.pow(ratio, 365 / actualDays) - 1) * 100;
 }
 
@@ -898,14 +931,20 @@ function calculateConsistencyStats(alignedSeries, windowYears) {
   };
 }
 
-function calculateSharpeAndSortino(sortedNavs, years, riskFreeRatePercent = 6.0) {
-  if (!sortedNavs || sortedNavs.length < years * 240 - 20) return { sharpe: null, sortino: null };
-  const endDateMs = new Date(sortedNavs[sortedNavs.length - 1].navDate).getTime();
-  const startDateMs = endDateMs - years * 365 * 24 * 60 * 60 * 1000;
+function calculateSharpeAndSortino(sortedNavs, years, riskFreeRatePercent = 6.0, officialInceptionDate = '') {
+  if (!hasStrictMinimumHistory(sortedNavs, years, officialInceptionDate)) return { sharpe: null, sortino: null };
+  if (sortedNavs.length < years * 230) return { sharpe: null, sortino: null };
+  const newestDate = new Date(sortedNavs[sortedNavs.length - 1].navDate);
+  const targetDate = new Date(newestDate);
+  targetDate.setFullYear(targetDate.getFullYear() - years);
+  const startDateMs = targetDate.getTime();
   const startIndex = sortedNavs.findIndex((d) => new Date(d.navDate).getTime() >= startDateMs);
-  if (startIndex === -1 || sortedNavs.length - startIndex < years * 240 - 40) return { sharpe: null, sortino: null };
+  if (startIndex === -1) return { sharpe: null, sortino: null };
 
   const subset = sortedNavs.slice(startIndex);
+  if (subset.length < 100) return { sharpe: null, sortino: null };
+  const actualDaysCheck = (newestDate.getTime() - new Date(subset[0].navDate).getTime()) / (1000 * 60 * 60 * 24);
+  if (actualDaysCheck < years * 365 - 7) return { sharpe: null, sortino: null };
   const dailyReturns = [];
   for (let i = 1; i < subset.length; i++) dailyReturns.push((subset[i].nav - subset[i - 1].nav) / subset[i - 1].nav);
   const n = dailyReturns.length;
@@ -1128,18 +1167,25 @@ function computeMedians(funds) {
   return medians;
 }
 
-function computeMetricsForNavs(sortedNavs, benchmarkNavs, dateCutoffs) {
-  const nav3y = sortedNavs.filter((h) => h.navDate >= dateCutoffs.y3);
-  const nav5y = sortedNavs.filter((h) => h.navDate >= dateCutoffs.y5);
-  const nav7y = sortedNavs.filter((h) => h.navDate >= dateCutoffs.y7);
+function computeMetricsForNavs(sortedNavs, benchmarkNavs, dateCutoffs, officialInceptionDate = '') {
+  const newestDate = new Date(sortedNavs[sortedNavs.length - 1].navDate);
+  const sliceWindow = (yrs) => {
+    const t = new Date(newestDate);
+    t.setFullYear(t.getFullYear() - yrs);
+    const iso = t.toISOString().slice(0, 10);
+    return sortedNavs.filter((h) => h.navDate >= iso);
+  };
+  const nav3y = hasStrictMinimumHistory(sortedNavs, 3, officialInceptionDate) ? sliceWindow(3) : [];
+  const nav5y = hasStrictMinimumHistory(sortedNavs, 5, officialInceptionDate) ? sliceWindow(5) : [];
+  const nav7y = hasStrictMinimumHistory(sortedNavs, 7, officialInceptionDate) ? sliceWindow(7) : [];
 
-  const risk3y = getRiskMetrics(nav3y, 3);
-  const risk5y = getRiskMetrics(nav5y, 5);
-  const risk7y = getRiskMetrics(nav7y, 7);
+  const risk3y = getRiskMetrics(nav3y, 3, officialInceptionDate);
+  const risk5y = getRiskMetrics(nav5y, 5, officialInceptionDate);
+  const risk7y = getRiskMetrics(nav7y, 7, officialInceptionDate);
 
-  const ss3y = calculateSharpeAndSortino(sortedNavs, 3, 6.0);
-  const ss5y = calculateSharpeAndSortino(sortedNavs, 5, 6.0);
-  const ss7y = calculateSharpeAndSortino(sortedNavs, 7, 6.0);
+  const ss3y = calculateSharpeAndSortino(sortedNavs, 3, 6.0, officialInceptionDate);
+  const ss5y = calculateSharpeAndSortino(sortedNavs, 5, 6.0, officialInceptionDate);
+  const ss7y = calculateSharpeAndSortino(sortedNavs, 7, 6.0, officialInceptionDate);
 
   let consistency3y = null;
   let consistency5y = null;
@@ -1155,11 +1201,11 @@ function computeMetricsForNavs(sortedNavs, benchmarkNavs, dateCutoffs) {
   }
 
   return {
-    cagr1y: roundNum(calculateCagrFromNav(sortedNavs, 1), 2),
-    cagr3y: roundNum(calculateCagrFromNav(sortedNavs, 3), 2),
-    cagr5y: roundNum(calculateCagrFromNav(sortedNavs, 5), 2),
-    cagr7y: roundNum(calculateCagrFromNav(sortedNavs, 7), 2),
-    cagr10y: roundNum(calculateCagrFromNav(sortedNavs, 10), 2),
+    cagr1y: roundNum(calculateCagrFromNav(sortedNavs, 1, officialInceptionDate), 2),
+    cagr3y: roundNum(calculateCagrFromNav(sortedNavs, 3, officialInceptionDate), 2),
+    cagr5y: roundNum(calculateCagrFromNav(sortedNavs, 5, officialInceptionDate), 2),
+    cagr7y: roundNum(calculateCagrFromNav(sortedNavs, 7, officialInceptionDate), 2),
+    cagr10y: roundNum(calculateCagrFromNav(sortedNavs, 10, officialInceptionDate), 2),
     consistency3y: roundNum(consistency3y, 2),
     consistency5y: roundNum(consistency5y, 2),
     rolling5yAvgAlpha: roundNum(rolling5yAvgAlpha, 2),
@@ -1520,16 +1566,24 @@ async function main() {
           if (!navs || navs.length === 0) return null;
           const pro = await getProData(fund.isin, fund.name, isDebtOrArbitrage);
           if (pro?._fetchedLivePro) batchHadLiveFinApi = true;
-          const metrics = computeMetricsForNavs(navs, benchmarkNavs, dateCutoffs);
+          const schemeInc = pro?.summary.inceptionDate && /^\d{4}-\d{2}-\d{2}/.test(pro.summary.inceptionDate)
+            ? pro.summary.inceptionDate.slice(0, 10)
+            : '';
+          const metrics = computeMetricsForNavs(navs, benchmarkNavs, dateCutoffs, schemeInc);
           const meta = amfiMetaMap.get(fund.isin);
           const newest = navs[navs.length - 1];
+          const navStartDate = navs[0].navDate;
 
           return {
             isin: fund.isin,
             name: cleanFundName(fund.name),
             rawName: fund.name,
-            inceptionDate: navs[0].navDate,
-            inceptionStr: formatDateString(navs[0].navDate),
+            schemeInceptionDate: schemeInc || null,
+            navStartDate,
+            hasTrueInception: Boolean(schemeInc),
+            inceptionDate: schemeInc || navStartDate,
+            inceptionStr: formatDateString(schemeInc || navStartDate),
+            navStartStr: formatDateString(navStartDate),
             latestNav: roundNum(newest.nav, 4),
             latestNavDate: newest.navDate,
             fundHouse: pro?.summary.fundHouse || meta?.fundHouse || '',

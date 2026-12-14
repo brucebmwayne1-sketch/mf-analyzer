@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-07",
-  "version": 2,
+  "updatedAt": "2026-12-14",
+  "version": 3,
   "formula": "Priority Score = 75% Impact (1–10) + 25% Ease (11 − Effort)",
   "ideas": [
     {
@@ -56,6 +56,42 @@
       "addedDate": "2026-12-07",
       "summary": "Upgrade the SIP tab to support yearly Step-Up SIP (e.g. +10% every year with salary hikes), Lumpsum + SIP combo, and a reverse Goal Calculator ('How much SIP for ₹1 Cr in 12 years?') using real historical NAVs.",
       "why": "Most salaried investors increase their SIP every year. Quick to build because daily NAV history is already loaded in the browser."
+    },
+    {
+      "id": "current-manager-performance-mode",
+      "rank": 4,
+      "title": "Current Fund Manager Performance Mode & Change Markers",
+      "tier": "p0",
+      "status": "idea",
+      "category": "Deep Analyzer",
+      "impact": "High",
+      "impactScore": 10,
+      "effort": "Medium",
+      "effortScore": 5,
+      "score": 90,
+      "votes": 1,
+      "owner": "Alex",
+      "addedDate": "2026-12-14",
+      "summary": "Let users toggle performance charts between Since Inception, Since Present Manager Joined, Since Present Manager Assumed Principal Responsibility, and Custom Period — and automatically mark management changes directly on the chart.",
+      "why": "Solves one of the biggest blind spots in Indian mutual fund research: immediately shows which parts of a fund's history (e.g. HDFC Flexi Cap, Invesco Mid Cap, ICICI Focused, Quant Flexi) actually belong to the current management team."
+    },
+    {
+      "id": "granular-multi-asset-breakdown",
+      "rank": 11,
+      "title": "Granular Multi-Asset Breakdown (Gold, Silver, REITs & InvITs)",
+      "tier": "p1",
+      "status": "idea",
+      "category": "Portfolio Tools",
+      "impact": "Medium",
+      "impactScore": 7,
+      "effort": "Medium",
+      "effortScore": 4,
+      "score": 70,
+      "votes": 0,
+      "owner": "Alex",
+      "addedDate": "2026-12-14",
+      "summary": "Break out exact Gold, Silver, REITs, InvITs, Debt, and Cash weights separately in Portfolio X-Ray and Deep Analyzer for Multi Asset & Hybrid funds (e.g. SBI Multi Asset's 7.13% Gold + 3% Silver) instead of combining them under generic Other.",
+      "why": "Multi Asset funds are hugely popular in India — investors need to see their real Gold, Silver, and REIT exposure clearly rather than hidden inside Cash/Other."
     },
     {
       "id": "custom-domain-seo",

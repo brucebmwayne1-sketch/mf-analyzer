@@ -2373,7 +2373,14 @@
                 btn.addEventListener('click', () => openFundInAnalyzer(fund));
                 const sub = document.createElement('div');
                 sub.className = 'text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5';
-                sub.textContent = `Since ${fund.inceptionStr || 'NA'}`;
+                if (fund.hasTrueInception) {
+                    sub.textContent = `Launched ${fund.inceptionStr || 'NA'}`;
+                    if (fund.navStartStr && fund.navStartStr !== fund.inceptionStr) {
+                        sub.title = `Scheme launch: ${fund.inceptionStr} · Earliest NAV in dataset: ${fund.navStartStr}`;
+                    }
+                } else {
+                    sub.textContent = `NAV since ${fund.navStartStr || fund.inceptionStr || 'NA'}`;
+                }
                 nameWrap.appendChild(btn);
                 nameWrap.appendChild(sub);
                 nameRow.appendChild(starBtn);
@@ -2577,21 +2584,28 @@
         }
 
         function formatManagersDisplay(p) {
-            const details = Array.isArray(p.managerDetails) && p.managerDetails.length
+            const rawDetails = Array.isArray(p?.managerDetails) && p.managerDetails.length
                 ? p.managerDetails
-                : (p.managers || []).map(name => ({ name, since: '' }));
-            if (!details.length) return { shortHtml: '<span class="text-zinc-400">NA</span>', fullTitle: '' };
+                : (p?.managers || []).map(name => ({ name, since: '' }));
+            if (!rawDetails.length) return { shortHtml: '<span class="text-zinc-400">NA</span>', inlineHtml: '<span class="text-zinc-400">NA</span>', fullTitle: '' };
+            // Sort longest-tenured manager first (earliest 'since' date first)
+            const details = [...rawDetails].sort((a, b) => {
+                if (a.since && b.since) return a.since.localeCompare(b.since);
+                if (a.since) return -1;
+                if (b.since) return 1;
+                return 0;
+            });
             const fmtOne = m => {
                 const t = formatTenureShort(m.since);
-                return t ? `${m.name} <span class="text-zinc-400 font-medium">(${t})</span>` : m.name;
+                return t ? `<span class="font-medium text-zinc-800 dark:text-zinc-200">${m.name}</span> <span class="text-zinc-400 font-medium tabular-nums">(${t})</span>` : `<span class="font-medium text-zinc-800 dark:text-zinc-200">${m.name}</span>`;
             };
-            const shown = details.slice(0, 2).map(fmtOne).join(', ');
-            const extra = details.length > 2 ? ` <span class="text-zinc-400">+${details.length - 2} more</span>` : '';
+            const shortHtml = `<div class="flex flex-col gap-0.5">${details.map(m => `<div>${fmtOne(m)}</div>`).join('')}</div>`;
+            const inlineHtml = details.map(fmtOne).join('<span class="text-zinc-400"> · </span>');
             const fullTitle = details.map(m => {
                 const t = formatTenureShort(m.since);
                 return t ? `${m.name} (${t}, since ${m.since.slice(0, 7)})` : m.name;
             }).join(' · ');
-            return { shortHtml: shown + extra, fullTitle };
+            return { shortHtml, inlineHtml, fullTitle };
         }
 
         function renderHoldingsRowsHtml(holdings, showAll, isDebt = false) {
@@ -2681,6 +2695,9 @@
                             ${renderScoreRingSvg(sc.safety, 'Safety', 'Scores the fund out of 100 based on risk metrics. Higher score means the fund has historically fallen less in crashes and recovered faster.')}
                             ${renderScoreRingSvg(sc.manager, 'FM Reliability', 'Scores the fund out of 100 based on how long the current fund manager has been managing this fund. Longer tenure = higher score.')}
                         </div>
+                        ${p ? `<div class="pt-2.5 border-t border-zinc-200/70 dark:border-white/5 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                            <span class="font-semibold text-zinc-600 dark:text-zinc-300 mr-1">Managers:</span>${formatManagersDisplay(p).inlineHtml}
+                        </div>` : ''}
                     </div>
                 `;
             }).join('');
@@ -4249,14 +4266,35 @@
                 return ov.pct;
             }));
             const avgOverlap = pairPcts.length ? (pairPcts.reduce((s, v) => s + v, 0) / pairPcts.length) : 0;
-            const ovStatus = avgOverlap >= 35
-                ? { label: 'High Overlap', cls: 'bg-rose-500/15 text-rose-600 dark:text-rose-400' }
-                : (avgOverlap >= 20
-                    ? { label: 'Moderate', cls: 'bg-amber-500/15 text-amber-600 dark:text-amber-400' }
-                    : { label: 'Well Diversified', cls: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' });
+            const topFund = norm.reduce((best, cur) => (cur.frac > best.frac ? cur : best), norm[0]);
+            const maxFundWeightPct = topFund ? topFund.frac * 100 : 0;
+            const isSingleHeavy = norm.length >= 2 && maxFundWeightPct >= 65;
+
+            const ovStatus = isSingleHeavy
+                ? { label: 'Single-Fund Heavy', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-400' }
+                : (avgOverlap >= 35
+                    ? { label: 'High Overlap', cls: 'bg-rose-500/15 text-rose-600 dark:text-rose-400' }
+                    : (avgOverlap >= 20
+                        ? { label: 'Moderate Overlap', cls: 'bg-amber-500/15 text-amber-600 dark:text-amber-400' }
+                        : { label: 'Low Overlap', cls: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' }));
+
+            // Enforce >= 60% portfolio coverage before showing weighted FundPulse scores
+            const retCovPct = Math.round(wRetDen * 100);
+            const safCovPct = Math.round(wSafDen * 100);
+            const minCovPct = Math.min(retCovPct, safCovPct);
+            const showRetScore = retCovPct >= 60 && avgRet !== null;
+            const showSafScore = safCovPct >= 60 && avgSaf !== null;
+            const scoreSubText = minCovPct < 60
+                ? `<span class="text-amber-600 dark:text-amber-400 font-medium">Only ${minCovPct}% of portfolio has 3Y+ score history</span>`
+                : (minCovPct < 99
+                    ? `Covers ${minCovPct}% of portfolio weight (rest <3Y)`
+                    : 'Weighted Return &amp; Safety /100');
 
             const fmtPct = v => `${Math.max(0, v).toFixed(1)}%`;
-            const eqP = aDen > 0 ? eq / aDen : 0, dbP = aDen > 0 ? db / aDen : 0, caP = aDen > 0 ? (ca + othA) / aDen : 0;
+            const eqP = aDen > 0 ? eq / aDen : 0;
+            const dbP = aDen > 0 ? db / aDen : 0;
+            const cashOnlyP = aDen > 0 ? ca / aDen : 0;
+            const othOnlyP = aDen > 0 ? othA / aDen : 0;
             const lP = cDen > 0 ? large / cDen : 0, mP = cDen > 0 ? mid / cDen : 0, sP = cDen > 0 ? small / cDen : 0, oP = cDen > 0 ? othCap / cDen : 0;
 
             box.innerHTML = `
@@ -4264,11 +4302,11 @@
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
                     <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 shadow-sm">
                         <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Avg Pairwise Overlap</div>
-                        <div class="flex items-center gap-2 mt-1.5">
+                        <div class="flex items-center gap-2 mt-1.5 flex-wrap">
                             <span class="text-2xl font-extrabold tabular-nums text-zinc-900 dark:text-white">${norm.length >= 2 ? avgOverlap.toFixed(1) + '%' : '—'}</span>
                             ${norm.length >= 2 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ovStatus.cls}">${ovStatus.label}</span>` : ''}
                         </div>
-                        <div class="text-[11px] text-zinc-400 mt-1">${norm.length >= 2 ? `Across ${pairPcts.length} fund ${pairPcts.length === 1 ? 'pair' : 'pairs'}` : 'Add 2+ funds to check overlap'}</div>
+                        <div class="text-[11px] text-zinc-400 mt-1">${isSingleHeavy ? `${Math.round(maxFundWeightPct)}% concentrated in ${getShortName(topFund.name)}` : (norm.length >= 2 ? `Across ${pairPcts.length} fund ${pairPcts.length === 1 ? 'pair' : 'pairs'}` : 'Add 2+ funds to check overlap')}</div>
                     </div>
 
                     <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 shadow-sm">
@@ -4286,11 +4324,11 @@
                     <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 shadow-sm">
                         <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Portfolio FundPulse Scores</div>
                         <div class="flex items-baseline gap-3 mt-1.5 tabular-nums">
-                            <div><span class="text-2xl font-extrabold ${avgRet >= 70 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">${avgRet ?? 'NA'}</span><span class="text-[11px] text-zinc-400 ml-1">Ret</span></div>
+                            <div><span class="text-2xl font-extrabold ${!showRetScore ? 'text-zinc-400' : (avgRet >= 70 ? 'text-emerald-600 dark:text-emerald-400' : (avgRet >= 40 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'))}">${showRetScore ? avgRet : 'NA'}</span><span class="text-[11px] text-zinc-400 ml-1">Ret</span></div>
                             <div class="text-zinc-300 dark:text-zinc-700">·</div>
-                            <div><span class="text-2xl font-extrabold ${avgSaf >= 70 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">${avgSaf ?? 'NA'}</span><span class="text-[11px] text-zinc-400 ml-1">Saf</span></div>
+                            <div><span class="text-2xl font-extrabold ${!showSafScore ? 'text-zinc-400' : (avgSaf >= 70 ? 'text-emerald-600 dark:text-emerald-400' : (avgSaf >= 40 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'))}">${showSafScore ? avgSaf : 'NA'}</span><span class="text-[11px] text-zinc-400 ml-1">Saf</span></div>
                         </div>
-                        <div class="text-[11px] text-zinc-400 mt-1">Weighted Return &amp; Safety /100</div>
+                        <div class="text-[11px] text-zinc-400 mt-1">${scoreSubText}</div>
                     </div>
                 </div>
 
@@ -4322,12 +4360,14 @@
                             <div class="h-2.5 w-full rounded-full overflow-hidden flex bg-zinc-200 dark:bg-white/10">
                                 <div class="bg-brand-500 h-full" style="width:${eqP}%"></div>
                                 <div class="bg-blue-400 h-full" style="width:${dbP}%"></div>
-                                <div class="bg-zinc-400 dark:bg-zinc-600 h-full" style="width:${caP}%"></div>
+                                ${othOnlyP >= 0.5 ? `<div class="bg-amber-400 h-full" style="width:${othOnlyP}%"></div>` : ''}
+                                <div class="bg-zinc-400 dark:bg-zinc-600 h-full" style="width:${othOnlyP >= 0.5 ? cashOnlyP : (cashOnlyP + othOnlyP)}%"></div>
                             </div>
                             <div class="flex flex-wrap items-center gap-4 mt-2.5 text-xs tabular-nums">
                                 <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-brand-500"></span><span class="text-zinc-500">Equity</span> <strong class="text-zinc-900 dark:text-white">${fmtPct(eqP)}</strong></span>
                                 <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-400"></span><span class="text-zinc-500">Debt</span> <strong class="text-zinc-900 dark:text-white">${fmtPct(dbP)}</strong></span>
-                                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-zinc-400 dark:bg-zinc-600"></span><span class="text-zinc-500">Cash/Other</span> <strong class="text-zinc-900 dark:text-white">${fmtPct(caP)}</strong></span>
+                                ${othOnlyP >= 0.5 ? `<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span><span class="text-zinc-500">Gold / Commodities / Other</span> <strong class="text-zinc-900 dark:text-white">${fmtPct(othOnlyP)}</strong></span>` : ''}
+                                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-zinc-400 dark:bg-zinc-600"></span><span class="text-zinc-500">${othOnlyP >= 0.5 ? 'Cash' : 'Cash/Other'}</span> <strong class="text-zinc-900 dark:text-white">${fmtPct(othOnlyP >= 0.5 ? cashOnlyP : (cashOnlyP + othOnlyP))}</strong></span>
                             </div>
                         </div>
                     </div>
@@ -4563,44 +4603,60 @@
             gid('calendar-dd-head').innerHTML = `<tr><th class="px-5 py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-left border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#161618]" onclick="sortAnalyzerTable(this, 'calendar-dd-body', 0)">Fund <span class="sort-indicator ml-1">↕</span></th>${ys.map((y, i) => `<th class="px-4 py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-center border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#161618]" onclick="sortAnalyzerTable(this, 'calendar-dd-body', ${i + 1})">${y} <span class="sort-indicator ml-1">↕</span></th>`).join('')}</tr>`;
 
             const calData = globalData.series.map(s => {
-                const yr = {}, yrDd = {};
+                const yr = {}, yrDd = {}, yrPartial = {};
                 ys.forEach(y => {
                     const ids = [];
                     globalData.dObjs.forEach((d, i) => { if (d.getFullYear() === y) ids.push(i); });
-                    if (ids.length > 1) {
-                        yr[y] = ((s.navs[ids.at(-1)] - s.navs[ids[0]]) / s.navs[ids[0]]) * 100;
-                        mx = Math.max(mx, Math.abs(yr[y]));
-
-                        let pk = -Infinity, maxDrop = 0;
-                        for (const idx of ids) {
-                            const nav = s.navs[idx];
-                            if (nav > pk) pk = nav;
-                            else {
-                                const drop = ((nav - pk) / pk) * 100;
-                                if (drop < maxDrop) maxDrop = drop;
+                    if (ids.length > 0) {
+                        // Standard calendar-year convention: start from previous year's final available closing NAV
+                        const hasPrevClose = ids[0] > 0;
+                        const startIdx = hasPrevClose ? ids[0] - 1 : ids[0];
+                        const endIdx = ids.at(-1);
+                        if (endIdx > startIdx) {
+                            yr[y] = ((s.navs[endIdx] - s.navs[startIdx]) / s.navs[startIdx]) * 100;
+                            mx = Math.max(mx, Math.abs(yr[y]));
+                            if (!hasPrevClose) {
+                                const firstD = globalData.dObjs[ids[0]];
+                                if (firstD.getMonth() > 0 || firstD.getDate() > 7) {
+                                    yrPartial[y] = firstD.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+                                }
                             }
+
+                            let pk = s.navs[startIdx], maxDrop = 0;
+                            for (const idx of ids) {
+                                const nav = s.navs[idx];
+                                if (nav > pk) pk = nav;
+                                else {
+                                    const drop = ((nav - pk) / pk) * 100;
+                                    if (drop < maxDrop) maxDrop = drop;
+                                }
+                            }
+                            yrDd[y] = maxDrop;
+                            mxDd = Math.max(mxDd, Math.abs(maxDrop));
+                        } else {
+                            yr[y] = null;
+                            yrDd[y] = null;
                         }
-                        yrDd[y] = maxDrop;
-                        mxDd = Math.max(mxDd, Math.abs(maxDrop));
                     } else {
                         yr[y] = null;
                         yrDd[y] = null;
                     }
                 });
-                return { s, yr, yrDd };
+                return { s, yr, yrDd, yrPartial };
             });
 
             gid('calendar-body').innerHTML = calData.map(d => {
                 if (!d.s.isBenchmark) {
                     const row = { Fund: d.s.name };
-                    ys.forEach(y => row[y] = d.yr[y] !== null ? d.yr[y].toFixed(1) + '%' : '-');
+                    ys.forEach(y => row[y] = d.yr[y] !== null ? d.yr[y].toFixed(2) + '%' : '-');
                     expData.cal.push(row);
                 }
                 return `<tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40 border-b border-zinc-100 dark:border-white/5 last:border-0"><td class="px-5 py-3.5">${fundCell(d.s)}</td>${ys.map(y => {
                     if (d.yr[y] === null) return '<td class="px-2 py-2.5 text-center text-zinc-400">-</td>';
                     const a = Math.min(Math.abs(d.yr[y]) / (mx || 1) * 0.78, 0.78);
                     const bg = d.yr[y] >= 0 ? `rgba(16,185,129,${a})` : `rgba(225,29,72,${a})`;
-                    return `<td class="px-2 py-2.5"><div class="rounded-lg px-2 py-1 text-center font-bold ${a > 0.5 ? 'text-white' : (d.yr[y] >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400')}" style="background:${bg}">${d.yr[y].toFixed(1)}%</div></td>`;
+                    const pNote = d.yrPartial[y] ? ` title="Partial year starting ${d.yrPartial[y]} ${y}"` : '';
+                    return `<td class="px-2 py-2.5"><div class="rounded-lg px-2 py-1 text-center font-bold ${a > 0.5 ? 'text-white' : (d.yr[y] >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400')}" style="background:${bg}"${pNote}>${d.yr[y].toFixed(2)}%${d.yrPartial[y] ? '*' : ''}</div></td>`;
                 }).join('')}</tr>`;
             }).join('');
 
