@@ -297,10 +297,19 @@
                         </div>
                     </div>
 
-                    <!-- Compact Column Toggles -->
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Columns:</span>
-                        <div id="column-toggle-pills" class="flex items-center gap-1.5 flex-wrap"></div>
+                    <!-- Compact Column Toggles + Subtle Direct/Regular Plan Switch -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Columns:</span>
+                            <div id="column-toggle-pills" class="flex items-center gap-1.5 flex-wrap"></div>
+                        </div>
+                        <div class="inline-flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0 self-start sm:self-auto">
+                            <span class="font-medium">Plan:</span>
+                            <div class="inline-flex p-0.5 rounded-lg bg-zinc-100 dark:bg-white/5 border border-zinc-200/80 dark:border-white/10">
+                                <button id="plan-btn-direct" type="button" onclick="setScreenerPlan('direct')" class="px-2 py-0.5 rounded-md font-semibold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition-all">Direct</button>
+                                <button id="plan-btn-regular" type="button" onclick="setScreenerPlan('regular')" class="px-2 py-0.5 rounded-md font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Regular</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -334,7 +343,10 @@
                     <!-- Selected Funds Tags -->
                     <div id="selected-funds-tags" class="flex flex-wrap items-center gap-2"></div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                    <button id="btn-compare-regular" onclick="compareRegularPlan()" class="hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-white/25 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white text-xs font-semibold transition-colors" title="Add Regular Plan equivalent(s) to compare commission impact">
+                        <span>+ Regular Plan</span>
+                    </button>
                     <button onclick="copyAnalyzerShareLink()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-brand-500 text-zinc-700 dark:text-zinc-200 text-xs font-bold transition-colors" title="Copy shareable comparison link">
                         <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
                         <span>Share</span>
@@ -394,47 +406,41 @@
                 </div>
 
                 <!-- Segmented Tabs & Benchmark Controls -->
-                <div class="flex flex-col gap-4 p-5 sm:p-7 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/50 dark:bg-[#161618]">
-                    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                <div class="flex flex-col gap-3 px-5 py-4 sm:px-6 sm:py-4 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/50 dark:bg-[#161618]">
+                    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                         <div class="flex p-1 bg-zinc-200/60 dark:bg-black/40 rounded-xl overflow-x-auto scrollbar-hide ring-1 ring-zinc-900/5 dark:ring-white/5">
-                            <button id="btn-tab-performance" onclick="switchTab('performance')" class="px-4 py-2 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-all whitespace-nowrap">Overview</button>
-                            <button id="btn-tab-portfolio" onclick="switchTab('portfolio')" class="px-4 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Portfolio &amp; Overlap</button>
-                            <button id="btn-tab-style" onclick="switchTab('style')" class="px-4 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Style Matrix</button>
-                            <button id="btn-tab-rolling" onclick="switchTab('rolling')" class="px-4 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Rolling Returns</button>
-                            <button id="btn-tab-calendar" onclick="switchTab('calendar')" class="px-4 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Yearly</button>
-                            <button id="btn-tab-drawdown" onclick="switchTab('drawdown')" class="px-4 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Falls &amp; Crashes</button>
-                            <button id="btn-tab-deepdive" onclick="switchTab('deepdive')" class="px-4 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">More Insights</button>
+                            <button id="btn-tab-performance" onclick="switchTab('performance')" class="px-4 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-all whitespace-nowrap">Overview</button>
+                            <button id="btn-tab-portfolio" onclick="switchTab('portfolio')" class="px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Portfolio &amp; Overlap</button>
+                            <button id="btn-tab-style" onclick="switchTab('style')" class="px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Style Matrix</button>
+                            <button id="btn-tab-rolling" onclick="switchTab('rolling')" class="px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Rolling Returns</button>
+                            <button id="btn-tab-calendar" onclick="switchTab('calendar')" class="px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Yearly</button>
+                            <button id="btn-tab-drawdown" onclick="switchTab('drawdown')" class="px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Falls &amp; Crashes</button>
+                            <button id="btn-tab-deepdive" onclick="switchTab('deepdive')" class="px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">More Insights</button>
                         </div>
 
                         <div class="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
-                            <label class="flex items-center justify-center gap-2 cursor-pointer text-sm font-semibold bg-white dark:bg-zinc-900 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-white/10 shadow-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
-                                <input type="checkbox" id="nifty-toggle" class="rounded w-4 h-4 accent-emerald-500 cursor-pointer">
+                            <label class="flex items-center justify-center gap-2 cursor-pointer text-xs font-semibold bg-white dark:bg-zinc-900 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 shadow-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+                                <input type="checkbox" id="nifty-toggle" class="rounded w-3.5 h-3.5 accent-emerald-500 cursor-pointer">
                                 <span>Benchmark</span>
                             </label>
-                            <select id="benchmark-select" disabled aria-label="Benchmark Index Fund" class="min-w-[210px] px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 disabled:opacity-45 disabled:cursor-not-allowed"></select>
+                            <select id="benchmark-select" disabled aria-label="Benchmark Index Fund" class="min-w-[195px] px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 disabled:opacity-45 disabled:cursor-not-allowed"></select>
                         </div>
                     </div>
 
-                    <p id="history-scope-note" class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+                    <p id="history-scope-note" class="hidden text-xs text-zinc-500 dark:text-zinc-400"></p>
 
                     <!-- Dynamic Tab Toolbars -->
-                    <div id="tools-performance" class="flex flex-col gap-2.5">
-                        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                    <div id="tools-performance" class="flex flex-col gap-2">
+                        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+                            <p id="stat-date-range" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900/70 px-3 py-1.5 rounded-lg inline-flex w-fit tabular-nums">-</p>
                             <div class="flex flex-wrap items-center gap-2">
-                                <p id="stat-date-range" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900/70 px-3 py-1.5 rounded-lg inline-flex w-fit tabular-nums">-</p>
-                                <label id="mgr-markers-toggle-wrap" class="hidden inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-zinc-600 dark:text-zinc-300 bg-white dark:bg-zinc-900 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-white/10 select-none">
-                                    <input type="checkbox" id="mgr-markers-toggle" checked onchange="toggleManagerMarkers(this.checked)" class="w-3.5 h-3.5 rounded accent-emerald-500 cursor-pointer">
-                                    <span>Manager Markers</span>
-                                </label>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <div id="period-selectors" class="flex flex-wrap gap-1.5 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5"></div>
+                                <div id="period-selectors" class="flex flex-wrap gap-1 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5"></div>
                                 <div class="inline-flex items-center gap-1 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5">
-                                    <button id="btn-pt-manager" type="button" onclick="applyPt('MANAGER')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700">Current Manager</button>
+                                    <button id="btn-pt-manager" type="button" onclick="applyPt('MANAGER')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700">Current Manager</button>
                                     <span class="info-tooltip inline-flex items-center px-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="Starts performance from when the longest-serving current fund manager took charge (or the latest of those join dates when comparing multiple funds). Note: some funds have separate co-managers for Debt, Gold, or Overseas — check the full Managers list in the Scorecard below.">
                                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     </span>
-                                    <button id="btn-pt-custom" type="button" onclick="applyPt('CUSTOM')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700">Custom</button>
+                                    <button id="btn-pt-custom" type="button" onclick="applyPt('CUSTOM')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700">Custom</button>
                                 </div>
                             </div>
                         </div>
@@ -475,101 +481,66 @@
                     <div id="tools-deepdive" class="hidden"><p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">How funds behave in up vs. down markets, whether two funds move identically, and monthly return spread</p></div>
                 </div>
 
-                <!-- Tab 1: Performance + SIP -->
+                <!-- Tab 1: Compact Above-the-Fold Overview + Self-Contained SIP/Lumpsum Calculator -->
                 <div id="view-performance" class="flex flex-col flex-grow">
-                    <div id="stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 p-5 sm:p-7 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/30 dark:bg-zinc-950/30"></div>
-                    <div id="overview-scores-strip" class="hidden px-5 sm:px-7 py-5 border-b border-zinc-200 dark:border-white/5 bg-white dark:bg-[#111113]"></div>
-                    <div class="flex-grow p-5 sm:p-7 w-full flex flex-col">
-                        <div id="manager-tenure-strip" class="hidden mb-5"></div>
-                        <div class="relative w-full h-[390px]">
+                    <!-- Unified Compact Return + FundPulse Scorecard Strip -->
+                    <div class="px-5 py-4 sm:px-6 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/30 dark:bg-zinc-950/30">
+                        <div id="stats-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+                    </div>
+
+                    <div class="flex-grow px-5 py-4 sm:px-6 sm:py-5 w-full flex flex-col">
+                        <!-- Chart Control Row: Before/Under Split + Manager Markers Toggle (OFF by default) -->
+                        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+                            <div id="manager-tenure-strip" class="hidden flex-1 min-w-0"></div>
+                            <div class="flex items-center gap-2 ml-auto shrink-0">
+                                <label id="mgr-markers-toggle-wrap" class="hidden inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/10 select-none hover:border-zinc-300 dark:hover:border-white/20 transition-colors">
+                                    <input type="checkbox" id="mgr-markers-toggle" onchange="toggleManagerMarkers(this.checked)" class="w-3.5 h-3.5 rounded accent-emerald-500 cursor-pointer">
+                                    <span>Manager Markers</span>
+                                </label>
+                                <a href="methodology.html" target="_blank" rel="noopener" class="text-[11px] font-semibold text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Score formulas ↗</a>
+                            </div>
+                        </div>
+
+                        <div class="relative w-full h-[350px] sm:h-[370px]">
                             <canvas id="equityChart"></canvas>
                         </div>
 
-                        <div class="mt-10 pt-7 border-t border-zinc-200 dark:border-white/5 flex flex-col gap-6">
-                            <!-- Step-Up SIP & Lumpsum Simulator -->
-                            <div>
-                                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-4">
-                                    <div>
-                                        <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white">SIP &amp; Step-Up Simulator</h3>
-                                        <p id="sip-meta-note" class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Actual historical NAVs over the selected timeframe</p>
+                        <!-- Clean Self-Contained SIP | Lumpsum Returns Calculator -->
+                        <div class="mt-8 pt-6 border-t border-zinc-200 dark:border-white/5">
+                            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 mb-4">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <div class="inline-flex p-1 bg-zinc-200/70 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10">
+                                        <button id="calc-mode-sip" type="button" onclick="setCalcMode('sip')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition-all">SIP</button>
+                                        <button id="calc-mode-lumpsum" type="button" onclick="setCalcMode('lumpsum')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Lumpsum</button>
                                     </div>
-                                    <div class="flex flex-wrap items-center gap-2.5">
-                                        <!-- Monthly SIP -->
-                                        <div class="flex items-center gap-2 bg-zinc-50 dark:bg-zinc-900/70 p-1.5 rounded-xl ring-1 ring-zinc-200 dark:ring-white/10">
-                                            <label for="sip-input" class="text-[11px] font-semibold text-zinc-500 pl-2">SIP/mo</label>
-                                            <div class="relative">
-                                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 font-medium text-xs">₹</span>
-                                                <input type="number" id="sip-input" value="10000" min="500" step="500" class="w-24 pl-6 pr-2 py-1 rounded-lg border-none bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white font-bold focus:ring-2 focus:ring-brand-500/50 focus:outline-none text-xs tabular-nums">
-                                            </div>
-                                        </div>
-                                        <!-- Yearly Step-Up % -->
-                                        <div class="flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-900/70 p-1.5 rounded-xl ring-1 ring-zinc-200 dark:ring-white/10">
-                                            <span class="text-[11px] font-semibold text-zinc-500 pl-2">Step-Up/yr</span>
-                                            <div id="sip-stepup-pills" class="flex items-center gap-1">
-                                                <button type="button" onclick="setSipStepUp(0)" data-su="0" class="px-2 py-1 rounded-lg text-xs font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 transition-all">0%</button>
-                                                <button type="button" onclick="setSipStepUp(5)" data-su="5" class="px-2 py-1 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">5%</button>
-                                                <button type="button" onclick="setSipStepUp(10)" data-su="10" class="px-2 py-1 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">10%</button>
-                                                <button type="button" onclick="setSipStepUp(15)" data-su="15" class="px-2 py-1 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">15%</button>
-                                            </div>
-                                        </div>
-                                        <!-- Optional Initial Lumpsum -->
-                                        <div class="flex items-center gap-2 bg-zinc-50 dark:bg-zinc-900/70 p-1.5 rounded-xl ring-1 ring-zinc-200 dark:ring-white/10">
-                                            <label for="sip-lumpsum-input" class="text-[11px] font-semibold text-zinc-500 pl-2">+ Lumpsum</label>
-                                            <div class="relative">
-                                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 font-medium text-xs">₹</span>
-                                                <input type="number" id="sip-lumpsum-input" value="0" min="0" step="10000" class="w-24 pl-6 pr-2 py-1 rounded-lg border-none bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white font-bold focus:ring-2 focus:ring-brand-500/50 focus:outline-none text-xs tabular-nums">
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <p id="sip-meta-note" class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums"></p>
                                 </div>
-                                <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
-                                    <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
-                                        <thead id="sip-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
-                                        <tbody id="sip-body"></tbody>
-                                    </table>
+
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <!-- Independent Calculator Period Toggle -->
+                                    <div id="calc-period-pills" class="flex flex-wrap gap-1 bg-zinc-100/80 dark:bg-black/30 p-1 rounded-xl ring-1 ring-zinc-200/60 dark:ring-white/5"></div>
+                                    <!-- Amount Input (switches between Monthly SIP & Lumpsum) -->
+                                    <div id="calc-sip-input-wrap" class="flex items-center gap-2 bg-zinc-50 dark:bg-zinc-900/70 p-1.5 rounded-xl ring-1 ring-zinc-200 dark:ring-white/10">
+                                        <label for="sip-input" class="text-[11px] font-semibold text-zinc-500 pl-2">Monthly SIP</label>
+                                        <div class="relative">
+                                            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 font-medium text-xs">₹</span>
+                                            <input type="number" id="sip-input" value="10000" min="500" step="500" class="w-24 pl-6 pr-2 py-1 rounded-lg border-none bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white font-bold focus:ring-2 focus:ring-brand-500/50 focus:outline-none text-xs tabular-nums">
+                                        </div>
+                                    </div>
+                                    <div id="calc-lumpsum-input-wrap" class="hidden items-center gap-2 bg-zinc-50 dark:bg-zinc-900/70 p-1.5 rounded-xl ring-1 ring-zinc-200 dark:ring-white/10">
+                                        <label for="lumpsum-input" class="text-[11px] font-semibold text-zinc-500 pl-2">Investment</label>
+                                        <div class="relative">
+                                            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 font-medium text-xs">₹</span>
+                                            <input type="number" id="lumpsum-input" value="1000000" min="1000" step="50000" class="w-28 pl-6 pr-2 py-1 rounded-lg border-none bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white font-bold focus:ring-2 focus:ring-brand-500/50 focus:outline-none text-xs tabular-nums">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-
-                            <!-- Reverse Goal Calculator (Real Fund CAGR) -->
-                            <div class="rounded-2xl bg-zinc-50/70 dark:bg-[#161618] border border-zinc-200 dark:border-white/10 p-5 flex flex-col gap-4">
-                                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                                    <div>
-                                        <h4 class="text-sm font-bold text-zinc-900 dark:text-white">Goal Reverse-Calculator</h4>
-                                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Starting monthly SIP needed for your target corpus at each fund's historical rate</p>
-                                    </div>
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <div class="flex items-center gap-1.5 bg-white dark:bg-zinc-900 px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10">
-                                            <span class="text-[11px] font-semibold text-zinc-500">Goal</span>
-                                            <select id="goal-target-select" onchange="onGoalControlChange()" class="bg-transparent text-xs font-bold text-zinc-900 dark:text-white focus:outline-none cursor-pointer">
-                                                <option value="2500000">₹25 Lakh</option>
-                                                <option value="5000000">₹50 Lakh</option>
-                                                <option value="10000000" selected>₹1 Crore</option>
-                                                <option value="20000000">₹2 Crore</option>
-                                                <option value="50000000">₹5 Crore</option>
-                                            </select>
-                                        </div>
-                                        <div class="flex items-center gap-1.5 bg-white dark:bg-zinc-900 px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10">
-                                            <span class="text-[11px] font-semibold text-zinc-500">Years</span>
-                                            <select id="goal-years-select" onchange="onGoalControlChange()" class="bg-transparent text-xs font-bold text-zinc-900 dark:text-white focus:outline-none cursor-pointer">
-                                                <option value="5">5 Yrs</option>
-                                                <option value="10" selected>10 Yrs</option>
-                                                <option value="15">15 Yrs</option>
-                                                <option value="20">20 Yrs</option>
-                                                <option value="25">25 Yrs</option>
-                                            </select>
-                                        </div>
-                                        <div class="flex items-center gap-1.5 bg-white dark:bg-zinc-900 px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10">
-                                            <span class="text-[11px] font-semibold text-zinc-500">Step-Up</span>
-                                            <select id="goal-stepup-select" onchange="onGoalControlChange()" class="bg-transparent text-xs font-bold text-zinc-900 dark:text-white focus:outline-none cursor-pointer">
-                                                <option value="0">0%/yr</option>
-                                                <option value="5">5%/yr</option>
-                                                <option value="10" selected>10%/yr</option>
-                                                <option value="15">15%/yr</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div id="goal-calc-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                            <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
+                                <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
+                                    <thead id="sip-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
+                                    <tbody id="sip-body"></tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
@@ -964,10 +935,16 @@
         let latestPtDataCache = null;
         let tab = 'performance', ptP = 'MAX', rollP = 3, ddP = 'MAX';
         let ptCustomStart = '', ptCustomEnd = '';
-        let showManagerMarkers = true;
+        let showManagerMarkers = false;
         let sipAmount = 10000;
-        let sipStepUpPct = 0;
-        let sipLumpsum = 0;
+        let lumpsumAmount = 1000000;
+        let calcMode = 'sip'; // 'sip' | 'lumpsum'
+        let calcPeriod = '5Y'; // '1Y' | '3Y' | '5Y' | '7Y' | '10Y' | 'MAX'
+        const CALC_PERIODS = [{ id: '1Y', l: '1Y' }, { id: '3Y', l: '3Y' }, { id: '5Y', l: '5Y' }, { id: '7Y', l: '7Y' }, { id: '10Y', l: '10Y' }, { id: 'MAX', l: 'MAX' }];
+        let screenerPlan = 'direct'; // 'direct' | 'regular'
+        let regularMap = {}; // directIsin -> { isin, code, name }
+        let regularToDirectMap = {}; // regIsin -> directIsin
+        const regularCategoryDataCache = new Map();
         let watchlistIsins = [];
         const WATCHLIST_KEY = 'fundpulse-watchlist-v1';
         let xrayItems = []; // [{ isin, name, weight }]
@@ -990,7 +967,9 @@
         function getShortName(n) {
             if (!n) return '';
             if (n.includes('TER')) return n.substring(0, 26);
-            return n.replace(/[★⭐]\s*/g, '').replace(/\b(Direct|Regular|Plan|Option|Growth|Gr|Fund|Mutual)\b/gi, '').replace(/[-_()]/g, ' ').replace(/\s{2,}/g, ' ').trim().substring(0, 26);
+            const isReg = /\(Regular\)|\bRegular Plan\b/i.test(n);
+            const cleaned = n.replace(/[★⭐]\s*/g, '').replace(/\b(Direct|Regular|Plan|Option|Growth|Gr|Fund|Mutual)\b/gi, '').replace(/[-_()]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+            return isReg ? `${cleaned.substring(0, 21)} (Reg)` : cleaned.substring(0, 26);
         }
 
         function loadScriptOnce(src, globalName) {
@@ -1136,7 +1115,10 @@
                         selected = [];
                         const items = targetIsins.map(isin => {
                             const hit = globalFundIndex.find(f => f.isin === isin);
-                            return { isin, name: hit ? hit.name : isin };
+                            if (hit) return { isin, name: hit.name };
+                            const dirIsin = regularToDirectMap[isin];
+                            if (dirIsin && regularMap[dirIsin]) return { isin, name: regularMap[dirIsin].name };
+                            return { isin, name: isin };
                         });
                         await addMultipleFundsByIsin(items, { skipHistory: true });
                     }
@@ -1525,12 +1507,15 @@
         async function loadPortfolio(isin) {
             if (portfolioCache.has(isin)) return portfolioCache.get(isin);
             try {
+                const dirIsin = regularToDirectMap[isin] || null;
+                const fetchIsin = dirIsin || isin;
                 const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}` : '';
-                const res = await fetch(`data/portfolios/${isin}.json${ver}`);
+                const res = await fetch(`data/portfolios/${fetchIsin}.json${ver}`);
                 if (!res.ok) { portfolioCache.set(isin, null); return null; }
                 const json = await res.json();
-                portfolioCache.set(isin, json);
-                return json;
+                const out = dirIsin ? { ...json, isRegular: true, expenseRatio: null } : json;
+                portfolioCache.set(isin, out);
+                return out;
             } catch {
                 portfolioCache.set(isin, null);
                 return null;
@@ -2038,6 +2023,24 @@
             });
         }
 
+        function setScreenerPlan(plan) {
+            const next = plan === 'regular' ? 'regular' : 'direct';
+            if (screenerPlan === next) return;
+            screenerPlan = next;
+            syncPlanButtons();
+            if (currentCategoryPayload?.slug) {
+                loadCategory(currentCategoryPayload.slug, { skipHistory: true });
+            }
+        }
+
+        function syncPlanButtons() {
+            const onCls = 'px-2 py-0.5 rounded-md font-semibold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition-all';
+            const offCls = 'px-2 py-0.5 rounded-md font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all';
+            const bd = gid('plan-btn-direct'), br = gid('plan-btn-regular');
+            if (bd) bd.className = screenerPlan === 'direct' ? onCls : offCls;
+            if (br) br.className = screenerPlan === 'regular' ? onCls : offCls;
+        }
+
         async function loadCategory(slug, opts = {}) {
             if (!slug) return;
             gid('category-select').value = slug;
@@ -2053,17 +2056,21 @@
             screenerSort = { col: 'cagr5y', asc: false };
             updateFilterBadge();
             renderQuickFilterChips();
+            syncPlanButtons();
             screenerSearchQuery = '';
             if (gid('screener-search')) gid('screener-search').value = '';
 
             try {
-                let payload = categoryDataCache.get(slug);
+                const isReg = screenerPlan === 'regular';
+                const cache = isReg ? regularCategoryDataCache : categoryDataCache;
+                let payload = cache.get(slug);
                 if (!payload) {
                     const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}` : '';
-                    const res = await fetch(`data/categories/${slug}.json${ver}`);
+                    const dirPath = isReg ? 'categories-regular' : 'categories';
+                    const res = await fetch(`data/${dirPath}/${slug}.json${ver}`);
                     if (!res.ok) throw new Error(`Could not load ${slug}`);
                     payload = await res.json();
-                    categoryDataCache.set(slug, payload);
+                    cache.set(slug, payload);
                 }
 
                 currentCategoryPayload = payload;
@@ -2347,9 +2354,10 @@
             const data = getFilteredScreenerFunds();
             const totalFunds = screenerFunds.length;
             const asOf = formatFullDate(currentCategoryPayload?.asOfDate);
+            const planLbl = currentCategoryPayload?.isRegular ? 'Regular Plan Growth' : 'Direct Plan Growth';
             gid('screener-subtext').innerHTML = data.length < totalFunds
-                ? `Showing <strong class="text-zinc-900 dark:text-white">${data.length}</strong> of ${totalFunds} Direct Plan Growth funds · NAVs as of ${asOf}`
-                : `${totalFunds} Direct Plan Growth funds · NAVs as of ${asOf}`;
+                ? `Showing <strong class="text-zinc-900 dark:text-white">${data.length}</strong> of ${totalFunds} ${planLbl} funds · NAVs as of ${asOf}`
+                : `${totalFunds} ${planLbl} funds · NAVs as of ${asOf}`;
 
             if (screenerSort.col) {
                 data.sort((a, b) => {
@@ -2487,14 +2495,7 @@
         }
 
         function buildAnalyzerHeaders() {
-            buildTh('sip-head', 'sip-body', [
-                {label:'Fund'},
-                {label:'Invested'},
-                {label:'Final Val'},
-                {label:'Gained'},
-                {label:'SIP XIRR',tip:'Your actual yearly return on monthly SIP investments. Higher is better.'},
-                {label:'Lump Sum CAGR',tip:'Yearly compounded return if you invested a one-time lump sum over the exact same period. Higher is better.'}
-            ]);
+            updateCalcTableHeader();
             buildTh('roll-head', 'roll-body', [{label:'Fund'},{label:'Avg Return'},{label:'Best'},{label:'Worst'},{label:'Positive %',tip:'How often an investor made positive returns across every period. Higher is better.'},{label:'Beat Index %',tip:'How often this fund beat the index across every period. Example: 80% means it won 8 out of 10 times. Higher is better.'}]);
             buildTh('dd-head', 'dd-body', [
                 {label:'Fund'},
@@ -2745,58 +2746,6 @@
                     </div>
                 </div>
             `;
-        }
-
-        async function renderOverviewScores(version) {
-            const strip = gid('overview-scores-strip');
-            if (!strip) return;
-            if (!selected.length) {
-                strip.classList.add('hidden');
-                strip.innerHTML = '';
-                return;
-            }
-            const loaded = await Promise.all(selected.map(async s => ({ fund: s, p: await loadPortfolio(s.isin) })));
-            if (version !== processVersion) return;
-
-            const cardsHtml = loaded.map(({ fund, p }) => {
-                const sc = p?.scores || {};
-                const hasAny = sc.return !== null && sc.return !== undefined || sc.safety !== null && sc.safety !== undefined || sc.manager !== null && sc.manager !== undefined;
-                const color = fund.color || '#10b981';
-                return `
-                    <div class="p-4 rounded-2xl bg-zinc-50/70 dark:bg-[#161618] border border-zinc-200/80 dark:border-white/10 flex flex-col gap-3">
-                        <div class="flex items-center justify-between gap-2 min-w-0">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${color}"></span>
-                                <span class="text-xs font-bold text-zinc-900 dark:text-white truncate" title="${fund.name}">${getShortName(fund.name)}</span>
-                            </div>
-                            ${!hasAny ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-200/70 dark:bg-white/10 text-zinc-500 dark:text-zinc-400 shrink-0">Needs 3Y+ history</span>' : ''}
-                        </div>
-                        <div class="flex items-center justify-around gap-2 pt-0.5">
-                            ${renderScoreRingSvg(sc.return, 'Return', 'Scores the fund out of 100 based on its past returns and consistency in beating its benchmark. Higher is better.')}
-                            ${renderScoreRingSvg(sc.safety, 'Safety', 'Scores the fund out of 100 based on risk metrics. Higher score means the fund has historically fallen less in crashes and recovered faster.')}
-                            ${renderScoreRingSvg(sc.manager, 'FM Reliability', 'Scores the fund out of 100 based on how long the current fund manager has been managing this fund. Longer tenure = higher score.')}
-                        </div>
-                        ${p ? `<div class="pt-2.5 border-t border-zinc-200/70 dark:border-white/5 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
-                            <span class="font-semibold text-zinc-600 dark:text-zinc-300 mr-1">Managers:</span>${formatManagersDisplay(p).inlineHtml}
-                        </div>` : ''}
-                    </div>
-                `;
-            }).join('');
-
-            const gridCols = loaded.length === 1 ? 'grid-cols-1 max-w-md' : (loaded.length === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3');
-            strip.innerHTML = `
-                <div class="flex items-center justify-between gap-3 flex-wrap mb-3.5">
-                    <div class="flex items-center gap-2">
-                        <h3 class="text-sm font-bold text-zinc-900 dark:text-white tracking-tight">FundPulse Scorecard</h3>
-                        <span class="text-[11px] font-medium text-zinc-400">Scored out of 100</span>
-                    </div>
-                    <a href="methodology.html" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">
-                        Detailed formula ↗
-                    </a>
-                </div>
-                <div class="grid ${gridCols} gap-4">${cardsHtml}</div>
-            `;
-            strip.classList.remove('hidden');
         }
 
         function dnaBadgeCls(kind, val) {
@@ -3653,7 +3602,31 @@
             const hasFunds = selected.length > 0;
             gid('analyzer-active-bar').classList.toggle('hidden', !hasFunds);
             gid('analyzer-active-bar').classList.toggle('flex', hasFunds);
+            updateCompareRegularBtn();
             updateAnalyzerNavBadge();
+        }
+
+        function updateCompareRegularBtn() {
+            const btn = gid('btn-compare-regular');
+            if (!btn) return;
+            const addable = selected
+                .map(s => regularMap[s.isin])
+                .filter(r => r && !selected.some(s => s.isin === r.isin));
+            const show = addable.length > 0 && selected.length < 7;
+            btn.classList.toggle('hidden', !show);
+            btn.classList.toggle('inline-flex', show);
+            if (show) {
+                btn.querySelector('span').textContent = addable.length === 1 ? '+ Compare Regular' : `+ Compare Regular (${addable.length})`;
+            }
+        }
+
+        async function compareRegularPlan() {
+            const addable = selected
+                .map(s => regularMap[s.isin])
+                .filter(r => r && !selected.some(s => s.isin === r.isin))
+                .slice(0, Math.max(0, 7 - selected.length));
+            if (!addable.length) return showToast('Regular plan already added or unavailable.');
+            await addMultipleFundsByIsin(addable.map(r => ({ isin: r.isin, name: r.name })));
         }
 
         function removeAnalyzerFund(isin) {
@@ -3736,7 +3709,6 @@
 
             expData = { ov: [], sip: [], roll: [], cal: [], calDd: [], dd: [] };
             applyPt();
-            renderOverviewScores(version);
             if (tab === 'portfolio') renderPortfolioTab();
             if (tab === 'style') renderStyleTab();
             gid('chart-loading').classList.add('hidden');
@@ -3947,15 +3919,42 @@
             const rangeStr = `${dObjs[0].toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })} → ${dObjs.at(-1).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`;
             gid('stat-date-range').innerText = mgrRangeNote ? `${mgrRangeNote} · ${rangeStr}` : rangeStr;
 
-            gid('stats-grid').innerHTML = series.map(s => {
+            const statsGridEl = gid('stats-grid');
+            statsGridEl.className = series.length === 1
+                ? 'grid grid-cols-1 max-w-3xl gap-3'
+                : (series.length === 2 ? 'grid-cols-1 lg:grid-cols-2 gap-3.5' : 'grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3.5');
+
+            statsGridEl.innerHTML = series.map(s => {
                 const c = getCAGR(s.pNavs[0], s.pNavs.at(-1), s.dObjs[0], s.dObjs.at(-1));
                 const cn = getCAGR(s.pNavs[0], s.pNavs.at(-1), s.dObjs[0], s.dObjs.at(-1), true);
                 if (!s.isBenchmark) expData.ov.push({ 'Fund Name': s.name, 'Return': cn.toFixed(2) + '%' });
-                return `<div class="flex flex-col p-5 rounded-2xl bg-white dark:bg-[#161618] shadow-sm ring-1 ring-zinc-200 dark:ring-white/5 relative overflow-hidden">
+                const pf = !s.isBenchmark ? portfolioCache.get(s.isin) : null;
+                const sc = pf?.scores || {};
+                const isReg = Boolean(pf?.isRegular || regularToDirectMap[s.isin]);
+                const hasScores = !s.isBenchmark && !isReg && (sc.return !== null && sc.return !== undefined || sc.safety !== null && sc.safety !== undefined || sc.manager !== null && sc.manager !== undefined);
+                const mgrInline = pf ? formatManagersDisplay(pf).inlineHtml : '';
+
+                return `<div class="flex flex-col justify-between gap-2.5 px-4 py-3.5 rounded-2xl bg-white dark:bg-[#161618] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-full h-1" style="background-color:${s.color}"></div>
-                    <span class="text-xs text-zinc-500 dark:text-zinc-400 font-semibold truncate mb-2.5" title="${s.name}">${getShortName(s.name)}</span>
-                    <span class="text-2xl sm:text-3xl tracking-tight font-extrabold tabular-nums ${cn >= 0 ? 'text-zinc-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}">${c}</span>
-                    <span class="text-xs text-zinc-400 mt-1.5 tabular-nums">${s.dObjs[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} – ${s.dObjs.at(-1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="text-xs text-zinc-600 dark:text-zinc-300 font-bold truncate" title="${s.name}">${getShortName(s.name)}</span>
+                                ${isReg ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">Regular</span>' : ''}
+                                ${s.isBenchmark ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-white/10 text-zinc-500 shrink-0">Benchmark</span>' : ''}
+                            </div>
+                            <div class="text-xl sm:text-2xl tracking-tight font-extrabold tabular-nums mt-1 leading-none ${cn >= 0 ? 'text-zinc-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}">${c}</div>
+                            <div class="text-[11px] text-zinc-400 mt-1 tabular-nums">${s.dObjs[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} – ${s.dObjs.at(-1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</div>
+                        </div>
+                        ${hasScores ? `
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${renderDiscoverScoreRing(sc.return, 'Return', 'Return Score (/100): Past returns & consistency in beating the benchmark.')}
+                                ${renderDiscoverScoreRing(sc.safety, 'Safety', 'Safety Score (/100): Smaller falls in crashes & faster recoveries.')}
+                                ${renderDiscoverScoreRing(sc.manager, 'Manager', 'Manager Score (/100): Tenure of the current fund manager.')}
+                            </div>
+                        ` : ''}
+                    </div>
+                    ${mgrInline && !s.isBenchmark ? `<div class="pt-2 border-t border-zinc-100 dark:border-white/5 text-[11px] leading-snug text-zinc-500 dark:text-zinc-400"><span class="font-semibold text-zinc-600 dark:text-zinc-300 mr-1">Managers:</span>${mgrInline}</div>` : ''}
                 </div>`;
             }).join('');
 
@@ -4047,134 +4046,117 @@
                 return `${getShortName(ctx.dataset.label)}: ₹${val.toFixed(2)} (${str})`;
             };
             cPt = drawLineChart('equityChart', cPt, latestPtDataCache.labs, ds, 'Value of ₹100 Invested (Log)', tooltipCb, true, showManagerMarkers ? markersInRange : []);
-            renderSip(latestPtDataCache);
+            renderCalculator();
         }
 
-        function setSipStepUp(pct) {
-            sipStepUpPct = Number(pct) || 0;
-            document.querySelectorAll('#sip-stepup-pills button').forEach(btn => {
-                const on = Number(btn.dataset.su) === sipStepUpPct;
-                btn.className = on
-                    ? 'px-2 py-1 rounded-lg text-xs font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 transition-all'
-                    : 'px-2 py-1 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all';
-            });
-            if (latestPtDataCache) renderSip(latestPtDataCache);
+        function updateCalcTableHeader() {
+            if (calcMode === 'sip') {
+                buildTh('sip-head', 'sip-body', [
+                    { label: 'Fund' },
+                    { label: 'Invested' },
+                    { label: 'Current Value' },
+                    { label: 'Net Profit' },
+                    { label: 'SIP Returns', tip: 'Annualized SIP return (XIRR). XIRR accounts for the exact date of each monthly SIP installment to calculate your true yearly return.' }
+                ]);
+            } else {
+                buildTh('sip-head', 'sip-body', [
+                    { label: 'Fund' },
+                    { label: 'Invested' },
+                    { label: 'Current Value' },
+                    { label: 'Net Profit' },
+                    { label: 'CAGR', tip: 'Compounded Annual Growth Rate — the steady yearly return your lump sum earned over this period (shows absolute return for periods under 1 year).' }
+                ]);
+            }
         }
 
-        function onGoalControlChange() {
-            if (latestPtDataCache) renderGoalCalculator(latestPtDataCache);
+        function setCalcMode(mode) {
+            calcMode = mode === 'lumpsum' ? 'lumpsum' : 'sip';
+            const onCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition-all';
+            const offCls = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all';
+            gid('calc-mode-sip').className = calcMode === 'sip' ? onCls : offCls;
+            gid('calc-mode-lumpsum').className = calcMode === 'lumpsum' ? onCls : offCls;
+            gid('calc-sip-input-wrap').classList.toggle('hidden', calcMode !== 'sip');
+            gid('calc-sip-input-wrap').classList.toggle('flex', calcMode === 'sip');
+            gid('calc-lumpsum-input-wrap').classList.toggle('hidden', calcMode !== 'lumpsum');
+            gid('calc-lumpsum-input-wrap').classList.toggle('flex', calcMode === 'lumpsum');
+            updateCalcTableHeader();
+            renderCalculator();
         }
 
-        function renderSip(d) {
+        function setCalcPeriod(p) {
+            calcPeriod = p;
+            renderCalculator();
+        }
+
+        function renderCalculator() {
+            if (!historySeries.length) return;
+            const earliest = new Date(Math.max(...selected.map(s => s.dataParsed[0].dateObj.getTime())));
+            const latest = new Date(Math.min(...historySeries.map(s => s.dataParsed.at(-1).dateObj.getTime())));
+            if (calcPeriod !== 'MAX' && getStart(latest, calcPeriod) < earliest) {
+                calcPeriod = 'MAX';
+            }
+
+            // Render independent calculator period pills
+            const pillsEl = gid('calc-period-pills');
+            if (pillsEl) {
+                pillsEl.innerHTML = CALC_PERIODS.map(p => {
+                    const dis = p.id !== 'MAX' && getStart(latest, p.id) < earliest;
+                    const active = calcPeriod === p.id;
+                    return `<button type="button" onclick="setCalcPeriod('${p.id}')" ${dis ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${dis ? 'opacity-30 cursor-not-allowed text-zinc-400' : (active ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-sm font-bold' : 'text-zinc-600 dark:text-zinc-300 hover:bg-white/70 dark:hover:bg-zinc-800')}">${p.l}</button>`;
+                }).join('');
+            }
+
+            const ts = calcPeriod === 'MAX' ? earliest : getStart(latest, calcPeriod);
+            const series = historySeries.map(s => {
+                const pts = s.dataParsed.filter(d => d.dateObj >= ts && d.dateObj <= latest);
+                return { ...s, dObjs: pts.map(d => d.dateObj), pNavs: pts.map(d => d.nav) };
+            }).filter(s => s.pNavs.length > 1);
+            if (!series.length) return;
+
+            updateCalcTableHeader();
             expData.sip = [];
             const rows = [];
-            const amt = sipAmount;
-            const stepPct = sipStepUpPct;
-            const lump = sipLumpsum;
-            let lastMonthAmt = amt;
             let totalMonths = 0;
 
-            d.series.forEach(s => {
+            series.forEach(s => {
                 const dates = s.dObjs;
-                let u = 0, inv = 0, cfs = [], td = new Date(dates[0]);
-                if (lump > 0) {
-                    u += lump / s.pNavs[0];
-                    inv += lump;
-                    cfs.push({ d: dates[0].getTime(), a: -lump });
-                }
-                let mIdx = 0;
-                for (let i = 0; i < dates.length; i++) {
-                    if (dates[i] >= td) {
-                        const yrStep = Math.floor(mIdx / 12);
-                        const currAmt = amt * Math.pow(1 + stepPct / 100, yrStep);
-                        u += currAmt / s.pNavs[i];
-                        inv += currAmt;
-                        cfs.push({ d: dates[i].getTime(), a: -currAmt });
-                        lastMonthAmt = currAmt;
-                        mIdx++;
-                        td.setMonth(td.getMonth() + 1);
+                if (calcMode === 'sip') {
+                    let u = 0, inv = 0, cfs = [], td = new Date(dates[0]);
+                    let mIdx = 0;
+                    for (let i = 0; i < dates.length; i++) {
+                        if (dates[i] >= td) {
+                            u += sipAmount / s.pNavs[i];
+                            inv += sipAmount;
+                            cfs.push({ d: dates[i].getTime(), a: -sipAmount });
+                            mIdx++;
+                            td.setMonth(td.getMonth() + 1);
+                        }
                     }
+                    if (mIdx > totalMonths) totalMonths = mIdx;
+                    const f = u * s.pNavs.at(-1), w = f - inv, x = getXIRR([...cfs, { d: dates.at(-1).getTime(), a: f }]);
+                    if (!s.isBenchmark) expData.sip.push({ Fund: s.name, Period: calcPeriod, Invested: Math.round(inv), 'Current Value': Math.round(f), 'SIP Returns (XIRR)': x.toFixed(2) + '%' });
+                    rows.push(trRow([fundCell(s), formatC(inv), formatC(f), moneyCell(w), valCell(x.toFixed(2))]));
+                } else {
+                    const inv = lumpsumAmount;
+                    const f = inv * (s.pNavs.at(-1) / s.pNavs[0]);
+                    const w = f - inv;
+                    const cagrVal = getCAGR(s.pNavs[0], s.pNavs.at(-1), dates[0], dates.at(-1), true);
+                    if (!s.isBenchmark) expData.sip.push({ Fund: s.name, Period: calcPeriod, Invested: Math.round(inv), 'Current Value': Math.round(f), CAGR: cagrVal.toFixed(2) + '%' });
+                    rows.push(trRow([fundCell(s), formatC(inv), formatC(f), moneyCell(w), valCell(cagrVal.toFixed(2))]));
                 }
-                if (mIdx > totalMonths) totalMonths = mIdx;
-                const f = u * s.pNavs.at(-1), w = f - inv, x = getXIRR([...cfs, { d: dates.at(-1).getTime(), a: f }]);
-                const cagrVal = getCAGR(s.pNavs[0], s.pNavs.at(-1), dates[0], dates.at(-1), true);
-                if (!s.isBenchmark) expData.sip.push({ Fund: s.name, Invested: Math.round(inv), Final: Math.round(f), 'SIP XIRR': x.toFixed(2) + '%', 'Lump Sum CAGR': cagrVal.toFixed(2) + '%' });
-                rows.push(trRow([fundCell(s), formatC(inv), formatC(f), moneyCell(w), valCell(x.toFixed(2)), valCell(cagrVal.toFixed(2))]));
             });
 
             const noteEl = gid('sip-meta-note');
-            if (noteEl) {
-                const parts = [`${totalMonths} monthly installments`];
-                if (stepPct > 0) parts.push(`${formatC(amt)}/mo → ${formatC(lastMonthAmt)}/mo (+${stepPct}%/yr)`);
-                if (lump > 0) parts.push(`+ ${formatC(lump)} initial lumpsum`);
-                noteEl.textContent = parts.join(' · ');
+            if (noteEl && series[0]?.dObjs?.length) {
+                const d0 = series[0].dObjs[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+                const d1 = series[0].dObjs.at(-1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+                noteEl.textContent = calcMode === 'sip'
+                    ? `${d0} – ${d1} · ${totalMonths} monthly installments`
+                    : `${d0} – ${d1} · One-time ${formatC(lumpsumAmount)} investment`;
             }
 
             gid('sip-body').innerHTML = rows.join('');
             reSort('sip-body');
-            renderGoalCalculator(d);
-        }
-
-        function renderGoalCalculator(d) {
-            const box = gid('goal-calc-cards');
-            if (!box || !d?.series?.length) return;
-            const target = Number(gid('goal-target-select')?.value) || 10000000;
-            const yrs = Number(gid('goal-years-select')?.value) || 10;
-            const stepPct = Number(gid('goal-stepup-select')?.value) || 0;
-            const months = yrs * 12;
-
-            const activeSeries = d.series.filter(s => !s.isBenchmark);
-            const list = activeSeries.length ? activeSeries : d.series;
-
-            box.innerHTML = list.map(s => {
-                const spanYrs = (s.dObjs.at(-1) - s.dObjs[0]) / 31557600000;
-                const rawRate = getCAGR(s.pNavs[0], s.pNavs.at(-1), s.dObjs[0], s.dObjs.at(-1), true);
-                const validRate = spanYrs >= 0.9 && Number.isFinite(rawRate) && rawRate > 1 && rawRate < 60;
-                if (!validRate) {
-                    return `
-                        <div class="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 p-3.5 flex flex-col gap-1">
-                            <div class="flex items-center gap-1.5 text-xs font-bold text-zinc-900 dark:text-white truncate">
-                                <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${s.color}"></span>
-                                <span class="truncate">${getShortName(s.name)}</span>
-                            </div>
-                            <div class="text-xs text-zinc-400 mt-1">Select a 1Y+ period with positive CAGR</div>
-                        </div>
-                    `;
-                }
-                const r = Math.pow(1 + rawRate / 100, 1 / 12) - 1;
-                let fvPerRupee = 0;
-                let investedPerRupee = 0;
-                for (let m = 0; m < months; m++) {
-                    const mult = Math.pow(1 + stepPct / 100, Math.floor(m / 12));
-                    investedPerRupee += mult;
-                    fvPerRupee += mult * Math.pow(1 + r, months - m);
-                }
-                const startSip = Math.ceil((target / fvPerRupee) / 100) * 100;
-                const totalInv = startSip * investedPerRupee;
-                const finalYrSip = startSip * Math.pow(1 + stepPct / 100, yrs - 1);
-
-                return `
-                    <div class="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 p-3.5 flex flex-col gap-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-1.5 text-xs font-bold text-zinc-900 dark:text-white min-w-0">
-                                <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${s.color}"></span>
-                                <span class="truncate" title="${s.name}">${getShortName(s.name)}</span>
-                            </div>
-                            <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0 tabular-nums">${rawRate.toFixed(1)}% CAGR</span>
-                        </div>
-                        <div class="flex items-baseline justify-between gap-2">
-                            <div>
-                                <div class="text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white tabular-nums">${formatC(startSip)}<span class="text-xs font-semibold text-zinc-400">/mo</span></div>
-                                <div class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">${stepPct > 0 ? `Ends at ${formatC(finalYrSip)}/mo in Yr ${yrs}` : `Flat SIP for ${yrs} years`}</div>
-                            </div>
-                            <div class="text-right">
-                                <div class="text-xs font-bold text-zinc-700 dark:text-zinc-300 tabular-nums">${formatC(totalInv)}</div>
-                                <div class="text-[10px] text-zinc-400">You invest</div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
         }
 
         // ============================================================
@@ -5296,15 +5278,21 @@
                 if (!manifestRes.ok) throw new Error('Data manifest missing.');
                 manifestData = await manifestRes.json();
                 const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}` : '';
-                const [benchRes, idxRes] = await Promise.all([
+                const [benchRes, idxRes, regRes] = await Promise.all([
                     fetch(`data/benchmarks.json${ver}`),
-                    fetch(`data/fund-index.json${ver}`)
+                    fetch(`data/fund-index.json${ver}`),
+                    fetch(`data/regular-map.json${ver}`).catch(() => ({ ok: false }))
                 ]);
                 precomputedBenchmarks = benchRes.ok ? await benchRes.json() : [];
                 globalFundIndex = idxRes.ok ? (await idxRes.json()).map(f => ({
                     ...f,
                     searchStr: `${f.name} ${f.rawName} ${f.category}`.toLowerCase().replace(/&/g, 'and')
                 })) : [];
+                regularMap = regRes.ok ? await regRes.json() : {};
+                regularToDirectMap = {};
+                Object.entries(regularMap).forEach(([dIsin, info]) => {
+                    if (info?.isin) regularToDirectMap[info.isin] = dIsin;
+                });
 
                 gid('data-freshness').textContent = `${manifestData.totalFunds.toLocaleString('en-IN')} Direct Growth Funds · Updated ${formatFullDate(manifestData.updatedAt)}`;
                 const heroKicker = gid('home-hero-kicker');
@@ -5381,12 +5369,11 @@
                 });
                 gid('sip-input').addEventListener('input', e => {
                     const v = parseInt(e.target.value, 10);
-                    if (v > 0) { sipAmount = v; if (latestPtDataCache) renderSip(latestPtDataCache); }
+                    if (v > 0) { sipAmount = v; renderCalculator(); }
                 });
-                gid('sip-lumpsum-input').addEventListener('input', e => {
+                gid('lumpsum-input').addEventListener('input', e => {
                     const v = parseInt(e.target.value, 10);
-                    sipLumpsum = Number.isFinite(v) && v >= 0 ? v : 0;
-                    if (latestPtDataCache) renderSip(latestPtDataCache);
+                    if (v > 0) { lumpsumAmount = v; renderCalculator(); }
                 });
 
                 // Portfolio X-Ray search dropdown
