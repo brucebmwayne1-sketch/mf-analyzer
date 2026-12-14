@@ -355,7 +355,7 @@
                         </table>
                     </div>
                 </div>
-                <p class="hidden md:block text-xs text-zinc-500 dark:text-zinc-400 px-1">Pinned benchmark rows stay anchored at the top for easy comparison. NA indicates insufficient history (3Y Consistency requires 5Y+; 5Y Consistency requires 7Y+). Click any fund name to launch its full Deep-Dive Terminal.</p>
+                <p class="hidden md:block text-xs text-zinc-500 dark:text-zinc-400 px-1">Pinned benchmark rows stay anchored at the top for easy comparison. NA indicates insufficient history for that period or score. Click any fund name to launch its full Deep-Dive Terminal.</p>
             </div>
         </section>
 
@@ -1159,13 +1159,10 @@
             safetyScore: true,
             managerScore: false,
             morningstar: false,
-            consistency: false,
             maxDd: true,
             expenseRatio: true,
             aum: false,
             fundManager: false,
-            roe: false,
-            divYield: false,
             ulcer: false,
             sortino: false,
             sharpe: false
@@ -1949,11 +1946,7 @@
                 cols.push({ id: 'safetyScore', label: 'Safety Score', labelHtml: 'Safety<br>Score', isScore: true, hideMedian: true, tip: 'Scores the fund out of 100 based on crash protection and downside risk metrics. Higher score means the fund has historically fallen less and recovered faster. Click for detailed formula →', tipLink: 'methodology.html#safety-score' });
             }
             if (colToggles.managerScore) {
-                cols.push({ id: 'managerScore', label: 'FM Reliability', labelHtml: 'FM<br>Reliability', isScore: true, hideMedian: true, tip: 'Scores the fund out of 100 based on how long the current fund manager has been managing this fund. Longer tenure = higher score. Click for detailed formula →', tipLink: 'methodology.html#fm-score' });
-            }
-            if (colToggles.consistency) {
-                cols.push({ id: 'consistency3y', label: '3Y Consist', isPct: true, tip: 'How often this fund beat the benchmark across every 3-year rolling period. Example: 80% means it beat the benchmark 8 out of 10 times. Higher is better.' });
-                cols.push({ id: 'consistency5y', label: '5Y Consist', isPct: true, tip: 'How often this fund beat the benchmark across every 5-year rolling period. Example: 80% means it beat the benchmark 8 out of 10 times. Higher is better.' });
+                cols.push({ id: 'managerScore', label: 'Manager Score', labelHtml: 'Manager<br>Score', isScore: true, hideMedian: true, tip: 'Scores the fund out of 100 based on how long the current fund manager has been managing this fund. Longer tenure = higher score. Click for detailed formula →', tipLink: 'methodology.html#fm-score' });
             }
             if (colToggles.maxDd) {
                 cols.push({ id: `maxDd${riskHorizon}`, label: `Worst Fall`, isPct: true, invert: true, hideMedian: true, hasHorizonToggle: true, tip: `Maximum fall from peak (Maximum Drawdown) over the last ${hLabel}. Example: 20% means ₹1,00,000 fell to ₹80,000 at its worst point. Lower is better.` });
@@ -1966,12 +1959,6 @@
             }
             if (colToggles.fundManager) {
                 cols.push({ id: 'maxManagerTenureYrs', label: 'Fund Manager', isManager: true, alignLeft: true, hideMedian: true, tip: 'Longest-serving fund manager of this scheme. The number in brackets (e.g. 13.6y) is how long they have managed this fund.' });
-            }
-            if (colToggles.roe && !isDebtCat) {
-                cols.push({ id: 'roe', label: 'ROE', isPct: true, neutralColor: true, hideMedian: true, tip: 'Return on Equity of the companies owned by this fund. Higher ROE generally signals more profitable, capital-efficient businesses.' });
-            }
-            if (colToggles.divYield && !isDebtCat) {
-                cols.push({ id: 'divYield', label: 'Div. Yield', labelHtml: 'Div.<br>Yield', isPct: true, neutralColor: true, hideMedian: true, tip: 'Average dividend yield of the stocks held by this fund. Value-oriented funds tend to have higher dividend yields.' });
             }
             if (colToggles.ulcer) {
                 cols.push({ id: `ulcerIndex${riskHorizon}`, label: `${hLabel} Ulcer`, isPct: false, lowerBetter: true, hasHorizonToggle: !colToggles.maxDd, tip: `Measures the depth and duration of falls from peak (${hLabel}). A calm fund that recovers quickly scores low. Lower is better.` });
@@ -1992,15 +1979,12 @@
             const defs = [
                 { key: 'returnScore', label: 'Return Score' },
                 { key: 'safetyScore', label: 'Safety Score' },
-                { key: 'managerScore', label: 'FM Reliability' },
+                { key: 'managerScore', label: 'Manager Score' },
                 { key: 'maxDd', label: 'Worst Fall' },
                 { key: 'expenseRatio', label: 'Exp. Ratio' },
                 { key: 'morningstar', label: 'Morningstar Rating' },
                 { key: 'aum', label: 'AUM' },
                 { key: 'fundManager', label: 'Fund Manager' },
-                { key: 'roe', label: 'ROE' },
-                { key: 'divYield', label: 'Div. Yield' },
-                { key: 'consistency', label: 'Consistency' },
                 { key: 'ulcer', label: 'Ulcer' },
                 { key: 'sortino', label: 'Sortino' },
                 { key: 'sharpe', label: 'Sharpe' }
@@ -2031,7 +2015,7 @@
             const presets = [
                 { id: 'allRounders', label: '★ All-Rounders', tip: 'Strong on both Return Score (70+) and Safety Score (70+).' },
                 { id: 'defensive', label: 'Calm & Defensive', tip: 'Safety Score 75+ — historically smaller falls and calmer recoveries.' },
-                { id: 'veteran', label: 'Veteran-Led', tip: 'FM Reliability 75+ — same fund manager running the fund for 5+ years.' }
+                { id: 'veteran', label: 'Veteran-Led', tip: 'Manager Score 75+ — same fund manager running the fund for 5+ years.' }
             ];
             const hasAny = getActiveFilterCount() > 0;
             wrap.innerHTML = presets.map(p => {
@@ -2153,7 +2137,7 @@
                         </div>
                         <div class="flex flex-col gap-1">
                             <div class="flex items-center gap-1">
-                                <label class="text-[11px] font-bold text-emerald-900 dark:text-emerald-200">★ FM Reliability</label>
+                                <label class="text-[11px] font-bold text-emerald-900 dark:text-emerald-200">★ Manager Score</label>
                                 ${mkInfo('Scores the fund out of 100 based on how long the current fund manager has run this scheme.')}
                             </div>
                             <select id="filter-min-fm-score" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-300/70 dark:border-emerald-700/60 text-zinc-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
