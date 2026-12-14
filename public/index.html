@@ -418,9 +418,33 @@
                     <p id="history-scope-note" class="text-xs text-zinc-500 dark:text-zinc-400"></p>
 
                     <!-- Dynamic Tab Toolbars -->
-                    <div id="tools-performance" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <p id="stat-date-range" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900/70 px-3 py-1.5 rounded-lg inline-flex w-fit tabular-nums">-</p>
-                        <div id="period-selectors" class="flex flex-wrap gap-1.5 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5"></div>
+                    <div id="tools-performance" class="flex flex-col gap-2.5">
+                        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <p id="stat-date-range" class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900/70 px-3 py-1.5 rounded-lg inline-flex w-fit tabular-nums">-</p>
+                                <label id="mgr-markers-toggle-wrap" class="hidden inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-zinc-600 dark:text-zinc-300 bg-white dark:bg-zinc-900 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-white/10 select-none">
+                                    <input type="checkbox" id="mgr-markers-toggle" checked onchange="toggleManagerMarkers(this.checked)" class="w-3.5 h-3.5 rounded accent-emerald-500 cursor-pointer">
+                                    <span>Manager Markers</span>
+                                </label>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div id="period-selectors" class="flex flex-wrap gap-1.5 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5"></div>
+                                <div class="inline-flex items-center gap-1 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5">
+                                    <button id="btn-pt-manager" type="button" onclick="applyPt('MANAGER')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700">Current Manager</button>
+                                    <span class="info-tooltip inline-flex items-center px-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="Starts performance from when the longest-serving current fund manager took charge (or the latest of those join dates when comparing multiple funds). Note: some funds have separate co-managers for Debt, Gold, or Overseas — check the full Managers list in the Scorecard below.">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    </span>
+                                    <button id="btn-pt-custom" type="button" onclick="applyPt('CUSTOM')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700">Custom</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Custom Date Range Bar (shown only when Custom is active) -->
+                        <div id="custom-date-bar" class="hidden flex-wrap items-center gap-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-white/10 rounded-xl px-3.5 py-2 w-fit">
+                            <span class="text-xs font-semibold text-zinc-500">Custom Period:</span>
+                            <input type="date" id="custom-start-date" onchange="onCustomDateChange()" class="px-2.5 py-1 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-white/10 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/50 tabular-nums">
+                            <span class="text-xs text-zinc-400">to</span>
+                            <input type="date" id="custom-end-date" onchange="onCustomDateChange()" class="px-2.5 py-1 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-white/10 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/50 tabular-nums">
+                        </div>
                     </div>
 
                     <div id="tools-portfolio" class="hidden"><p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Expense ratio, AUM, fund manager tenure, stock holdings, market cap split, sectors, and stock overlap</p></div>
@@ -456,6 +480,7 @@
                     <div id="stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 p-5 sm:p-7 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/30 dark:bg-zinc-950/30"></div>
                     <div id="overview-scores-strip" class="hidden px-5 sm:px-7 py-5 border-b border-zinc-200 dark:border-white/5 bg-white dark:bg-[#111113]"></div>
                     <div class="flex-grow p-5 sm:p-7 w-full flex flex-col">
+                        <div id="manager-tenure-strip" class="hidden mb-5"></div>
                         <div class="relative w-full h-[390px]">
                             <canvas id="equityChart"></canvas>
                         </div>
@@ -938,6 +963,8 @@
         let globalData = null;
         let latestPtDataCache = null;
         let tab = 'performance', ptP = 'MAX', rollP = 3, ddP = 'MAX';
+        let ptCustomStart = '', ptCustomEnd = '';
+        let showManagerMarkers = true;
         let sipAmount = 10000;
         let sipStepUpPct = 0;
         let sipLumpsum = 0;
@@ -2491,13 +2518,67 @@
         };
         const trRow = cells => `<tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors border-b border-zinc-100 dark:border-white/5 last:border-0">${cells.map((c, i) => `<td class="px-5 py-3.5 ${i > 0 ? 'text-right' : ''}">${c}</td>`).join('')}</tr>`;
 
-        function drawLineChart(ctxId, inst, labels, ds, yLab, tooltipCb, log = false) {
+        function drawLineChart(ctxId, inst, labels, ds, yLab, tooltipCb, log = false, vMarkers = []) {
             if (inst) inst.destroy();
             const dark = isDarkMode(), tc = dark ? '#a1a1aa' : '#71717a', gc = dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
             const ctxEl = gid(ctxId); if (!ctxEl) return null;
+
+            const verticalMarkerPlugin = {
+                id: 'fundpulseVerticalMarkers',
+                afterDatasetsDraw(chart) {
+                    if (!vMarkers || !vMarkers.length) return;
+                    const { ctx, chartArea, scales } = chart;
+                    if (!chartArea || !scales?.x) return;
+                    ctx.save();
+                    const placedXs = [];
+                    vMarkers.forEach(m => {
+                        if (m.idx === null || m.idx === undefined || m.idx < 0 || m.idx >= labels.length) return;
+                        const x = scales.x.getPixelForValue(m.idx);
+                        if (!Number.isFinite(x) || x < chartArea.left || x > chartArea.right) return;
+                        // Dashed vertical line
+                        ctx.beginPath();
+                        ctx.setLineDash([4, 4]);
+                        ctx.lineWidth = 1.4;
+                        ctx.strokeStyle = m.color || '#10b981';
+                        ctx.globalAlpha = 0.72;
+                        ctx.moveTo(x, chartArea.top);
+                        ctx.lineTo(x, chartArea.bottom);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                        ctx.globalAlpha = 1;
+
+                        // Compact pill badge near top (stagger vertically if overlapping nearby marker)
+                        ctx.font = '600 10px Inter, -apple-system, sans-serif';
+                        const padX = 6, boxH = 18;
+                        const txtW = ctx.measureText(m.label).width;
+                        const boxW = txtW + padX * 2;
+                        let bx = Math.min(Math.max(chartArea.left + 4, x - boxW / 2), chartArea.right - boxW - 4);
+                        let row = 0;
+                        while (placedXs.some(p => p.row === row && !(bx + boxW + 4 < p.x1 || bx > p.x2 + 4))) row++;
+                        const by = chartArea.top + 6 + row * (boxH + 4);
+                        placedXs.push({ row, x1: bx, x2: bx + boxW });
+
+                        ctx.fillStyle = dark ? 'rgba(24,24,27,0.92)' : 'rgba(255,255,255,0.94)';
+                        ctx.strokeStyle = m.color || '#10b981';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        if (ctx.roundRect) ctx.roundRect(bx, by, boxW, boxH, 5);
+                        else ctx.rect(bx, by, boxW, boxH);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = dark ? '#f4f4f5' : '#18181b';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(m.label, bx + padX, by + boxH / 2 + 0.5);
+                    });
+                    ctx.restore();
+                }
+            };
+
             return new Chart(ctxEl.getContext('2d'), {
                 type: 'line',
                 data: { labels, datasets: ds },
+                plugins: vMarkers && vMarkers.length ? [verticalMarkerPlugin] : [],
                 options: {
                     animation: false, responsive: true, maintainAspectRatio: false,
                     interaction: { mode: 'index', intersect: false },
@@ -3721,17 +3802,140 @@
             }).join('');
         }
 
-        function applyPt(p = ptP) {
+        function getLongestManagerInfo(isin) {
+            const p = portfolioCache.get(isin);
+            const details = (p?.managerDetails || []).filter(m => m?.name && m?.since && /^\d{4}-\d{2}-\d{2}/.test(m.since));
+            if (!details.length) return null;
+            const sorted = [...details].sort((a, b) => a.since.localeCompare(b.since));
+            const top = sorted[0];
+            const [y, m, d] = top.since.slice(0, 10).split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            if (Number.isNaN(dateObj.getTime())) return null;
+            return { name: top.name, since: top.since.slice(0, 10), dateObj };
+        }
+
+        function toIsoDate(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function toggleManagerMarkers(checked) {
+            showManagerMarkers = !!checked;
+            applyPt(ptP);
+        }
+
+        function onCustomDateChange() {
+            const sVal = gid('custom-start-date')?.value || '';
+            const eVal = gid('custom-end-date')?.value || '';
+            if (sVal && eVal && sVal < eVal) {
+                ptCustomStart = sVal;
+                ptCustomEnd = eVal;
+                applyPt('CUSTOM');
+            }
+        }
+
+        async function applyPt(p = ptP) {
             if (!historySeries.length) return;
             ptP = p;
+
+            // Ensure portfolios are loaded for selected funds so manager join dates are immediately ready
+            const missingPf = selected.filter(s => !portfolioCache.has(s.isin));
+            if (missingPf.length) {
+                await Promise.all(missingPf.map(s => loadPortfolio(s.isin)));
+            }
+
             const earliest = new Date(Math.max(...selected.map(s => s.dataParsed[0].dateObj.getTime())));
             const latest = new Date(Math.min(...historySeries.map(s => s.dataParsed.at(-1).dateObj.getTime())));
-            if (ptP !== 'MAX' && (!PT_P.some(period => period.id === ptP) || getStart(latest, ptP) < earliest)) ptP = 'MAX';
+
+            // Gather longest-tenured current manager for each selected fund
+            const mgrInfos = selected.map(s => ({ fund: s, mgr: getLongestManagerInfo(s.isin) }));
+            const validMgrs = mgrInfos.filter(x => x.mgr !== null);
+            const hasMgrData = validMgrs.length > 0;
+
+            if (ptP === 'MANAGER' && !hasMgrData) ptP = 'MAX';
+            if (ptP !== 'MAX' && ptP !== 'MANAGER' && ptP !== 'CUSTOM' && (!PT_P.some(period => period.id === ptP) || getStart(latest, ptP) < earliest)) {
+                ptP = 'MAX';
+            }
+
             renderPeriodButtons('period-selectors', PT_P, ptP, 'applyPt', { dObjs: [earliest, latest], yrs: (latest - earliest) / 31557600000 });
+
+            // Style Current Manager & Custom buttons
+            const btnMgr = gid('btn-pt-manager');
+            const btnCust = gid('btn-pt-custom');
+            const activePillCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset bg-emerald-600 text-white ring-emerald-600 shadow-sm';
+            const idlePillCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700';
+            const disPillCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset opacity-30 cursor-not-allowed ring-zinc-200 dark:ring-white/5 text-zinc-400 bg-transparent';
+            if (btnMgr) {
+                btnMgr.disabled = !hasMgrData;
+                btnMgr.className = !hasMgrData ? disPillCls : (ptP === 'MANAGER' ? activePillCls : idlePillCls);
+            }
+            if (btnCust) {
+                btnCust.className = ptP === 'CUSTOM' ? activePillCls : idlePillCls;
+            }
+
+            // Custom Date Range bar visibility & defaults
+            const custBar = gid('custom-date-bar');
+            const startInp = gid('custom-start-date');
+            const endInp = gid('custom-end-date');
+            if (custBar && startInp && endInp) {
+                const minIso = toIsoDate(earliest);
+                const maxIso = toIsoDate(latest);
+                startInp.min = minIso; startInp.max = maxIso;
+                endInp.min = minIso; endInp.max = maxIso;
+                if (ptP === 'CUSTOM') {
+                    if (!ptCustomStart || ptCustomStart < minIso || ptCustomStart >= maxIso) {
+                        const defStart = getStart(latest, '3Y');
+                        ptCustomStart = toIsoDate(defStart < earliest ? earliest : defStart);
+                    }
+                    if (!ptCustomEnd || ptCustomEnd > maxIso || ptCustomEnd <= ptCustomStart) {
+                        ptCustomEnd = maxIso;
+                    }
+                    startInp.value = ptCustomStart;
+                    endInp.value = ptCustomEnd;
+                    custBar.classList.remove('hidden');
+                    custBar.classList.add('flex');
+                } else {
+                    custBar.classList.add('hidden');
+                    custBar.classList.remove('flex');
+                }
+            }
+
+            // Compute start (ts) and end (te) timestamps
+            let ts = earliest;
+            let te = latest;
+            let mgrRangeNote = '';
+            if (ptP === 'MANAGER' && validMgrs.length) {
+                // Start from the latest of the longest-tenured current managers' join dates for fair multi-fund comparison
+                const maxJoinMs = Math.max(...validMgrs.map(x => x.mgr.dateObj.getTime()));
+                const joinDate = new Date(maxJoinMs);
+                ts = joinDate > earliest ? joinDate : earliest;
+                if (ts >= latest) ts = earliest;
+                if (selected.length === 1) {
+                    const m = validMgrs[0].mgr;
+                    const joinLbl = m.dateObj.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+                    mgrRangeNote = joinDate < earliest
+                        ? `Current manager ${m.name} since ${joinLbl} (NAV from ${earliest.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })})`
+                        : `Under ${m.name} since ${joinLbl}`;
+                } else {
+                    mgrRangeNote = `Common tenure window since ${ts.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}`;
+                }
+            } else if (ptP === 'CUSTOM' && ptCustomStart && ptCustomEnd) {
+                const [sy, sm, sd] = ptCustomStart.split('-').map(Number);
+                const [ey, em, ed] = ptCustomEnd.split('-').map(Number);
+                const cs = new Date(sy, sm - 1, sd);
+                const ce = new Date(ey, em - 1, ed);
+                ts = cs < earliest ? earliest : cs;
+                te = ce > latest ? latest : ce;
+                if (ts >= te) { ts = earliest; te = latest; }
+            } else if (ptP !== 'MAX') {
+                ts = getStart(latest, ptP);
+            }
+
             expData.ov = [];
-            const ts = ptP === 'MAX' ? earliest : getStart(latest, ptP);
             const series = historySeries.map(s => {
-                const pts = s.dataParsed.filter(d => d.dateObj >= ts && d.dateObj <= latest);
+                const pts = s.dataParsed.filter(d => d.dateObj >= ts && d.dateObj <= te);
                 return { ...s, dObjs: pts.map(d => d.dateObj), pNavs: pts.map(d => d.nav) };
             }).filter(s => s.pNavs.length > 1);
             if (!series.length) return;
@@ -3740,7 +3944,8 @@
             const dObjs = times.map(t => new Date(t));
             latestPtDataCache = { dObjs, labs: dObjs.map(d => d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })), series };
 
-            gid('stat-date-range').innerText = `${dObjs[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} → ${dObjs.at(-1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}`;
+            const rangeStr = `${dObjs[0].toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })} → ${dObjs.at(-1).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`;
+            gid('stat-date-range').innerText = mgrRangeNote ? `${mgrRangeNote} · ${rangeStr}` : rangeStr;
 
             gid('stats-grid').innerHTML = series.map(s => {
                 const c = getCAGR(s.pNavs[0], s.pNavs.at(-1), s.dObjs[0], s.dObjs.at(-1));
@@ -3753,6 +3958,72 @@
                     <span class="text-xs text-zinc-400 mt-1.5 tabular-nums">${s.dObjs[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} – ${s.dObjs.at(-1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
                 </div>`;
             }).join('');
+
+            // Build vertical manager join markers inside the plotted window
+            const markersInRange = [];
+            validMgrs.forEach(({ fund, mgr }) => {
+                const jMs = mgr.dateObj.getTime();
+                if (jMs > times[0] + 15 * 86400000 && jMs < times.at(-1) - 5 * 86400000) {
+                    const idx = times.findIndex(t => t >= jMs);
+                    if (idx > 0) {
+                        const shortMgr = mgr.name.split(/\s+/).slice(0, 2).join(' ');
+                        const mDate = mgr.dateObj.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
+                        const lbl = selected.length > 1 ? `${shortMgr} (${mDate})` : `${mgr.name} joined · ${mDate}`;
+                        markersInRange.push({ idx, label: lbl, color: fund.color || '#10b981' });
+                    }
+                }
+            });
+            const mkWrap = gid('mgr-markers-toggle-wrap');
+            if (mkWrap) {
+                mkWrap.classList.toggle('hidden', markersInRange.length === 0);
+                mkWrap.classList.toggle('inline-flex', markersInRange.length > 0);
+            }
+
+            // Single-fund Before vs. Under Current Manager split strip (when manager joined after earliest NAV by 30+ days)
+            const tenureStrip = gid('manager-tenure-strip');
+            if (tenureStrip) {
+                if (selected.length === 1 && validMgrs.length === 1) {
+                    const { fund, mgr } = validMgrs[0];
+                    const fullPts = fund.dataParsed;
+                    const jMs = mgr.dateObj.getTime();
+                    if (jMs > fullPts[0].dateObj.getTime() + 30 * 86400000 && jMs < fullPts.at(-1).dateObj.getTime() - 10 * 86400000) {
+                        const splitIdx = fullPts.findIndex(pt => pt.dateObj.getTime() >= jMs);
+                        if (splitIdx > 1 && splitIdx < fullPts.length - 1) {
+                            const beforeRet = getCAGR(fullPts[0].nav, fullPts[splitIdx].nav, fullPts[0].dateObj, fullPts[splitIdx].dateObj);
+                            const beforeNum = getCAGR(fullPts[0].nav, fullPts[splitIdx].nav, fullPts[0].dateObj, fullPts[splitIdx].dateObj, true);
+                            const underRet = getCAGR(fullPts[splitIdx].nav, fullPts.at(-1).nav, fullPts[splitIdx].dateObj, fullPts.at(-1).dateObj);
+                            const underNum = getCAGR(fullPts[splitIdx].nav, fullPts.at(-1).nav, fullPts[splitIdx].dateObj, fullPts.at(-1).dateObj, true);
+                            const underYrs = (fullPts.at(-1).dateObj - fullPts[splitIdx].dateObj) / 31557600000;
+                            const fmtMY = dt => dt.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+                            tenureStrip.innerHTML = `
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div class="rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-white/10 px-4 py-3 flex items-center justify-between gap-3">
+                                        <div>
+                                            <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Before Current Manager</div>
+                                            <div class="text-xs text-zinc-400 mt-0.5 tabular-nums">${fmtMY(fullPts[0].dateObj)} – ${fmtMY(fullPts[splitIdx].dateObj)}</div>
+                                        </div>
+                                        <span class="text-base font-extrabold tabular-nums ${beforeNum >= 0 ? 'text-zinc-800 dark:text-zinc-200' : 'text-rose-600 dark:text-rose-400'}">${beforeRet}</span>
+                                    </div>
+                                    <div class="rounded-xl bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08] border border-emerald-500/25 px-4 py-3 flex items-center justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">Under ${mgr.name}</div>
+                                            <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">${fmtMY(fullPts[splitIdx].dateObj)} – Present${underYrs < 1 ? ' · <1Y tenure' : ''}</div>
+                                        </div>
+                                        <span class="text-base font-extrabold tabular-nums shrink-0 ${underNum >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${underRet}</span>
+                                    </div>
+                                </div>
+                            `;
+                            tenureStrip.classList.remove('hidden');
+                        } else {
+                            tenureStrip.classList.add('hidden');
+                        }
+                    } else {
+                        tenureStrip.classList.add('hidden');
+                    }
+                } else {
+                    tenureStrip.classList.add('hidden');
+                }
+            }
 
             const ds = series.map((s, i) => {
                 let j = 0;
@@ -3775,7 +4046,7 @@
                 }
                 return `${getShortName(ctx.dataset.label)}: ₹${val.toFixed(2)} (${str})`;
             };
-            cPt = drawLineChart('equityChart', cPt, latestPtDataCache.labs, ds, 'Value of ₹100 Invested (Log)', tooltipCb, true);
+            cPt = drawLineChart('equityChart', cPt, latestPtDataCache.labs, ds, 'Value of ₹100 Invested (Log)', tooltipCb, true, showManagerMarkers ? markersInRange : []);
             renderSip(latestPtDataCache);
         }
 
