@@ -4,6 +4,7 @@ Disallow: /ideas.html
 Disallow: /themes.html
 Disallow: /midnight-preview.html
 Disallow: /design-studio.html
+Disallow: /font-preview.html
 Disallow: /data/ideas.json
 
 Sitemap: https://brucebmwayne1-sketch.github.io/mf-analyzer/sitemap.xml
