@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Midnight Ink Preview — FundPulse by Alex &amp; Allen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141D30'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    /* ============================================================
+       MIDNIGHT INK — REFINED NAVY & SKY (NON-SLOP DARK SYSTEM)
+       + SOFT DAYLIGHT COMPANION + INSTANT CURRENT-STYLE COMPARE
+       ============================================================ */
+
+    [data-mode="midnight"] {
+      --font-ui: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --bg: #0C1220;
+      --bg-subtle: #101829;
+      --surface: #141E32;
+      --surface-raised: #1B2740;
+      --border: #22314F;
+      --border-strong: #2F436B;
+
+      --ink: #EEF3FA;
+      --ink-secondary: #A9B9D4;
+      --ink-muted: #7285A8;
+
+      /* Calm separation: Sky Blue = controls/brand, Seafoam Teal = returns/scores */
+      --accent: #38BDF8;
+      --accent-hover: #0EA5E9;
+      --accent-soft: rgba(56, 189, 248, 0.13);
+      --accent-ink: #7DD3FC;
+      --accent-on: #091322;
+
+      --gain: #2DD4BF;
+      --gain-soft: rgba(45, 212, 191, 0.13);
+      --caution: #F5B942;
+      --caution-soft: rgba(245, 185, 66, 0.14);
+      --loss: #F47286;
+      --loss-soft: rgba(244, 114, 134, 0.14);
+
+      --chart-a: #38BDF8;
+      --chart-a-fill: rgba(56, 189, 248, 0.18);
+      --chart-b: #94A3B8;
+      --chart-grid: #1D2B45;
+      --logo-bg: #1B2740;
+      --logo-ring: #2F436B;
+      --logo-stroke: #38BDF8;
+    }
+
+    /* Softened Daylight Companion (NOT blinding white — calm slate-mist!) */
+    [data-mode="softlight"] {
+      --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --bg: #EBF0F6;
+      --bg-subtle: #E3EAF2;
+      --surface: #F7F9FC;
+      --surface-raised: #FFFFFF;
+      --border: #D4DEE9;
+      --border-strong: #B8C7D9;
+
+      --ink: #122033;
+      --ink-secondary: #43566E;
+      --ink-muted: #677A92;
+
+      --accent: #1D4ED8;
+      --accent-hover: #1E40AF;
+      --accent-soft: rgba(29, 78, 216, 0.10);
+      --accent-ink: #1E40AF;
+      --accent-on: #FFFFFF;
+
+      --gain: #0F766E;
+      --gain-soft: rgba(15, 118, 110, 0.12);
+      --caution: #B45309;
+      --caution-soft: rgba(180, 83, 9, 0.12);
+      --loss: #BE123C;
+      --loss-soft: rgba(190, 18, 60, 0.11);
+
+      --chart-a: #1D4ED8;
+      --chart-a-fill: rgba(29, 78, 216, 0.14);
+      --chart-b: #64748B;
+      --chart-grid: #DCE4EE;
+      --logo-bg: #1D4ED8;
+      --logo-ring: #1D4ED8;
+      --logo-stroke: #FFFFFF;
+    }
+
+    /* Current Live Style (Black & Neon Green) — for 1-click A/B feel comparison */
+    [data-mode="current"] {
+      --font-ui: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --bg: #09090B;
+      --bg-subtle: #0D0D10;
+      --surface: #121214;
+      --surface-raised: #1A1A1E;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.18);
+
+      --ink: #FAFAFA;
+      --ink-secondary: #A1A1AA;
+      --ink-muted: #71717A;
+
+      --accent: #10B981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-ink: #34D399;
+      --accent-on: #FFFFFF;
+
+      --gain: #34D399;
+      --gain-soft: rgba(16, 185, 129, 0.15);
+      --caution: #FBBF24;
+      --caution-soft: rgba(251, 191, 36, 0.14);
+      --loss: #FB7185;
+      --loss-soft: rgba(251, 113, 133, 0.14);
+
+      --chart-a: #10B981;
+      --chart-a-fill: rgba(16, 185, 129, 0.18);
+      --chart-b: #3B82F6;
+      --chart-grid: rgba(255, 255, 255, 0.06);
+      --logo-bg: #FFFFFF;
+      --logo-ring: #FFFFFF;
+      --logo-stroke: #09090B;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* ---- Top A/B Compare Ribbon ---- */
+    .ab-ribbon {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: #070B14;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      padding: 10px 20px;
+      color: #E2E8F0;
+    }
+    .ab-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ab-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .ab-tag {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7DD3FC;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #CBD5E1;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .mode-btn:hover { color: #FFFFFF; }
+    .mode-btn.active { background: #FFFFFF; color: #0C1220; }
+    .dot-sw { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .ab-links { display: flex; gap: 14px; font-size: 12px; font-weight: 600; }
+    .ab-links a { color: #94A3B8; text-decoration: none; }
+    .ab-links a:hover { color: #FFFFFF; }
+
+    /* ---- Product Header ---- */
+    .fp-header {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 24px;
+    }
+    .fp-header-in {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+    }
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--logo-bg);
+      border: 1px solid var(--logo-ring);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-main { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12.5px; font-weight: 600; color: var(--accent-ink); margin-left: 6px; }
+    .brand-meta { font-size: 11px; color: var(--ink-muted); margin-top: 1px; }
+
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 3px;
+    }
+    .nav-tab {
+      padding: 7px 15px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tab.active {
+      background: var(--surface-raised);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+    }
+    .hdr-right { display: flex; align-items: center; gap: 9px; }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--border-strong); }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-on);
+      font-weight: 700;
+    }
+    .btn-accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    /* ---- Workspace Container ---- */
+    .main {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+    .view { display: none; flex-direction: column; gap: 24px; }
+    .view.active { display: flex; }
+
+    /* Surfaces */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .panel-tight { padding: 18px 20px; }
+    .inset {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    /* ---- VIEW 1: HOME ---- */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 32px;
+      align-items: center;
+      padding: 34px 36px;
+    }
+    .hero h1 {
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      max-width: 16ch;
+    }
+    .hero p {
+      margin-top: 13px;
+      font-size: 15.5px;
+      color: var(--ink-secondary);
+      max-width: 48ch;
+    }
+    .search-bar {
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px 15px;
+      max-width: 510px;
+    }
+    .search-bar input {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      width: 100%;
+      font-family: inherit;
+      font-size: 14.5px;
+      outline: none;
+    }
+    .search-bar input::placeholder { color: var(--ink-muted); }
+
+    .score-card-list { display: flex; flex-direction: column; gap: 14px; }
+    .sc-item { display: flex; flex-direction: column; gap: 6px; }
+    .sc-top { display: flex; justify-content: space-between; font-size: 13px; }
+    .sc-top strong { font-weight: 700; }
+    .sc-top span { color: var(--ink-muted); }
+    .bar-bg { height: 6px; border-radius: 99px; background: var(--surface-raised); overflow: hidden; }
+    .bar-fg { height: 100%; border-radius: 99px; background: var(--accent); }
+    .bar-fg.teal { background: var(--gain); }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .cat-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .cat-tile:hover {
+      border-color: var(--accent);
+      background: var(--surface-raised);
+    }
+    .cat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .cat-name { font-size: 15px; font-weight: 700; }
+    .cat-cnt { font-size: 12px; color: var(--ink-muted); }
+    .cat-stat { margin-top: 14px; display: flex; align-items: baseline; justify-content: space-between; }
+    .cat-val { font-size: 24px; font-weight: 700; color: var(--gain); letter-spacing: -0.02em; }
+    .cat-lbl { font-size: 12px; color: var(--ink-muted); }
+    .cat-beat { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--ink-secondary); display: flex; justify-content: space-between; }
+
+    /* ---- VIEW 2: SCREENER ---- */
+    .screener-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pill-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    table.fp-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.fp-tbl th {
+      padding: 13px 16px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    table.fp-tbl th:first-child { text-align: left; padding-left: 20px; }
+    table.fp-tbl td {
+      padding: 14px 16px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table.fp-tbl tr:last-child td { border-bottom: none; }
+    table.fp-tbl td:first-child { text-align: left; padding-left: 20px; }
+    table.fp-tbl tbody tr { cursor: pointer; }
+    table.fp-tbl tbody tr:hover { background: var(--surface-raised); }
+    .f-name { font-weight: 700; font-size: 14.5px; color: var(--ink); }
+    .f-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+    .ret-pos { color: var(--gain); font-weight: 700; }
+    .rank-sub { display: block; font-size: 11px; color: var(--ink-muted); }
+    .sc-badge {
+      display: inline-flex;
+      min-width: 36px;
+      justify-content: center;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .sc-hi { background: var(--gain-soft); color: var(--gain); }
+    .sc-md { background: var(--caution-soft); color: var(--caution); }
+    .sc-lo { background: var(--loss-soft); color: var(--loss); }
+
+    /* ---- VIEW 3: DEEP ANALYZER ---- */
+    .subtab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .subtabs {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .subtab {
+      padding: 6px 13px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .subtab.active {
+      background: var(--surface-raised);
+      color: var(--ink);
+    }
+    .compare-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .fund-stat-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--chart-a);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .fund-stat-card.second { border-top-color: var(--chart-b); }
+    .fsc-title { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+    .reg-tag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--caution-soft); color: var(--caution); }
+    .fsc-cagr { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; margin-top: 4px; color: var(--ink); }
+    .fsc-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+    .rings { display: flex; gap: 12px; align-items: center; }
+    .ring-box { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--ink-secondary); }
+
+    .chart-sip-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 0.75fr;
+      gap: 22px;
+      margin-top: 22px;
+      align-items: start;
+    }
+
+    /* ---- VIEW 4: DISCOVER ---- */
+    .disc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .disc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .disc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    /* ---- VIEW 5: PORTFOLIO X-RAY ---- */
+    .kpi-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .kpi-lbl { font-size: 12.5px; color: var(--ink-muted); font-weight: 600; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; }
+    .kpi-note { font-size: 12px; color: var(--ink-secondary); margin-top: 4px; }
+
+    .xray-2col {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .hero, .compare-cards, .chart-sip-grid, .disc-grid, .xray-2col { grid-template-columns: 1fr; }
+      .cat-grid, .kpi-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- A/B Comparison Control Bar -->
+  <div class="ab-ribbon">
+    <div class="ab-inner">
+      <div class="ab-label">
+        <span class="ab-tag">Midnight Ink Deep Preview</span>
+        <span>Switch style instantly to compare feel on all 5 screens</span>
+      </div>
+      <div class="mode-switch" role="tablist">
+        <button class="mode-btn active" data-m="midnight" onclick="setMode('midnight')">
+          <span class="dot-sw" style="background:#38BDF8"></span>Midnight Ink (Proposed Dark)
+        </button>
+        <button class="mode-btn" data-m="softlight" onclick="setMode('softlight')">
+          <span class="dot-sw" style="background:#1D4ED8"></span>Soft Daylight (Companion Light)
+        </button>
+        <button class="mode-btn" data-m="current" onclick="setMode('current')">
+          <span class="dot-sw" style="background:#10B981"></span>Current Live (Black &amp; Green)
+        </button>
+      </div>
+      <div class="ab-links">
+        <a href="themes.html">All 3 themes</a>
+        <a href="index.html">Live app ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulated FundPulse Header -->
+  <header class="fp-header">
+    <div class="fp-header-in">
+      <div class="brand" onclick="showView('home')">
+        <div class="logo-mark">
+          <svg width="18" height="18" fill="none" stroke="var(--logo-stroke)" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 12h4l3-7 4 14 3-7h4"/>
+          </svg>
+        </div>
+        <div>
+          <div><span class="brand-main">FundPulse</span><span class="brand-sub">by Alex &amp; Allen</span></div>
+          <div class="brand-meta">1,766 Direct Growth Funds, updated daily</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Preview screens">
+        <button class="nav-tab" data-v="home" onclick="showView('home')">Home</button>
+        <button class="nav-tab" data-v="screener" onclick="showView('screener')">Screener</button>
+        <button class="nav-tab active" data-v="analyzer" onclick="showView('analyzer')">Deep Analyzer</button>
+        <button class="nav-tab" data-v="discover" onclick="showView('discover')">Discover</button>
+        <button class="nav-tab" data-v="xray" onclick="showView('xray')">Portfolio X-Ray</button>
+      </nav>
+
+      <div class="hdr-right">
+        <button class="btn">★ Watchlist</button>
+        <button class="btn btn-accent" onclick="showView('analyzer')">Compare</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ===================== 1. HOME ===================== -->
+    <section id="view-home" class="view">
+      <div class="panel hero">
+        <div>
+          <h1>Mutual funds, scored on what actually matters.</h1>
+          <p>Skip the 1-year return trap. Compare consistency, crash safety, and manager tenure across 1,766 Indian mutual funds — free and ad-free.</p>
+          <div class="search-bar">
+            <svg width="18" height="18" fill="none" stroke="var(--ink-muted)" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" placeholder="Search any fund (Parag Parikh, HDFC Mid Cap, SBI Contra)..." />
+          </div>
+        </div>
+
+        <div class="inset">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;">
+            <strong style="font-size:14px;">FundPulse Scores (out of 100)</strong>
+            <span style="font-size:12px;color:var(--accent-ink);font-weight:600;">How we score</span>
+          </div>
+          <div class="score-card-list">
+            <div class="sc-item">
+              <div class="sc-top"><strong>Return score</strong><span>Rolling returns &amp; beating the index</span></div>
+              <div class="bar-bg"><div class="bar-fg" style="width:86%"></div></div>
+            </div>
+            <div class="sc-item">
+              <div class="sc-top"><strong>Safety score</strong><span>Smaller crash falls &amp; faster recovery</span></div>
+              <div class="bar-bg"><div class="bar-fg teal" style="width:93%"></div></div>
+            </div>
+            <div class="sc-item">
+              <div class="sc-top"><strong>Manager score</strong><span>Current fund manager track record</span></div>
+              <div class="bar-bg"><div class="bar-fg" style="width:79%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;">
+          <h2 style="font-size:20px;font-weight:700;letter-spacing:-0.02em;">Browse by category</h2>
+          <span style="font-size:13px;color:var(--ink-muted);">Click any category to open Screener</span>
+        </div>
+        <div class="cat-grid num">
+          <div class="cat-tile" onclick="showView('screener')">
+            <div class="cat-head"><span class="cat-name">Flexi Cap</span><span class="cat-cnt">46 funds</span></div>
+            <div class="cat-stat"><div><div class="cat-val">14.8%</div><div class="cat-lbl">5Y average</div></div><div style="text-align:right"><div style="font-weight:700;font-size:14px;">13.4%</div><div class="cat-lbl">3Y average</div></div></div>
+            <div class="cat-beat"><span>Beat Nifty 500 (5Y)</span><strong style="color:var(--gain)">78%</strong></div>
+          </div>
+          <div class="cat-tile" onclick="showView('screener')">
+            <div class="cat-head"><span class="cat-name">Mid Cap</span><span class="cat-cnt">33 funds</span></div>
+            <div class="cat-stat"><div><div class="cat-val">21.2%</div><div class="cat-lbl">5Y average</div></div><div style="text-align:right"><div style="font-weight:700;font-size:14px;">18.9%</div><div class="cat-lbl">3Y average</div></div></div>
+            <div class="cat-beat"><span>Beat Midcap 150 (5Y)</span><strong style="color:var(--gain)">56%</strong></div>
+          </div>
+          <div class="cat-tile" onclick="showView('screener')">
+            <div class="cat-head"><span class="cat-name">Small Cap</span><span class="cat-cnt">32 funds</span></div>
+            <div class="cat-stat"><div><div class="cat-val">23.6%</div><div class="cat-lbl">5Y average</div></div><div style="text-align:right"><div style="font-weight:700;font-size:14px;">17.1%</div><div class="cat-lbl">3Y average</div></div></div>
+            <div class="cat-beat"><span>Beat Smallcap 250 (5Y)</span><strong style="color:var(--gain)">64%</strong></div>
+          </div>
+          <div class="cat-tile" onclick="showView('screener')">
+            <div class="cat-head"><span class="cat-name">Large Cap</span><span class="cat-cnt">33 funds</span></div>
+            <div class="cat-stat"><div><div class="cat-val">13.1%</div><div class="cat-lbl">5Y average</div></div><div style="text-align:right"><div style="font-weight:700;font-size:14px;">11.8%</div><div class="cat-lbl">3Y average</div></div></div>
+            <div class="cat-beat"><span>Beat Nifty 50 (5Y)</span><strong style="color:var(--caution)">48%</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 2. SCREENER ===================== -->
+    <section id="view-screener" class="view">
+      <div class="screener-top">
+        <div>
+          <h2 style="font-size:24px;font-weight:700;letter-spacing:-0.02em;">Flexi Cap Funds</h2>
+          <p style="font-size:13.5px;color:var(--ink-muted);margin-top:2px;">46 Direct Plan Growth funds — 21 of 27 beat Nifty 500 over 5 years</p>
+        </div>
+        <div class="pill-row">
+          <button class="pill active">All-Rounders</button>
+          <button class="pill">Calm &amp; Defensive</button>
+          <button class="pill">Veteran Led</button>
+          <button class="btn">Filters</button>
+        </div>
+      </div>
+
+      <div class="panel" style="padding:0;overflow:hidden;">
+        <table class="fp-tbl num">
+          <thead>
+            <tr>
+              <th>Fund name</th>
+              <th>1Y</th>
+              <th>3Y</th>
+              <th>5Y</th>
+              <th>Return score</th>
+              <th>Safety score</th>
+              <th>Manager</th>
+              <th>Worst fall</th>
+              <th>Expense ratio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr onclick="showView('analyzer')">
+              <td><div class="f-name">HDFC Flexi Cap Fund</div><div class="f-sub">AUM ₹1.11L Cr, launched Dec 1994</div></td>
+              <td><span class="ret-pos">9.37%</span><span class="rank-sub">21/42</span></td>
+              <td><span class="ret-pos">15.95%</span><span class="rank-sub">6/37</span></td>
+              <td><span class="ret-pos">18.44%</span><span class="rank-sub">1/27</span></td>
+              <td><span class="sc-badge sc-hi">96</span></td>
+              <td><span class="sc-badge sc-hi">84</span></td>
+              <td><span class="sc-badge sc-lo">29</span></td>
+              <td style="color:var(--loss);font-weight:600;">-13.32%</td>
+              <td>0.74%</td>
+            </tr>
+            <tr onclick="showView('analyzer')">
+              <td><div class="f-name">Parag Parikh Flexi Cap Fund</div><div class="f-sub">AUM ₹1.24L Cr, launched May 2013</div></td>
+              <td><span class="ret-pos">11.42%</span><span class="rank-sub">8/42</span></td>
+              <td><span class="ret-pos">17.81%</span><span class="rank-sub">2/37</span></td>
+              <td><span class="ret-pos">16.12%</span><span class="rank-sub">4/27</span></td>
+              <td><span class="sc-badge sc-hi">72</span></td>
+              <td><span class="sc-badge sc-hi">96</span></td>
+              <td><span class="sc-badge sc-hi">100</span></td>
+              <td style="color:var(--loss);font-weight:600;">-10.14%</td>
+              <td>0.63%</td>
+            </tr>
+            <tr onclick="showView('analyzer')">
+              <td><div class="f-name">ICICI Prudential Flexi Cap Fund</div><div class="f-sub">AUM ₹17,840 Cr, launched Jun 2021</div></td>
+              <td><span class="ret-pos">10.95%</span><span class="rank-sub">13/42</span></td>
+              <td><span class="ret-pos">15.36%</span><span class="rank-sub">9/37</span></td>
+              <td><span class="ret-pos">16.34%</span><span class="rank-sub">3/27</span></td>
+              <td><span class="sc-badge sc-hi">81</span></td>
+              <td><span class="sc-badge sc-md">67</span></td>
+              <td><span class="sc-badge sc-md">54</span></td>
+              <td style="color:var(--loss);font-weight:600;">-15.48%</td>
+              <td>0.79%</td>
+            </tr>
+            <tr onclick="showView('analyzer')">
+              <td><div class="f-name">JM Flexi Cap Fund</div><div class="f-sub">AUM ₹5,612 Cr, launched Jul 2008</div></td>
+              <td><span class="ret-pos">9.61%</span><span class="rank-sub">19/42</span></td>
+              <td><span class="ret-pos">12.84%</span><span class="rank-sub">15/37</span></td>
+              <td><span class="ret-pos">16.15%</span><span class="rank-sub">5/27</span></td>
+              <td><span class="sc-badge sc-hi">85</span></td>
+              <td><span class="sc-badge sc-md">58</span></td>
+              <td><span class="sc-badge sc-md">48</span></td>
+              <td style="color:var(--loss);font-weight:600;">-18.92%</td>
+              <td>0.51%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== 3. DEEP ANALYZER (DEFAULT VIEW) ===================== -->
+    <section id="view-analyzer" class="view active">
+      <div class="panel">
+        <div class="subtab-bar">
+          <div class="subtabs">
+            <button class="subtab active">Overview</button>
+            <button class="subtab">Portfolio &amp; Overlap</button>
+            <button class="subtab">Style Matrix</button>
+            <button class="subtab">Rolling Returns</button>
+            <button class="subtab">Yearly</button>
+            <button class="subtab">Falls &amp; Crashes</button>
+          </div>
+          <div class="pill-row">
+            <button class="pill">1Y</button>
+            <button class="pill">3Y</button>
+            <button class="pill">5Y</button>
+            <button class="pill">10Y</button>
+            <button class="pill active">Max</button>
+            <button class="pill">Current Manager</button>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Direct vs Regular Compact Cards -->
+        <div class="compare-cards num">
+          <div class="fund-stat-card">
+            <div>
+              <div class="fsc-title">Parag Parikh Flexi Cap Fund</div>
+              <div class="fsc-cagr">18.30% <span style="font-size:13px;font-weight:600;color:var(--ink-muted)">CAGR</span></div>
+              <div class="fsc-sub">May 2013 – Dec 2026</div>
+            </div>
+            <div class="rings">
+              <div class="ring-box">
+                <svg width="52" height="52" viewBox="0 0 52 52">
+                  <circle cx="26" cy="26" r="21" fill="none" stroke="var(--border)" stroke-width="4.5"/>
+                  <circle cx="26" cy="26" r="21" fill="none" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="132" stroke-dashoffset="37" transform="rotate(-90 26 26)"/>
+                  <text x="26" y="30" text-anchor="middle" fill="var(--ink)" font-size="13.5" font-weight="700">72</text>
+                </svg>
+                <span>Return</span>
+              </div>
+              <div class="ring-box">
+                <svg width="52" height="52" viewBox="0 0 52 52">
+                  <circle cx="26" cy="26" r="21" fill="none" stroke="var(--border)" stroke-width="4.5"/>
+                  <circle cx="26" cy="26" r="21" fill="none" stroke="var(--gain)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="132" stroke-dashoffset="5" transform="rotate(-90 26 26)"/>
+                  <text x="26" y="30" text-anchor="middle" fill="var(--ink)" font-size="13.5" font-weight="700">96</text>
+                </svg>
+                <span>Safety</span>
+              </div>
+              <div class="ring-box">
+                <svg width="52" height="52" viewBox="0 0 52 52">
+                  <circle cx="26" cy="26" r="21" fill="none" stroke="var(--border)" stroke-width="4.5"/>
+                  <circle cx="26" cy="26" r="21" fill="none" stroke="var(--gain)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="132" stroke-dashoffset="0" transform="rotate(-90 26 26)"/>
+                  <text x="26" y="30" text-anchor="middle" fill="var(--ink)" font-size="13.5" font-weight="700">100</text>
+                </svg>
+                <span>Manager</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="fund-stat-card second">
+            <div>
+              <div class="fsc-title">Parag Parikh Flexi Cap (Reg) <span class="reg-tag">Regular</span></div>
+              <div class="fsc-cagr">17.47% <span style="font-size:13px;font-weight:600;color:var(--ink-muted)">CAGR</span></div>
+              <div class="fsc-sub">May 2013 – Dec 2026</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:12px;color:var(--ink-muted);">10Y Lumpsum gap</div>
+              <div style="font-size:18px;font-weight:700;color:var(--loss);margin-top:2px;">-₹3.87 Lakhs</div>
+              <div style="font-size:11.5px;color:var(--ink-muted);">lost to regular commission</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart + Self-Contained SIP/Lumpsum Box -->
+        <div class="chart-sip-grid">
+          <div class="inset">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+              <div style="display:flex;gap:16px;font-size:12.5px;font-weight:600;color:var(--ink-secondary);">
+                <span><span class="dot-sw" style="background:var(--chart-a);margin-right:6px;"></span>Direct Plan (18.30%)</span>
+                <span><span class="dot-sw" style="background:var(--chart-b);margin-right:6px;"></span>Regular Plan (17.47%)</span>
+              </div>
+              <span style="font-size:12px;color:var(--ink-muted);">Value of ₹100 invested (log scale)</span>
+            </div>
+            <svg width="100%" height="240" viewBox="0 0 680 240" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="mGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--chart-a-fill)"/>
+                  <stop offset="100%" stop-color="transparent"/>
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="45" x2="680" y2="45" stroke="var(--chart-grid)" stroke-width="1"/>
+              <line x1="0" y1="100" x2="680" y2="100" stroke="var(--chart-grid)" stroke-width="1"/>
+              <line x1="0" y1="155" x2="680" y2="155" stroke="var(--chart-grid)" stroke-width="1"/>
+              <line x1="0" y1="210" x2="680" y2="210" stroke="var(--chart-grid)" stroke-width="1"/>
+
+              <path d="M0 202 C60 195, 115 182, 175 180 C225 178, 260 160, 315 150 C360 142, 392 164, 428 124 C478 82, 545 68, 610 40 C640 28, 660 22, 680 16 L680 210 L0 210 Z" fill="url(#mGrad)"/>
+              <path d="M0 205 C60 199, 115 188, 175 186 C225 184, 260 168, 315 161 C360 155, 392 174, 428 140 C478 102, 545 90, 610 64 C640 53, 660 47, 680 41" fill="none" stroke="var(--chart-b)" stroke-width="2" stroke-dasharray="5 4"/>
+              <path d="M0 202 C60 195, 115 182, 175 180 C225 178, 260 160, 315 150 C360 142, 392 164, 428 124 C478 82, 545 68, 610 40 C640 28, 660 22, 680 16" fill="none" stroke="var(--chart-a)" stroke-width="2.6" stroke-linecap="round"/>
+
+              <text x="6" y="229" fill="var(--ink-muted)" font-size="11">2013</text>
+              <text x="165" y="229" fill="var(--ink-muted)" font-size="11">2016</text>
+              <text x="335" y="229" fill="var(--ink-muted)" font-size="11">2020</text>
+              <text x="505" y="229" fill="var(--ink-muted)" font-size="11">2023</text>
+              <text x="644" y="229" fill="var(--ink-muted)" font-size="11">2026</text>
+            </svg>
+          </div>
+
+          <div class="inset num" style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="subtabs">
+                <button class="subtab active" id="m-btn-sip" onclick="setCalc('sip')">SIP</button>
+                <button class="subtab" id="m-btn-lump" onclick="setCalc('lump')">Lumpsum</button>
+              </div>
+              <span style="font-size:12px;color:var(--ink-muted);font-weight:600;">10Y period</span>
+            </div>
+            <div>
+              <div id="m-calc-desc" style="font-size:12.5px;color:var(--ink-secondary);">₹10,000 monthly SIP (Direct Plan)</div>
+              <div id="m-calc-val" style="font-size:28px;font-weight:700;letter-spacing:-0.025em;margin-top:2px;">₹30,17,827</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--border);font-size:13px;">
+              <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-secondary)">Invested</span><strong id="m-calc-inv">₹12,00,000</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-secondary)">Net profit</span><strong id="m-calc-prof" style="color:var(--gain)">+₹18,17,827</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span id="m-calc-rlbl" style="color:var(--ink-secondary)">SIP returns (XIRR)</span><strong id="m-calc-rate" style="color:var(--gain)">17.57%</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. DISCOVER ===================== -->
+    <section id="view-discover" class="view">
+      <div class="screener-top">
+        <div>
+          <h2 style="font-size:24px;font-weight:700;letter-spacing:-0.02em;">Discover by Category</h2>
+          <p style="font-size:13.5px;color:var(--ink-muted);margin-top:2px;">Top 3 funds across every major category</p>
+        </div>
+        <div class="pill-row">
+          <button class="pill active">Consistent Performers</button>
+          <button class="pill">Highest Return</button>
+          <button class="pill">Highest Safety Score</button>
+          <button class="pill">Manager &gt; 7Y</button>
+          <button class="pill">Lowest Expense Ratio</button>
+        </div>
+      </div>
+
+      <div class="disc-grid num">
+        <div class="disc-card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <strong style="font-size:16px;">Flexi Cap</strong>
+            <span style="font-size:12.5px;color:var(--accent-ink);font-weight:600;cursor:pointer;" onclick="showView('analyzer')">Compare all 3</span>
+          </div>
+          <div class="disc-row">
+            <div><div class="f-name">Parag Parikh Flexi Cap Fund</div><div class="f-sub">Beat index 100% of 5Y rolling periods</div></div>
+            <div style="display:flex;gap:6px;"><span class="sc-badge sc-hi">72</span><span class="sc-badge sc-hi">96</span><span class="sc-badge sc-hi">100</span></div>
+          </div>
+          <div class="disc-row">
+            <div><div class="f-name">HDFC Flexi Cap Fund</div><div class="f-sub">18.44% 5Y CAGR, top return score</div></div>
+            <div style="display:flex;gap:6px;"><span class="sc-badge sc-hi">96</span><span class="sc-badge sc-hi">84</span><span class="sc-badge sc-lo">29</span></div>
+          </div>
+          <div class="disc-row">
+            <div><div class="f-name">JM Flexi Cap Fund</div><div class="f-sub">16.15% 5Y CAGR, 0.51% expense ratio</div></div>
+            <div style="display:flex;gap:6px;"><span class="sc-badge sc-hi">85</span><span class="sc-badge sc-md">58</span><span class="sc-badge sc-md">48</span></div>
+          </div>
+        </div>
+
+        <div class="disc-card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <strong style="font-size:16px;">Mid Cap</strong>
+            <span style="font-size:12.5px;color:var(--accent-ink);font-weight:600;cursor:pointer;" onclick="showView('analyzer')">Compare all 3</span>
+          </div>
+          <div class="disc-row">
+            <div><div class="f-name">HDFC Mid-Cap Opportunities</div><div class="f-sub">Veteran manager tenure, strong downside safety</div></div>
+            <div style="display:flex;gap:6px;"><span class="sc-badge sc-hi">88</span><span class="sc-badge sc-hi">91</span><span class="sc-badge sc-hi">95</span></div>
+          </div>
+          <div class="disc-row">
+            <div><div class="f-name">Kotak Emerging Equity Fund</div><div class="f-sub">Consistent 5Y rolling alpha across cycles</div></div>
+            <div style="display:flex;gap:6px;"><span class="sc-badge sc-hi">79</span><span class="sc-badge sc-hi">86</span><span class="sc-badge sc-md">62</span></div>
+          </div>
+          <div class="disc-row">
+            <div><div class="f-name">Motilal Oswal Midcap Fund</div><div class="f-sub">High-conviction concentrated portfolio</div></div>
+            <div style="display:flex;gap:6px;"><span class="sc-badge sc-hi">94</span><span class="sc-badge sc-md">64</span><span class="sc-badge sc-md">51</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 5. PORTFOLIO X-RAY ===================== -->
+    <section id="view-xray" class="view">
+      <div>
+        <h2 style="font-size:24px;font-weight:700;letter-spacing:-0.02em;">Portfolio X-Ray</h2>
+        <p style="font-size:13.5px;color:var(--ink-muted);margin-top:2px;">Sample 3-fund portfolio: 50% Parag Parikh Flexi + 30% HDFC Mid Cap + 20% Nippon Small Cap</p>
+      </div>
+
+      <div class="kpi-4 num">
+        <div class="kpi-box">
+          <div class="kpi-lbl">Average stock overlap</div>
+          <div class="kpi-val" style="color:var(--gain)">14.2%</div>
+          <div class="kpi-note">Well diversified across funds</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">Unique stocks held</div>
+          <div class="kpi-val">168</div>
+          <div class="kpi-note">Across 3 equity funds</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">Portfolio expense ratio</div>
+          <div class="kpi-val">0.69%</div>
+          <div class="kpi-note">Weighted Direct Plan TER</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">Blended safety score</div>
+          <div class="kpi-val" style="color:var(--accent-ink)">88 / 100</div>
+          <div class="kpi-note">100% of portfolio scored</div>
+        </div>
+      </div>
+
+      <div class="xray-2col">
+        <div class="panel">
+          <strong style="font-size:15px;">Combined market cap mix</strong>
+          <div style="margin-top:16px;display:flex;flex-direction:column;gap:12px;" class="num">
+            <div class="sc-item">
+              <div class="sc-top"><strong>Large Cap</strong><span>48.2%</span></div>
+              <div class="bar-bg"><div class="bar-fg" style="width:48.2%"></div></div>
+            </div>
+            <div class="sc-item">
+              <div class="sc-top"><strong>Mid Cap</strong><span>27.6%</span></div>
+              <div class="bar-bg"><div class="bar-fg teal" style="width:27.6%"></div></div>
+            </div>
+            <div class="sc-item">
+              <div class="sc-top"><strong>Small Cap</strong><span>16.8%</span></div>
+              <div class="bar-bg"><div class="bar-fg" style="width:16.8%;background:var(--caution)"></div></div>
+            </div>
+            <div class="sc-item">
+              <div class="sc-top"><strong>Cash &amp; Debt</strong><span>7.4%</span></div>
+              <div class="bar-bg"><div class="bar-fg" style="width:7.4%;background:var(--ink-muted)"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <strong style="font-size:15px;">Top combined stock exposures</strong>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px;" class="num">
+            <div class="disc-row">
+              <div><div class="f-name">HDFC Bank Ltd.</div><div class="f-sub">Held in 2 of 3 funds</div></div>
+              <strong style="font-size:15px;color:var(--accent-ink)">4.85%</strong>
+            </div>
+            <div class="disc-row">
+              <div><div class="f-name">Bajaj Holdings &amp; Investment</div><div class="f-sub">Held in 1 of 3 funds</div></div>
+              <strong style="font-size:15px;">3.42%</strong>
+            </div>
+            <div class="disc-row">
+              <div><div class="f-name">ICICI Bank Ltd.</div><div class="f-sub">Held in 2 of 3 funds</div></div>
+              <strong style="font-size:15px;color:var(--accent-ink)">3.18%</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function setMode(m) {
+      document.documentElement.setAttribute('data-mode', m);
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.m === m));
+    }
+    function showView(v) {
+      document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'view-' + v));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.v === v));
+    }
+    function setCalc(mode) {
+      document.getElementById('m-btn-sip').classList.toggle('active', mode === 'sip');
+      document.getElementById('m-btn-lump').classList.toggle('active', mode === 'lump');
+      if (mode === 'sip') {
+        document.getElementById('m-calc-desc').textContent = '₹10,000 monthly SIP (Direct Plan)';
+        document.getElementById('m-calc-val').textContent = '₹30,17,827';
+        document.getElementById('m-calc-inv').textContent = '₹12,00,000';
+        document.getElementById('m-calc-prof').textContent = '+₹18,17,827';
+        document.getElementById('m-calc-rlbl').textContent = 'SIP returns (XIRR)';
+        document.getElementById('m-calc-rate').textContent = '17.57%';
+      } else {
+        document.getElementById('m-calc-desc').textContent = '₹10,00,000 lumpsum (Direct Plan)';
+        document.getElementById('m-calc-val').textContent = '₹52,37,979';
+        document.getElementById('m-calc-inv').textContent = '₹10,00,000';
+        document.getElementById('m-calc-prof').textContent = '+₹42,37,979';
+        document.getElementById('m-calc-rlbl').textContent = 'Yearly return (CAGR)';
+        document.getElementById('m-calc-rate').textContent = '18.02%';
+      }
+    }
+  </script>
+</body>
+</html>
