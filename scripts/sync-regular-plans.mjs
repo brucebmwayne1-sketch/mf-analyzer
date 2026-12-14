@@ -251,14 +251,22 @@ async function main() {
   console.log(`Wrote regular-map.json (${Object.keys(verifiedMap).length} Regular plans ready).`);
 
   // Build Regular Plan category screener files in public/data/categories-regular/
+  const benchKeyMap = new Map();
+  try {
+    const bList = JSON.parse(await fs.readFile(path.join(PUBLIC_DATA_DIR, 'benchmarks.json'), 'utf8'));
+    for (const b of bList) {
+      if (b.isin && b.navKey) benchKeyMap.set(b.isin, b.navKey);
+    }
+  } catch {}
   const benchNavCache = new Map();
   let totalRegFunds = 0;
   for (const cat of manifest.categories || []) {
     const dirCat = JSON.parse(await fs.readFile(path.join(CATS_DIR, `${cat.slug}.json`), 'utf8'));
     let benchNavs = null;
     if (dirCat.benchmarkIsin) {
-      if (!benchNavCache.has(dirCat.benchmarkIsin)) benchNavCache.set(dirCat.benchmarkIsin, await readNav(dirCat.benchmarkIsin));
-      benchNavs = benchNavCache.get(dirCat.benchmarkIsin);
+      const bKey = benchKeyMap.get(dirCat.benchmarkIsin) || dirCat.benchmarkIsin;
+      if (!benchNavCache.has(bKey)) benchNavCache.set(bKey, await readNav(bKey));
+      benchNavs = benchNavCache.get(bKey);
     }
 
     const regFunds = [];

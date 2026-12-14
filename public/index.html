@@ -2678,7 +2678,7 @@
                 return `<div class="flex flex-col items-end leading-tight"><span class="font-semibold ${colorCls}">${str}</span>${rankHtml}</div>`;
             };
 
-            // 2. Render Pinned Benchmark Rows ALWAYS at the very top of the table (in exact 4-benchmark order)
+            // 2. Render Pinned Benchmark Rows ALWAYS at the very top of the table
             pinnedBody.innerHTML = '';
             const activeBenchList = precomputedBenchmarks.filter(b => screenerActiveBenchmarks.has(b.isin));
             pinnedBody.classList.toggle('hidden', activeBenchList.length === 0);
@@ -2687,16 +2687,18 @@
                 const isDefault = b.isin === currentCategoryPayload?.benchmarkIsin;
                 const tr = document.createElement('tr');
                 tr.className = 'bg-brand-500/[0.06] dark:bg-brand-500/[0.08]';
+                const benchTip = `${b.fullLabel || b.label}${b.stitchedNote ? ' · ' + b.stitchedNote : ''}`;
                 tr.innerHTML = `
                     <td class="sticky-col-check px-2 py-2.5 text-center bg-[#E6EFFC] dark:bg-[#12243B]">
                         <span class="text-brand-500 text-xs font-bold" title="Pinned Benchmark">★</span>
                     </td>
                     <td class="sticky-col-name px-3 py-2.5 bg-[#E6EFFC] dark:bg-[#12243B]">
-                        <div class="truncate max-w-[136px] sm:max-w-[255px]">
-                            <div class="font-bold text-xs sm:text-sm text-brand-700 dark:text-brand-400 truncate flex items-center gap-1.5" title="${b.label}">
+                        <div class="truncate max-w-[136px] sm:max-w-[255px]" title="${benchTip}">
+                            <div class="font-bold text-xs sm:text-sm text-brand-700 dark:text-brand-400 truncate flex items-center gap-1.5">
                                 <span class="truncate">${b.label}</span>
                                 <span class="hidden sm:inline text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 shrink-0">· ${isDefault ? 'Category Benchmark' : 'Benchmark'}</span>
                             </div>
+                            ${b.inceptionStr ? `<div class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">Index Fund · Since ${b.inceptionStr}</div>` : ''}
                         </div>
                     </td>
                     ${cols.map(c => `<td class="px-2.5 py-2.5 border-b border-brand-500/15 ${c.alignLeft ? 'text-left' : 'text-right'}">${fmtCell(b, c, true)}</td>`).join('')}
@@ -4307,7 +4309,7 @@
             try {
                 const bObj = precomputedBenchmarks.find(b => b.isin === analyzerBenchIsin) || precomputedBenchmarks[0];
                 if (bObj) {
-                    const bParsed = await loadNavParsed(bObj.isin);
+                    const bParsed = await loadNavParsed(bObj.navKey || bObj.isin);
                     captureBench = { label: bObj.label, dataParsed: bParsed };
                     if (showNifty) {
                         active.push({ isin: `B_${bObj.isin}`, name: `${bObj.label} (Bench)`, color: isDarkMode() ? '#71717a' : '#a1a1aa', dataParsed: bParsed, isBenchmark: true });
@@ -6047,12 +6049,13 @@
                 renderCategoryCards();
                 renderPopularComparisons();
 
-                // Populate EXACT 4 Benchmarks in order: Nifty 50, Nifty Midcap 150, Nifty Smallcap 250, Nifty 500
+                // Populate 5 Index Fund Benchmarks in order: Nifty 50 (2006+), Nifty Next 50 (2010+), Nifty Midcap 150, Nifty Smallcap 250, Nifty 500
                 const benchBar = gid('screener-benchmark-bar');
                 const benchSel = gid('benchmark-select');
                 precomputedBenchmarks.forEach(b => {
                     const lbl = document.createElement('label');
                     lbl.className = 'inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 px-2.5 py-1 rounded-lg select-none transition-colors';
+                    lbl.title = `${b.fullLabel || b.label}${b.stitchedNote ? ' · ' + b.stitchedNote : (b.inceptionStr ? ' · Since ' + b.inceptionStr : '')}`;
                     const cb = document.createElement('input');
                     cb.type = 'checkbox';
                     cb.value = b.isin;

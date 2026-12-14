@@ -26,9 +26,12 @@ function loadEnvKey() {
 
 const FINAPI_API_KEY = loadEnvKey();
 
-// Exact 4 Direct-Plan Growth Index Mutual Fund benchmarks in user-specified order
+// Exact 5 Index Mutual Fund benchmarks in user-specified order
+// Nifty 50 & Nifty Next 50 stitch their own pre-2013 Regular Plan NAVs onto post-2013 Direct Plan NAVs
+// under dedicated BENCH_* files (keeping the investable Direct fund NAV files untouched).
 const OVERLAY_BENCHMARKS = [
-  { isin: 'INF789F01XA0', name: 'Nifty 50 (UTI Index Fund)', shortName: 'Nifty 50' },
+  { isin: 'INF789F01XA0', regIsin: 'INF789F01JN2', navKey: 'BENCH_NIFTY50', name: 'Nifty 50 (UTI Index Fund)', shortName: 'Nifty 50' },
+  { isin: 'INF109K01Y80', regIsin: 'INF109K01IF1', navKey: 'BENCH_NIFTYNEXT50', name: 'Nifty Next 50 (ICICI Pru Index Fund)', shortName: 'Nifty Next 50' },
   { isin: 'INF247L01916', name: 'Nifty Midcap 150 (Motilal Oswal Index Fund)', shortName: 'Nifty Midcap 150' },
   { isin: 'INF247L01932', name: 'Nifty Smallcap 250 (Motilal Oswal Index Fund)', shortName: 'Nifty Smallcap 250' },
   { isin: 'INF247L01957', name: 'Nifty 500 (Motilal Oswal Index Fund)', shortName: 'Nifty 500' }
@@ -1236,6 +1239,7 @@ async function main() {
   const startTime = Date.now();
   const args = process.argv.slice(2);
   const fromCache = args.includes('--from-cache');
+  const benchmarksOnly = args.includes('--benchmarks-only');
   const syncMissing = args.includes('--sync-missing');
   const refreshProFields = args.includes('--refresh-pro-fields');
   const enrichPro = args.includes('--enrich-pro') || syncMissing || refreshProFields || (!fromCache && Boolean(FINAPI_API_KEY));
@@ -1487,23 +1491,62 @@ async function main() {
     return proMemoryCache.get(isin);
   }
 
-  // 1. Pre-compute the 4 Direct-Plan Index Fund benchmarks
+  // 1. Pre-compute the Index Fund benchmarks (with pre-2013 Regular Plan stitching for Nifty 50 & Nifty Next 50)
   console.log(`\nComputing ${OVERLAY_BENCHMARKS.length} benchmarks...`);
   const precomputedBenchmarks = [];
   const benchmarkByIsin = new Map();
+  const benchmarkNavsByIsin = new Map();
+
+  async function stitchBenchmarkNavs(directNavs, b) {
+    if (!b.regIsin || !b.navKey || !directNavs?.length) {
+      return { navs: directNavs, navKey: b.isin, stitchedNote: '' };
+    }
+    const regNavs = await readLocalCachedNav(b.regIsin);
+    if (!regNavs || regNavs.length < 2) {
+      return { navs: directNavs, navKey: b.isin, stitchedNote: '' };
+    }
+    const firstDirect = directNavs[0];
+    // Find the Regular NAV on or immediately before the first Direct NAV date for an exact seamless join
+    let seamReg = null;
+    for (let i = regNavs.length - 1; i >= 0; i--) {
+      if (regNavs[i].navDate <= firstDirect.navDate) {
+        seamReg = regNavs[i];
+        break;
+      }
+    }
+    if (!seamReg || !seamReg.nav) {
+      return { navs: directNavs, navKey: b.isin, stitchedNote: '' };
+    }
+    const pre = regNavs.filter((r) => r.navDate < firstDirect.navDate);
+    if (pre.length === 0) {
+      return { navs: directNavs, navKey: b.isin, stitchedNote: '' };
+    }
+    const scale = firstDirect.nav / seamReg.nav;
+    const adjustedPre = pre.map((r) => ({
+      navDate: r.navDate,
+      nav: roundNum(r.nav * scale, 4)
+    }));
+    const stitched = [...adjustedPre, ...directNavs];
+    await writeCompactNavFile(b.navKey, stitched);
+    const stitchedNote = `Direct since ${formatDateString(firstDirect.navDate)} · Regular-adjusted ${formatDateString(adjustedPre[0].navDate)}–${formatDateString(adjustedPre[adjustedPre.length - 1].navDate)}`;
+    return { navs: stitched, navKey: b.navKey, stitchedNote };
+  }
 
   for (const b of OVERLAY_BENCHMARKS) {
-    const navs = await getNavHistory(b.isin);
-    if (!navs || navs.length === 0) continue;
+    const directNavs = await getNavHistory(b.isin);
+    if (!directNavs || directNavs.length === 0) continue;
+    const { navs, navKey, stitchedNote } = await stitchBenchmarkNavs(directNavs, b);
     const pro = await getProData(b.isin, b.name);
     const metrics = computeMetricsForNavs(navs, null, dateCutoffs);
     const meta = amfiMetaMap.get(b.isin);
     const newest = navs[navs.length - 1];
     const obj = {
       isin: b.isin,
+      navKey,
       name: `★ ${b.shortName}`,
       label: b.shortName,
       fullLabel: b.name,
+      stitchedNote,
       inceptionDate: navs[0].navDate,
       inceptionStr: formatDateString(navs[0].navDate),
       latestNav: roundNum(newest.nav, 4),
@@ -1518,10 +1561,15 @@ async function main() {
     };
     precomputedBenchmarks.push(obj);
     benchmarkByIsin.set(b.isin, obj);
-    console.log(`  [OK] ${b.shortName}: TER=${obj.expenseRatio ?? 'NA'}%, AUM=₹${obj.aumCr ?? 'NA'}Cr`);
+    benchmarkNavsByIsin.set(b.isin, navs);
+    console.log(`  [OK] ${b.shortName}: ${navs[0].navDate} -> ${newest.navDate} (${navs.length} pts), 10Y=${obj.cagr10y ?? 'NA'}%, TER=${obj.expenseRatio ?? 'NA'}%${stitchedNote ? ` [${stitchedNote}]` : ''}`);
     if (enrichPro && FINAPI_API_KEY) await sleep(280);
   }
   await fs.writeFile(path.join(PUBLIC_DATA_DIR, 'benchmarks.json'), JSON.stringify(precomputedBenchmarks, null, 2));
+  if (benchmarksOnly) {
+    console.log(`\nBenchmarks-only update complete (${precomputedBenchmarks.length} benchmarks written).`);
+    return;
+  }
 
   // 2. Process categories
   const allCategoryNames = Object.keys(categoriesMap).sort();
@@ -1549,7 +1597,7 @@ async function main() {
     const funds = categoriesMap[category];
     const catMeta = getCategoryMeta(category);
     const benchmark = getCategoryBenchmark(category);
-    const benchmarkNavs = benchmark ? await getNavHistory(benchmark.isin) : null;
+    const benchmarkNavs = benchmark ? (benchmarkNavsByIsin.get(benchmark.isin) || await getNavHistory(benchmark.isin)) : null;
     const benchMetrics = benchmark ? benchmarkByIsin.get(benchmark.isin) : null;
     const isDebtOrArbitrage = catMeta.group === 'Debt' || /arbitrage/i.test(catMeta.displayName);
 
