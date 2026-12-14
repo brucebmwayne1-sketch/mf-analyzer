@@ -6,9 +6,13 @@
   "description": "Pre-computed Indian Mutual Fund quantitative analyzer powered by daily AMFI/NAV pipelines",
   "scripts": {
     "update-data": "node scripts/update-data.mjs",
+    "build:css": "tailwindcss -i ./src/input.css -o ./public/assets/styles.css --minify",
     "dev": "npx --yes serve public -l 4173"
   },
   "engines": {
     "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
   }
 }

@@ -4,34 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FundPulse by Alex &amp; Allen — Indian Mutual Fund Screener &amp; Analytics</title>
-    <meta name="description" content="Screen 1,760+ Direct Plan Growth Indian Mutual Funds with FundPulse Scores, Style Matrix, Portfolio Overlap, SIP XIRR, rolling returns, and crash drawdowns — by Alex &amp; Allen.">
+    <meta name="description" content="Screen 1,760+ Direct &amp; Regular Indian Mutual Funds with FundPulse Scores, Style Matrix, Portfolio Overlap, SIP/Lumpsum calculator, rolling returns, and crash drawdowns — by Alex &amp; Allen.">
+    <meta name="theme-color" content="#09090b">
+    <!-- Open Graph / WhatsApp / LinkedIn Preview (update URLs if moving to a custom domain) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="FundPulse by Alex &amp; Allen">
+    <meta property="og:title" content="FundPulse by Alex &amp; Allen — Mutual Funds, Scored on What Matters">
+    <meta property="og:description" content="Compare 1,760+ Indian mutual funds on consistency, crash safety, manager tenure, stock overlap, and Direct vs. Regular SIP returns. Free &amp; ad-free.">
+    <meta property="og:url" content="https://brucebmwayne1-sketch.github.io/mf-analyzer/">
+    <meta property="og:image" content="https://brucebmwayne1-sketch.github.io/mf-analyzer/assets/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="FundPulse by Alex &amp; Allen — Indian Mutual Fund Screener and Deep Analyzer">
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="FundPulse by Alex &amp; Allen — Mutual Funds, Scored on What Matters">
+    <meta name="twitter:description" content="Compare 1,760+ Indian mutual funds on consistency, crash safety, manager tenure, stock overlap, and Direct vs. Regular SIP returns.">
+    <meta name="twitter:image" content="https://brucebmwayne1-sketch.github.io/mf-analyzer/assets/og-card.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318181b'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2310b981' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
-                    colors: {
-                        bgLight: '#fcfcfc',
-                        bgDark: '#09090b',
-                        cardLight: '#ffffff',
-                        cardDark: '#121214',
-                        brand: { 50: '#ecfdf5', 100: '#d1fae5', 400: '#34d399', 500: '#10b981', 600: '#059669', 900: '#064e3b', 950: '#022c22' }
-                    },
-                    boxShadow: {
-                        'fintech': '0 8px 30px rgba(0,0,0,0.04)',
-                        'fintech-dark': '0 8px 30px rgba(0,0,0,0.28)'
-                    }
-                }
-            }
-        }
-    </script>
+    <link rel="stylesheet" href="assets/styles.css">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -59,6 +54,14 @@
         .dark #screener-table td.sticky-col-name::after, .dark #screener-table th.sticky-col-name::after {
             background: rgba(255,255,255,0.06);
         }
+        @media (max-width: 639px) {
+            #screener-table th.sticky-col-check, #screener-table td.sticky-col-check {
+                width: 30px; min-width: 30px; padding-left: 5px !important; padding-right: 3px !important;
+            }
+            #screener-table th.sticky-col-name, #screener-table td.sticky-col-name {
+                left: 30px; width: 152px; min-width: 152px; max-width: 152px; padding-left: 8px !important; padding-right: 8px !important;
+            }
+        }
 
         /* Analyzer sticky headers */
         #workspace-analyzer thead th { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(8px); }
@@ -73,59 +76,61 @@
 
     <!-- Glass Header -->
     <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/80 dark:bg-bgDark/80 border-b border-zinc-200 dark:border-white/5 transition-colors duration-200">
-        <div class="max-w-[1520px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <div class="max-w-[1520px] mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3 flex-wrap">
             <!-- Brand -->
-            <button onclick="goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
-                <div class="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+            <div class="order-1 flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <button onclick="goHome()" class="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform shrink-0 focus:outline-none" aria-label="FundPulse Home">
                     <svg class="w-4 h-4 text-emerald-400 dark:text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M3 12h4l3-7 4 14 3-7h4"></path></svg>
-                </div>
-                <div class="flex flex-col">
+                </button>
+                <div class="flex flex-col min-w-0">
                     <div class="flex items-baseline gap-1.5 leading-none">
-                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-white leading-none">FundPulse</h1>
-                        <span class="text-[11px] sm:text-xs font-semibold text-brand-600 dark:text-brand-400 leading-none">by Alex &amp; Allen</span>
+                        <button onclick="goHome()" class="text-base sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-white leading-none hover:opacity-85 transition-opacity focus:outline-none">FundPulse</button>
+                        <a href="https://www.youtube.com/@finalexnallen/videos" target="_blank" rel="noopener" class="text-[11px] sm:text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline leading-none whitespace-nowrap" title="Alex &amp; Allen on YouTube">by Alex &amp; Allen</a>
                     </div>
-                    <span id="data-freshness" class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-1">Loading catalog...</span>
+                    <span id="data-freshness" class="text-[10px] sm:text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-1 truncate">Loading catalog...</span>
                 </div>
-            </button>
+            </div>
 
-            <!-- Workspace Switcher -->
-            <div class="flex p-1 bg-zinc-200/60 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10 overflow-x-auto scrollbar-hide">
-                <button id="nav-screener" onclick="switchWorkspace('screener')" class="px-3 sm:px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-xs sm:text-sm transition-all whitespace-nowrap">
+            <!-- Workspace Switcher (4-column full width on mobile, inline pill on desktop) -->
+            <div class="order-3 sm:order-2 w-full sm:w-auto grid grid-cols-4 sm:flex p-1 bg-zinc-200/60 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10">
+                <button id="nav-screener" onclick="switchWorkspace('screener')" class="justify-center px-1.5 sm:px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-[11px] sm:text-sm transition-all flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
                     Screener
                 </button>
-                <button id="nav-analyzer" onclick="switchWorkspace('analyzer')" class="px-3 sm:px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-xs sm:text-sm transition-all flex items-center gap-1.5 whitespace-nowrap">
-                    <span>Deep Analyzer</span>
-                    <span id="nav-compare-badge" class="hidden px-1.5 py-0.5 text-[11px] font-bold rounded-md bg-brand-500 text-white leading-none tabular-nums">0</span>
+                <button id="nav-analyzer" onclick="switchWorkspace('analyzer')" class="justify-center px-1.5 sm:px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-[11px] sm:text-sm transition-all flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
+                    <span class="sm:hidden">Analyzer</span>
+                    <span class="hidden sm:inline">Deep Analyzer</span>
+                    <span id="nav-compare-badge" class="hidden px-1.5 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-md bg-brand-500 text-white leading-none tabular-nums">0</span>
                 </button>
-                <button id="nav-discover" onclick="switchWorkspace('discover')" class="px-3 sm:px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-xs sm:text-sm transition-all whitespace-nowrap">
+                <button id="nav-discover" onclick="switchWorkspace('discover')" class="justify-center px-1.5 sm:px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-[11px] sm:text-sm transition-all flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
                     Discover
                 </button>
-                <button id="nav-xray" onclick="switchWorkspace('xray')" class="px-3 sm:px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-xs sm:text-sm transition-all whitespace-nowrap">
-                    Portfolio X-Ray
+                <button id="nav-xray" onclick="switchWorkspace('xray')" class="justify-center px-1.5 sm:px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-[11px] sm:text-sm transition-all flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
+                    <span class="sm:hidden">X-Ray</span>
+                    <span class="hidden sm:inline">Portfolio X-Ray</span>
                 </button>
             </div>
 
             <!-- Right Actions -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <button id="watchlist-nav-btn" onclick="openWatchlistModal()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 hover:border-amber-400/60 text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition-colors" title="Saved Watchlist">
+            <div class="order-2 sm:order-3 flex items-center gap-1 sm:gap-2 shrink-0">
+                <button id="watchlist-nav-btn" onclick="openWatchlistModal()" class="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 hover:border-amber-400/60 text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition-colors" title="Saved Watchlist">
                     <span class="text-amber-400 leading-none text-sm">★</span>
                     <span class="hidden md:inline">Watchlist</span>
                     <span id="watchlist-count-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-400 leading-none tabular-nums">0</span>
                 </button>
-                <button id="export-csv-btn" onclick="exportScreenerCsv()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-white/10 hover:bg-zinc-200 dark:hover:bg-white/15 text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition-colors">
+                <button id="export-csv-btn" onclick="exportScreenerCsv()" class="hidden items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-white/10 hover:bg-zinc-200 dark:hover:bg-white/15 text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition-colors" title="Export CSV">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                     <span class="hidden sm:inline">CSV</span>
                 </button>
-                <button id="export-xlsx-btn" onclick="exportToExcel()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-white/10 hover:bg-zinc-200 dark:hover:bg-white/15 text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition-colors">
+                <button id="export-xlsx-btn" onclick="exportToExcel()" class="hidden items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-white/10 hover:bg-zinc-200 dark:hover:bg-white/15 text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition-colors" title="Export Excel">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                     <span class="hidden sm:inline">Excel</span>
                 </button>
-                <button id="theme-toggle" aria-label="Toggle Light/Dark Theme" class="p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-600 dark:text-zinc-400 transition-colors"></button>
+                <button id="theme-toggle" aria-label="Toggle Light/Dark Theme" class="p-1.5 sm:p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-600 dark:text-zinc-400 transition-colors"></button>
             </div>
         </div>
     </header>
 
-    <main class="flex-grow flex flex-col max-w-[1520px] w-full mx-auto px-4 sm:px-6 py-6 gap-6">
+    <main class="flex-grow flex flex-col max-w-[1520px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 gap-5 sm:gap-6">
 
         <!-- ========================================================= -->
         <!-- WORKSPACE 1: HOMEPAGE + CATEGORY SCREENER                 -->
@@ -154,7 +159,7 @@
                             <div class="relative max-w-xl mt-6" id="home-search-container">
                                 <div class="relative flex items-center bg-white dark:bg-zinc-900 rounded-2xl ring-1 ring-zinc-300 dark:ring-white/15 shadow-sm focus-within:ring-2 focus-within:ring-brand-500/60 transition-all">
                                     <svg class="absolute left-4 w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                                    <input id="home-search-input" type="text" autocomplete="off" placeholder="Search any fund (e.g. Parag Parikh Flexi, HDFC Mid Cap)..." class="w-full pl-11 pr-4 py-3 bg-transparent border-0 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none">
+                                    <input id="home-search-input" type="text" autocomplete="off" placeholder="Search any fund (e.g. Parag Parikh, HDFC Mid)..." class="w-full pl-11 pr-4 py-3 bg-transparent border-0 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none">
                                 </div>
                                 <div id="home-suggestions" class="hidden absolute left-0 right-0 mt-2 bg-cardLight dark:bg-zinc-900 rounded-2xl shadow-2xl ring-1 ring-zinc-300 dark:ring-white/15 z-50 overflow-hidden"></div>
                             </div>
@@ -315,6 +320,10 @@
 
                 <!-- Data Table Card -->
                 <div class="bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 shadow-fintech dark:shadow-fintech-dark overflow-hidden">
+                    <div class="sm:hidden px-3 py-1.5 bg-zinc-50 dark:bg-zinc-900/70 border-b border-zinc-200/70 dark:border-white/5 text-[11px] font-medium text-zinc-500 flex items-center justify-between">
+                        <span>Tap any fund for Deep-Dive</span>
+                        <span class="text-brand-600 dark:text-brand-400 font-semibold">Swipe columns →</span>
+                    </div>
                     <div class="overflow-x-auto max-h-[72vh]">
                         <table id="screener-table" class="w-full whitespace-nowrap text-sm tabular-nums">
                             <thead id="screener-thead"></thead>
@@ -406,16 +415,16 @@
                 </div>
 
                 <!-- Segmented Tabs & Benchmark Controls -->
-                <div class="flex flex-col gap-3 px-5 py-4 sm:px-6 sm:py-4 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/50 dark:bg-[#161618]">
-                    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-                        <div class="flex p-1 bg-zinc-200/60 dark:bg-black/40 rounded-xl overflow-x-auto scrollbar-hide ring-1 ring-zinc-900/5 dark:ring-white/5">
-                            <button id="btn-tab-performance" onclick="switchTab('performance')" class="px-4 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-all whitespace-nowrap">Overview</button>
-                            <button id="btn-tab-portfolio" onclick="switchTab('portfolio')" class="px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Portfolio &amp; Overlap</button>
-                            <button id="btn-tab-style" onclick="switchTab('style')" class="px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Style Matrix</button>
-                            <button id="btn-tab-rolling" onclick="switchTab('rolling')" class="px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Rolling Returns</button>
-                            <button id="btn-tab-calendar" onclick="switchTab('calendar')" class="px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Yearly</button>
-                            <button id="btn-tab-drawdown" onclick="switchTab('drawdown')" class="px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Falls &amp; Crashes</button>
-                            <button id="btn-tab-deepdive" onclick="switchTab('deepdive')" class="px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">More Insights</button>
+                <div class="flex flex-col gap-3 px-3.5 py-3 sm:px-6 sm:py-4 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/50 dark:bg-[#161618]">
+                    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 sm:gap-3">
+                        <div class="flex flex-wrap sm:flex-nowrap gap-1 sm:gap-0 p-1 bg-zinc-200/60 dark:bg-black/40 rounded-xl sm:overflow-x-auto scrollbar-hide ring-1 ring-zinc-900/5 dark:ring-white/5">
+                            <button id="btn-tab-performance" onclick="switchTab('performance')" class="px-2.5 sm:px-4 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-xs sm:text-sm transition-all whitespace-nowrap">Overview</button>
+                            <button id="btn-tab-portfolio" onclick="switchTab('portfolio')" class="px-2.5 sm:px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-xs sm:text-sm transition-all whitespace-nowrap">Portfolio &amp; Overlap</button>
+                            <button id="btn-tab-style" onclick="switchTab('style')" class="px-2.5 sm:px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-xs sm:text-sm transition-all whitespace-nowrap">Style Matrix</button>
+                            <button id="btn-tab-rolling" onclick="switchTab('rolling')" class="px-2.5 sm:px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-xs sm:text-sm transition-all whitespace-nowrap">Rolling Returns</button>
+                            <button id="btn-tab-calendar" onclick="switchTab('calendar')" class="px-2.5 sm:px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-xs sm:text-sm transition-all whitespace-nowrap">Yearly</button>
+                            <button id="btn-tab-drawdown" onclick="switchTab('drawdown')" class="px-2.5 sm:px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-xs sm:text-sm transition-all whitespace-nowrap">Falls &amp; Crashes</button>
+                            <button id="btn-tab-deepdive" onclick="switchTab('deepdive')" class="px-2.5 sm:px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-xs sm:text-sm transition-all whitespace-nowrap">More Insights</button>
                         </div>
 
                         <div class="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
@@ -437,7 +446,7 @@
                                 <div id="period-selectors" class="flex flex-wrap gap-1 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5"></div>
                                 <div class="inline-flex items-center gap-1 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5">
                                     <button id="btn-pt-manager" type="button" onclick="applyPt('MANAGER')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700">Current Manager</button>
-                                    <span class="info-tooltip inline-flex items-center px-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="Starts performance from when the longest-serving current fund manager took charge (or the latest of those join dates when comparing multiple funds). Note: some funds have separate co-managers for Debt, Gold, or Overseas — check the full Managers list in the Scorecard below.">
+                                    <span class="info-tooltip inline-flex items-center px-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="Starts performance from when the longest-serving current fund manager took charge (or the latest of those join dates when comparing multiple funds). Note: some funds have separate co-managers for Debt, Gold, or Overseas — check the full Managers list in the Portfolio & Overlap tab.">
                                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     </span>
                                     <button id="btn-pt-custom" type="button" onclick="applyPt('CUSTOM')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700">Custom</button>
@@ -484,11 +493,11 @@
                 <!-- Tab 1: Compact Above-the-Fold Overview + Self-Contained SIP/Lumpsum Calculator -->
                 <div id="view-performance" class="flex flex-col flex-grow">
                     <!-- Unified Compact Return + FundPulse Scorecard Strip -->
-                    <div class="px-5 py-3 sm:px-6 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/30 dark:bg-zinc-950/30">
+                    <div class="px-3.5 py-3 sm:px-6 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/30 dark:bg-zinc-950/30">
                         <div id="stats-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
                     </div>
 
-                    <div class="flex-grow px-5 py-3 sm:px-6 sm:py-4 w-full flex flex-col">
+                    <div class="flex-grow px-3.5 py-3 sm:px-6 sm:py-4 w-full flex flex-col">
                         <!-- Chart Control Row: Before/Under Split + Manager Markers Toggle (OFF by default) -->
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <div id="manager-tenure-strip" class="hidden flex-1 min-w-0"></div>
@@ -547,21 +556,21 @@
                 </div>
 
                 <!-- Tab 1B: Portfolio, Fund Details & Stock Overlap -->
-                <div id="view-portfolio" class="hidden flex-col flex-grow p-5 sm:p-7 gap-8">
-                    <div id="portfolio-content" class="flex flex-col gap-8">
+                <div id="view-portfolio" class="hidden flex-col flex-grow p-3.5 sm:p-7 gap-6 sm:gap-8">
+                    <div id="portfolio-content" class="flex flex-col gap-6 sm:gap-8">
                         <div class="text-sm text-zinc-500 py-8 text-center">Loading portfolio details...</div>
                     </div>
                 </div>
 
                 <!-- Tab 1C: Mechanical Style Matrix & Fund DNA -->
-                <div id="view-style" class="hidden flex-col flex-grow p-5 sm:p-7 gap-8">
-                    <div id="style-content" class="flex flex-col gap-8">
+                <div id="view-style" class="hidden flex-col flex-grow p-3.5 sm:p-7 gap-6 sm:gap-8">
+                    <div id="style-content" class="flex flex-col gap-6 sm:gap-8">
                         <div class="text-sm text-zinc-500 py-8 text-center">Loading style matrix...</div>
                     </div>
                 </div>
 
                 <!-- Tab 2: Rolling Returns -->
-                <div id="view-rolling" class="hidden flex-col flex-grow p-5 sm:p-7">
+                <div id="view-rolling" class="hidden flex-col flex-grow p-3.5 sm:p-7">
                     <!-- Top-Left Compact Head-to-Head Win Rate Table -->
                     <div id="rolling-h2h-wrap" class="hidden mb-6 w-fit max-w-full"></div>
 
@@ -753,8 +762,9 @@
                 <p class="mt-1.5"><strong class="text-zinc-800 dark:text-zinc-200">Disclaimer:</strong> FundPulse by Alex &amp; Allen is strictly an independent quantitative data and educational screening tool. It is not registered with SEBI as an Investment Adviser (IA) or Research Analyst (RA), and nothing displayed constitutes financial advice, a recommendation, or a solicitation to buy, hold, or sell any mutual fund scheme. Past performance is not indicative of future returns. Historical NAV data is compiled from publicly disclosed AMFI records; benchmarks use Direct-Plan Growth Index Mutual Funds as transparent public proxies and may differ slightly from official Total Return Index (TRI) values due to fund expenses and tracking error.</p>
                 <div class="mt-3 pt-3 border-t border-zinc-200/70 dark:border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                     <span class="font-semibold text-zinc-700 dark:text-zinc-300">FundPulse by Alex &amp; Allen</span>
-                    <div class="flex items-center gap-4">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
                         <a href="methodology.html" target="_blank" rel="noopener" class="text-zinc-500 hover:text-brand-600 dark:hover:text-brand-400 font-medium transition-colors">Methodology ↗</a>
+                        <button type="button" onclick="openFeedbackModal()" class="text-zinc-500 hover:text-brand-600 dark:hover:text-brand-400 font-medium transition-colors">Report bug / Idea</button>
                         <a href="https://www.youtube.com/@finalexnallen/videos" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-semibold text-rose-600 dark:text-rose-400 hover:underline">
                             <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
                             Watch on YouTube (@finalexnallen) ↗
@@ -836,11 +846,140 @@
         </div>
     </div>
 
+    <!-- Lightweight Feedback / Bug Report Modal -->
+    <div id="feedback-modal" onclick="if(event.target===this) closeFeedbackModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#161618] flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base text-zinc-900 dark:text-white">Send Feedback</h3>
+                    <p class="text-xs text-zinc-500 mt-0.5">Spotted a data glitch or want a feature? Tell Alex &amp; Allen.</p>
+                </div>
+                <button type="button" onclick="closeFeedbackModal()" class="p-1.5 text-zinc-400 hover:text-zinc-900 dark:hover:text-white rounded-lg" aria-label="Close Feedback Modal">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-5 flex flex-col gap-3.5">
+                <div class="grid grid-cols-3 gap-1.5 p-1 bg-zinc-100 dark:bg-white/5 rounded-xl">
+                    <button type="button" id="fb-type-bug" onclick="setFeedbackType('Bug / Glitch')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition-all">Bug</button>
+                    <button type="button" id="fb-type-data" onclick="setFeedbackType('Data Issue')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Data Issue</button>
+                    <button type="button" id="fb-type-idea" onclick="setFeedbackType('Feature Request')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Feature Idea</button>
+                </div>
+                <textarea id="feedback-message" rows="4" placeholder="Describe what happened, the fund name, or the feature you'd love to see..." class="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand-500/50 resize-none"></textarea>
+                <div id="feedback-context" class="text-[11px] text-zinc-400 bg-zinc-100/70 dark:bg-white/5 rounded-lg px-3 py-2 truncate"></div>
+            </div>
+            <div class="px-5 py-3.5 border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#161618] flex items-center justify-between gap-2">
+                <button type="button" onclick="copyFeedbackReport()" class="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-brand-500 text-xs font-semibold transition-colors">
+                    Copy Report
+                </button>
+                <button type="button" onclick="submitFeedbackReport()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm transition-colors">
+                    Submit Feedback ↗
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Global Tooltip & Toast Container -->
     <div id="global-tooltip" class="fixed z-[100] max-w-xs p-3 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs rounded-xl shadow-xl font-medium pointer-events-none opacity-0 transition-opacity duration-150 border border-white/10 dark:border-zinc-200 leading-relaxed" style="left:-999px;top:-999px;"></div>
     <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5"></div>
 
     <script>
+        // ============================================================
+        // PRODUCTION ANALYTICS & FEEDBACK CONFIG (Drop-in ready)
+        // ============================================================
+        const FUNDPULSE_CONFIG = {
+            cloudflareBeaconToken: '', // Optional: paste Cloudflare Web Analytics token (auto-enabled on Cloudflare Pages)
+            gaMeasurementId: '',       // Optional: paste GA4 ID (e.g. 'G-XXXXXXXXXX')
+            feedbackFormUrl: '',       // Optional: paste Google Form / Tally URL (blank = pre-filled GitHub Issue)
+            githubRepo: 'brucebmwayne1-sketch/mf-analyzer'
+        };
+
+        (function initAnalytics() {
+            if (FUNDPULSE_CONFIG.cloudflareBeaconToken) {
+                const s = document.createElement('script');
+                s.defer = true;
+                s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+                s.setAttribute('data-cf-beacon', JSON.stringify({ token: FUNDPULSE_CONFIG.cloudflareBeaconToken }));
+                document.head.appendChild(s);
+            }
+            if (FUNDPULSE_CONFIG.gaMeasurementId) {
+                const s = document.createElement('script');
+                s.async = true;
+                s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(FUNDPULSE_CONFIG.gaMeasurementId)}`;
+                document.head.appendChild(s);
+                window.dataLayer = window.dataLayer || [];
+                window.gtag = function () { window.dataLayer.push(arguments); };
+                window.gtag('js', new Date());
+                window.gtag('config', FUNDPULSE_CONFIG.gaMeasurementId, { anonymize_ip: true });
+            }
+        })();
+
+        function fpTrack(eventName, params = {}) {
+            try {
+                if (typeof window.gtag === 'function') window.gtag('event', eventName, params);
+                if (typeof window.plausible === 'function') window.plausible(eventName, { props: params });
+                if (window.umami && typeof window.umami.track === 'function') window.umami.track(eventName, params);
+            } catch {}
+        }
+
+        let feedbackType = 'Bug / Glitch';
+        function setFeedbackType(t) {
+            feedbackType = t;
+            const onCls = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition-all';
+            const offCls = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all';
+            const map = { 'Bug / Glitch': 'fb-type-bug', 'Data Issue': 'fb-type-data', 'Feature Request': 'fb-type-idea' };
+            Object.entries(map).forEach(([k, id]) => {
+                const el = gid(id);
+                if (el) el.className = k === t ? onCls : offCls;
+            });
+        }
+        function openFeedbackModal() {
+            const modal = gid('feedback-modal');
+            if (!modal) return;
+            setFeedbackType('Bug / Glitch');
+            const ctxEl = gid('feedback-context');
+            if (ctxEl) ctxEl.textContent = `Context: ${window.location.pathname}${window.location.search} · ${window.innerWidth}×${window.innerHeight}`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => gid('feedback-message')?.focus(), 50);
+            fpTrack('open_feedback');
+        }
+        function closeFeedbackModal() {
+            const modal = gid('feedback-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function buildFeedbackPayload() {
+            const msg = (gid('feedback-message')?.value || '').trim();
+            const ctx = `Page: ${window.location.href}\nViewport: ${window.innerWidth}x${window.innerHeight}`;
+            return {
+                title: `[${feedbackType}] ${msg ? msg.slice(0, 72) : 'FundPulse User Feedback'}`,
+                body: `${msg || '(Please add details here)'}\n\n---\n${ctx}`
+            };
+        }
+        async function copyFeedbackReport() {
+            const p = buildFeedbackPayload();
+            const txt = `${p.title}\n\n${p.body}`;
+            try {
+                await navigator.clipboard.writeText(txt);
+                showToast('Feedback report copied to clipboard!');
+            } catch {
+                showToast('Could not copy automatically — please copy your text manually.', true);
+            }
+        }
+        function submitFeedbackReport() {
+            const p = buildFeedbackPayload();
+            fpTrack('submit_feedback', { type: feedbackType });
+            if (FUNDPULSE_CONFIG.feedbackFormUrl) {
+                window.open(FUNDPULSE_CONFIG.feedbackFormUrl, '_blank', 'noopener');
+            } else {
+                const url = `https://github.com/${FUNDPULSE_CONFIG.githubRepo}/issues/new?title=${encodeURIComponent(p.title)}&body=${encodeURIComponent(p.body)}`;
+                window.open(url, '_blank', 'noopener');
+            }
+            closeFeedbackModal();
+            showToast('Opened feedback form in a new tab — thank you!');
+        }
+
         // ============================================================
         // SHARED STATE & UTILITIES
         // ============================================================
@@ -1144,6 +1283,7 @@
 
         function switchWorkspace(ws, opts = {}) {
             activeWorkspace = ws;
+            fpTrack('workspace_view', { workspace: ws });
             const isScreener = ws === 'screener';
             const isAnalyzer = ws === 'analyzer';
             const isDiscover = ws === 'discover';
@@ -1158,8 +1298,8 @@
             gid('workspace-xray').classList.toggle('hidden', !isXray);
             gid('workspace-xray').classList.toggle('flex', isXray);
 
-            const activeCls = 'px-3 sm:px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5 whitespace-nowrap';
-            const idleCls = 'px-3 sm:px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-xs sm:text-sm transition-all flex items-center gap-1.5 whitespace-nowrap';
+            const activeCls = 'justify-center px-1.5 sm:px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-[11px] sm:text-sm transition-all flex items-center gap-1 sm:gap-1.5 whitespace-nowrap';
+            const idleCls = 'justify-center px-1.5 sm:px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-[11px] sm:text-sm transition-all flex items-center gap-1 sm:gap-1.5 whitespace-nowrap';
             gid('nav-screener').className = isScreener ? activeCls : idleCls;
             gid('nav-analyzer').className = isAnalyzer ? activeCls : idleCls;
             gid('nav-discover').className = isDiscover ? activeCls : idleCls;
@@ -2102,6 +2242,7 @@
                 }
 
                 if (!opts.skipHistory) pushRoute({ category: slug });
+                fpTrack('screener_category', { category: slug, plan: screenerPlan });
 
                 renderScreenerTable();
             } catch (err) {
@@ -2338,10 +2479,10 @@
                         <span class="text-brand-500 text-xs font-bold" title="Pinned Benchmark">★</span>
                     </td>
                     <td class="sticky-col-name px-3 py-2.5 bg-[#effaf5] dark:bg-[#111d1a]">
-                        <div class="truncate max-w-[230px] sm:max-w-[255px]">
-                            <div class="font-bold text-brand-700 dark:text-brand-400 truncate flex items-center gap-1.5" title="${b.label}">
-                                <span>${b.label}</span>
-                                <span class="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400">· ${isDefault ? 'Category Benchmark' : 'Benchmark'}</span>
+                        <div class="truncate max-w-[136px] sm:max-w-[255px]">
+                            <div class="font-bold text-xs sm:text-sm text-brand-700 dark:text-brand-400 truncate flex items-center gap-1.5" title="${b.label}">
+                                <span class="truncate">${b.label}</span>
+                                <span class="hidden sm:inline text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 shrink-0">· ${isDefault ? 'Category Benchmark' : 'Benchmark'}</span>
                             </div>
                         </div>
                     </td>
@@ -2389,10 +2530,10 @@
                 const tdName = document.createElement('td');
                 tdName.className = `sticky-col-name px-3 py-2.5 ${stickyBg}`;
                 const nameRow = document.createElement('div');
-                nameRow.className = 'flex items-start gap-2 max-w-[235px] sm:max-w-[265px]';
+                nameRow.className = 'flex items-start gap-1.5 sm:gap-2 max-w-[136px] sm:max-w-[265px]';
                 const starBtn = document.createElement('button');
                 const saved = isWatchlisted(fund.isin);
-                starBtn.className = `mt-0.5 text-sm leading-none shrink-0 transition-colors ${saved ? 'text-amber-400' : 'text-zinc-300 dark:text-zinc-700 hover:text-amber-400'}`;
+                starBtn.className = `mt-0.5 text-xs sm:text-sm leading-none shrink-0 transition-colors ${saved ? 'text-amber-400' : 'text-zinc-300 dark:text-zinc-700 hover:text-amber-400'}`;
                 starBtn.textContent = saved ? '★' : '☆';
                 starBtn.title = saved ? 'Remove from Watchlist' : 'Save to Watchlist';
                 starBtn.addEventListener('click', e => {
@@ -2402,7 +2543,7 @@
                 const nameWrap = document.createElement('div');
                 nameWrap.className = 'truncate min-w-0 flex-1';
                 const btn = document.createElement('button');
-                btn.className = 'font-semibold text-zinc-900 dark:text-zinc-100 hover:text-brand-600 dark:hover:text-brand-400 transition-colors text-left truncate max-w-full block';
+                btn.className = 'text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100 hover:text-brand-600 dark:hover:text-brand-400 transition-colors text-left truncate max-w-full block';
                 btn.textContent = fund.name;
                 btn.title = `${fund.name} — Click for full Deep-Dive Analyzer`;
                 btn.addEventListener('click', () => openFundInAnalyzer(fund));
@@ -2491,7 +2632,7 @@
 
         function buildTh(headId, bodyId, cols) {
             const h = gid(headId); if (!h) return;
-            h.innerHTML = `<tr>${cols.map((c, i) => `<th class="px-5 py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-left select-none border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#161618]" onclick="sortAnalyzerTable(this, '${bodyId}', ${i})"><div class="flex items-center gap-1.5 ${i > 0 ? 'justify-end' : ''}"><span>${c.label}</span>${c.tip ? `<span class="info-tooltip text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-help" data-tooltip="${c.tip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>` : ''}<span class="sort-indicator text-zinc-400 text-[10px] ml-0.5">↕</span></div></th>`).join('')}</tr>`;
+            h.innerHTML = `<tr>${cols.map((c, i) => `<th class="px-2.5 sm:px-5 py-2.5 sm:py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-[10px] sm:text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-left select-none border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#161618]" onclick="sortAnalyzerTable(this, '${bodyId}', ${i})"><div class="flex items-center gap-1 sm:gap-1.5 ${i > 0 ? 'justify-end' : ''}"><span>${c.label}</span>${c.tip ? `<span class="info-tooltip text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-help" data-tooltip="${c.tip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>` : ''}<span class="sort-indicator text-zinc-400 text-[10px] ml-0.5">↕</span></div></th>`).join('')}</tr>`;
         }
 
         function buildAnalyzerHeaders() {
@@ -2507,7 +2648,7 @@
             buildTh('capture-head', 'capture-body', [{label:'Fund'},{label:'Up Capture',tip:'How much of the market rally the fund captured in good months. Example: 105% means it rose slightly more than the index. Higher is better.'},{label:'Down Capture',tip:'How much of the market fall the fund suffered in bad months. Example: 75% means it fell 25% less than the index. Lower is better.'}]);
         }
 
-        const fundCell = s => `<div class="flex items-center gap-3"><div class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${s.color}"></div><span class="font-semibold text-zinc-900 dark:text-zinc-100 truncate max-w-[160px] md:max-w-[240px]" title="${s.name}">${getShortName(s.name)}</span></div>`;
+        const fundCell = s => `<div class="flex items-center gap-2 sm:gap-3"><div class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0" style="background-color:${s.color}"></div><span class="font-semibold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 truncate max-w-[125px] sm:max-w-[240px]" title="${s.name}">${getShortName(s.name)}</span></div>`;
         const valCell = (v, pct = true, inv = false) => {
             const n = parseFloat(v); if (isNaN(n)) return v;
             const cls = (inv ? n < 0 : n > 0) ? 'text-emerald-600 dark:text-emerald-400' : (n === 0 ? 'text-zinc-500' : 'text-rose-600 dark:text-rose-400');
@@ -2517,7 +2658,7 @@
             const cls = v > 0 ? 'text-emerald-600 dark:text-emerald-400' : (v === 0 ? 'text-zinc-500' : 'text-rose-600 dark:text-rose-400');
             return `<span class="font-semibold ${cls}">${formatC(v)}</span>`;
         };
-        const trRow = cells => `<tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors border-b border-zinc-100 dark:border-white/5 last:border-0">${cells.map((c, i) => `<td class="px-5 py-3.5 ${i > 0 ? 'text-right' : ''}">${c}</td>`).join('')}</tr>`;
+        const trRow = cells => `<tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors border-b border-zinc-100 dark:border-white/5 last:border-0">${cells.map((c, i) => `<td class="px-2.5 sm:px-5 py-2.5 sm:py-3.5 text-xs sm:text-sm ${i > 0 ? 'text-right' : ''}">${c}</td>`).join('')}</tr>`;
 
         function drawLineChart(ctxId, inst, labels, ds, yLab, tooltipCb, log = false, vMarkers = []) {
             if (inst) inst.destroy();
@@ -2608,8 +2749,8 @@
             ['performance', 'portfolio', 'style', 'rolling', 'calendar', 'drawdown', 'deepdive'].forEach(id => {
                 const b = gid('btn-tab-' + id), v = gid('view-' + id), to = gid('tools-' + id);
                 if (b) b.className = id === t
-                    ? 'px-4 py-2 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-all whitespace-nowrap'
-                    : 'px-4 py-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap';
+                    ? 'px-2.5 sm:px-4 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-xs sm:text-sm transition-all whitespace-nowrap'
+                    : 'px-2.5 sm:px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-xs sm:text-sm transition-all whitespace-nowrap';
                 if (v) { v.classList.toggle('hidden', id !== t); v.classList.toggle('flex', id === t); }
                 if (to) { to.classList.toggle('hidden', id !== t); to.classList.toggle('flex', id === t); }
             });
@@ -3118,18 +3259,18 @@
                     </svg>
 
                     <!-- Clean 3-Stat Breakdown Strip -->
-                    <div class="w-full grid grid-cols-3 gap-2.5 pt-3 border-t border-zinc-200/70 dark:border-white/5 text-center tabular-nums">
-                        <div class="p-3 rounded-xl bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-white/10">
-                            <div class="text-[11px] font-semibold text-zinc-500 truncate px-1" title="${A.fund.name}">Unique to A</div>
-                            <div class="text-base font-extrabold text-zinc-900 dark:text-white mt-0.5">${uniqCntA} <span class="text-xs font-semibold text-zinc-400">stocks</span></div>
+                    <div class="w-full grid grid-cols-3 gap-2 sm:gap-2.5 pt-3 border-t border-zinc-200/70 dark:border-white/5 text-center tabular-nums">
+                        <div class="p-2 sm:p-3 rounded-xl bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-white/10">
+                            <div class="text-[10px] sm:text-[11px] font-semibold text-zinc-500 truncate" title="${A.fund.name}"><span class="sm:hidden">Only A</span><span class="hidden sm:inline">Unique to A</span></div>
+                            <div class="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-white mt-0.5">${uniqCntA} <span class="text-[11px] sm:text-xs font-semibold text-zinc-400">stocks</span></div>
                         </div>
-                        <div class="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-300/60 dark:border-emerald-700/50">
-                            <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Common</div>
-                            <div class="text-base font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">${ov.commonCount} <span class="text-xs font-semibold opacity-80">stocks</span></div>
+                        <div class="p-2 sm:p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-300/60 dark:border-emerald-700/50">
+                            <div class="text-[10px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Common</div>
+                            <div class="text-sm sm:text-base font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">${ov.commonCount} <span class="text-[11px] sm:text-xs font-semibold opacity-80">stocks</span></div>
                         </div>
-                        <div class="p-3 rounded-xl bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-white/10">
-                            <div class="text-[11px] font-semibold text-zinc-500 truncate px-1" title="${B.fund.name}">Unique to B</div>
-                            <div class="text-base font-extrabold text-zinc-900 dark:text-white mt-0.5">${uniqCntB} <span class="text-xs font-semibold text-zinc-400">stocks</span></div>
+                        <div class="p-2 sm:p-3 rounded-xl bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-white/10">
+                            <div class="text-[10px] sm:text-[11px] font-semibold text-zinc-500 truncate" title="${B.fund.name}"><span class="sm:hidden">Only B</span><span class="hidden sm:inline">Unique to B</span></div>
+                            <div class="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-white mt-0.5">${uniqCntB} <span class="text-[11px] sm:text-xs font-semibold text-zinc-400">stocks</span></div>
                         </div>
                     </div>
                 </div>
@@ -3933,7 +4074,7 @@
                 const isReg = Boolean(pf?.isRegular || regularToDirectMap[s.isin]);
                 const hasScores = !s.isBenchmark && !isReg && (sc.return !== null && sc.return !== undefined || sc.safety !== null && sc.safety !== undefined || sc.manager !== null && sc.manager !== undefined);
 
-                return `<div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#161618] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
+                return `<div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-2.5 rounded-2xl bg-white dark:bg-[#161618] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-full h-1" style="background-color:${s.color}"></div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5 min-w-0">
@@ -4277,6 +4418,7 @@
 
         function copyAnalyzerShareLink() {
             if (!selected.length) return;
+            fpTrack('share_comparison', { count: selected.length });
             const url = new URL(window.location.origin + window.location.pathname);
             url.searchParams.set('view', 'analyzer');
             url.searchParams.set('funds', selected.map(s => s.isin).join(','));
@@ -4676,30 +4818,33 @@
                     </div>
 
                     <!-- Top 10 Combined Stocks -->
-                    <div class="xl:col-span-7 rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-5 flex flex-col gap-3.5 shadow-sm">
-                        <div class="flex items-center justify-between gap-2">
+                    <div class="xl:col-span-7 rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 sm:p-5 flex flex-col gap-3.5 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
                             <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Top 10 Combined Stocks</h3>
                             <span class="text-[11px] text-zinc-400">Your true portfolio weight across all funds</span>
                         </div>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left text-xs whitespace-nowrap tabular-nums">
+                            <table class="w-full text-left text-xs tabular-nums">
                                 <thead class="border-b border-zinc-200 dark:border-white/10 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                                     <tr>
-                                        <th class="py-2 pr-3">Stock</th>
-                                        <th class="py-2 px-2">Sector</th>
-                                        <th class="py-2 px-2 text-center">Held In</th>
-                                        <th class="py-2 pl-2 text-right">Portfolio %</th>
+                                        <th class="py-2 pr-2 sm:pr-3">Stock</th>
+                                        <th class="hidden sm:table-cell py-2 px-2">Sector</th>
+                                        <th class="py-2 px-1.5 sm:px-2 text-center whitespace-nowrap">Held In</th>
+                                        <th class="py-2 pl-1.5 sm:pl-2 text-right whitespace-nowrap">Weight</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-zinc-100 dark:divide-white/5">
                                     ${top10Stocks.length ? top10Stocks.map(st => `
                                         <tr>
-                                            <td class="py-2.5 pr-3 font-semibold text-zinc-900 dark:text-zinc-100">${st.name}</td>
-                                            <td class="py-2.5 px-2 text-zinc-500 dark:text-zinc-400">${st.sector || '—'}</td>
-                                            <td class="py-2.5 px-2 text-center">
-                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.funds.length >= 2 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-zinc-100 dark:bg-white/5 text-zinc-500'}">${st.funds.length}/${norm.length} funds</span>
+                                            <td class="py-2.5 pr-2 sm:pr-3 font-semibold text-zinc-900 dark:text-zinc-100">
+                                                <div class="leading-snug">${st.name}</div>
+                                                <div class="sm:hidden text-[10px] font-normal text-zinc-400 mt-0.5">${st.sector || '—'}</div>
                                             </td>
-                                            <td class="py-2.5 pl-2 text-right font-extrabold text-zinc-900 dark:text-white">${st.w.toFixed(2)}%</td>
+                                            <td class="hidden sm:table-cell py-2.5 px-2 text-zinc-500 dark:text-zinc-400 whitespace-nowrap">${st.sector || '—'}</td>
+                                            <td class="py-2.5 px-1.5 sm:px-2 text-center whitespace-nowrap">
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.funds.length >= 2 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-zinc-100 dark:bg-white/5 text-zinc-500'}">${st.funds.length}/${norm.length}</span>
+                                            </td>
+                                            <td class="py-2.5 pl-1.5 sm:pl-2 text-right font-extrabold text-zinc-900 dark:text-white whitespace-nowrap">${st.w.toFixed(2)}%</td>
                                         </tr>
                                     `).join('') : '<tr><td colspan="4" class="py-6 text-center text-zinc-400">No equity stock holdings found.</td></tr>'}
                                 </tbody>
@@ -5440,7 +5585,7 @@
                     if (!e.target.closest('#xray-search-container')) gid('xray-suggestions')?.classList.add('hidden');
                 });
                 document.addEventListener('keydown', e => {
-                    if (e.key === 'Escape') { closeFilterModal(); closeCompareModal(); closeWatchlistModal(); }
+                    if (e.key === 'Escape') { closeFilterModal(); closeCompareModal(); closeWatchlistModal(); closeFeedbackModal(); }
                 });
                 gid('filter-modal').addEventListener('click', e => { if (e.target === gid('filter-modal')) closeFilterModal(); });
                 gid('compare-modal').addEventListener('click', e => { if (e.target === gid('compare-modal')) closeCompareModal(); });

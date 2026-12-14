@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /ideas.html
+Disallow: /data/ideas.json
+
+Sitemap: https://brucebmwayne1-sketch.github.io/mf-analyzer/sitemap.xml
