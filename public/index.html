@@ -37,7 +37,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css">
+    <link rel="stylesheet" href="assets/styles.css?v=20261214c">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -962,7 +962,7 @@
     </nav>
 
     <!-- Global Tooltip & Toast Container -->
-    <div id="global-tooltip" role="tooltip" class="fixed z-[100] max-w-[280px] p-3 bg-zinc-900 dark:bg-[#1B2A46] text-white dark:text-zinc-50 text-xs rounded-xl shadow-2xl font-medium pointer-events-none opacity-0 transition-opacity duration-150 border border-white/10 dark:border-brand-400/25 leading-relaxed" style="left:-999px;top:-999px;"></div>
+    <div id="global-tooltip" role="tooltip" class="fixed z-[100] p-3 bg-zinc-900 dark:bg-[#1B2A46] text-white dark:text-zinc-50 text-xs rounded-xl shadow-2xl font-medium pointer-events-none opacity-0 transition-opacity duration-150 border border-white/10 dark:border-brand-400/25 leading-relaxed" style="left:-9999px;top:-9999px;max-width:min(280px, calc(100vw - 24px));"></div>
     <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 flex flex-col gap-2.5"></div>
 
     <script>
@@ -1278,12 +1278,16 @@
                 tt.innerHTML = `<div>${txt}</div>${linkHtml}`;
                 tt.classList.remove('pointer-events-none');
                 tt.classList.add('pointer-events-auto');
+                // Place briefly inside viewport before measuring so max-width wraps identically on desktop & 390px mobile
+                tt.style.left = '12px';
+                tt.style.top = '0px';
                 const r = t.getBoundingClientRect();
                 const ttH = tt.offsetHeight;
                 const ttW = tt.offsetWidth;
                 const aboveTop = r.top - ttH - 8;
                 const top = aboveTop >= 10 ? aboveTop : Math.min(window.innerHeight - ttH - 10, r.bottom + 8);
-                const left = Math.min(window.innerWidth - ttW - 12, Math.max(10, r.left - ttW / 2 + r.width / 2));
+                const maxLeft = Math.max(12, window.innerWidth - ttW - 12);
+                const left = Math.min(maxLeft, Math.max(12, r.left - ttW / 2 + r.width / 2));
                 tt.style.top = top + 'px';
                 tt.style.left = left + 'px';
                 tt.classList.remove('opacity-0');
