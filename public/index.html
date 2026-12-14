@@ -3932,29 +3932,25 @@
                 const sc = pf?.scores || {};
                 const isReg = Boolean(pf?.isRegular || regularToDirectMap[s.isin]);
                 const hasScores = !s.isBenchmark && !isReg && (sc.return !== null && sc.return !== undefined || sc.safety !== null && sc.safety !== undefined || sc.manager !== null && sc.manager !== undefined);
-                const mgrInline = pf ? formatManagersDisplay(pf).inlineHtml : '';
 
-                return `<div class="flex flex-col justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#161618] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
+                return `<div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#161618] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-full h-1" style="background-color:${s.color}"></div>
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="text-xs text-zinc-600 dark:text-zinc-300 font-bold truncate" title="${s.name}">${getShortName(s.name)}</span>
-                                ${isReg ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">Regular</span>' : ''}
-                                ${s.isBenchmark ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-white/10 text-zinc-500 shrink-0">Benchmark</span>' : ''}
-                            </div>
-                            <div class="text-xl sm:text-2xl tracking-tight font-extrabold tabular-nums mt-1 leading-none ${cn >= 0 ? 'text-zinc-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}">${c}</div>
-                            <div class="text-[11px] text-zinc-400 mt-1 tabular-nums">${s.dObjs[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} – ${s.dObjs.at(-1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-xs text-zinc-600 dark:text-zinc-300 font-bold truncate" title="${s.name}">${getShortName(s.name)}</span>
+                            ${isReg ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">Regular</span>' : ''}
+                            ${s.isBenchmark ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-white/10 text-zinc-500 shrink-0">Benchmark</span>' : ''}
                         </div>
-                        ${hasScores ? `
-                            <div class="flex items-center gap-2 shrink-0">
-                                ${renderDiscoverScoreRing(sc.return, 'Return', 'Return Score (/100): Past returns & consistency in beating the benchmark.')}
-                                ${renderDiscoverScoreRing(sc.safety, 'Safety', 'Safety Score (/100): Smaller falls in crashes & faster recoveries.')}
-                                ${renderDiscoverScoreRing(sc.manager, 'Manager', 'Manager Score (/100): Tenure of the current fund manager.')}
-                            </div>
-                        ` : ''}
+                        <div class="text-xl sm:text-2xl tracking-tight font-extrabold tabular-nums mt-1 leading-none ${cn >= 0 ? 'text-zinc-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}">${c}</div>
+                        <div class="text-[11px] text-zinc-400 mt-1 tabular-nums">${s.dObjs[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} – ${s.dObjs.at(-1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</div>
                     </div>
-                    ${mgrInline && !s.isBenchmark ? `<div class="pt-2 border-t border-zinc-100 dark:border-white/5 text-[11px] leading-snug text-zinc-500 dark:text-zinc-400"><span class="font-semibold text-zinc-600 dark:text-zinc-300 mr-1">Managers:</span>${mgrInline}</div>` : ''}
+                    ${hasScores ? `
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${renderDiscoverScoreRing(sc.return, 'Return', 'Return Score (/100): Past returns & consistency in beating the benchmark.')}
+                            ${renderDiscoverScoreRing(sc.safety, 'Safety', 'Safety Score (/100): Smaller falls in crashes & faster recoveries.')}
+                            ${renderDiscoverScoreRing(sc.manager, 'Manager', 'Manager Score (/100): Tenure of the current fund manager.')}
+                        </div>
+                    ` : ''}
                 </div>`;
             }).join('');
 
