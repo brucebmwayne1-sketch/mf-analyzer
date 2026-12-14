@@ -9,14 +9,14 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Plus Jakarta Sans', 'Instrument Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
       },
       colors: {
-        // Soft Mist (Default Light) & Midnight Classic (Dark)
+        // Soft Mist (Light) & Polished Midnight Classic (Default Dark)
         bgLight: '#E8EEF5',
         cardLight: '#F8FAFD',
-        bgDark: '#0C1220',
-        cardDark: '#141E32',
+        bgDark: '#0B111E',
+        cardDark: '#121B2E',
         // Calm Royal Cobalt (Light) <-> Sky Blue (Dark)
         brand: {
           50: '#EFF6FF',
@@ -30,19 +30,19 @@ export default {
           900: '#0F2557',
           950: '#08142E',
         },
-        // Unified Soft-Mist / Midnight-Navy Neutrals
+        // Unified Soft-Mist / Polished Midnight-Navy Neutrals
         zinc: {
-          50: '#F2F6FB',
+          50: '#EEF3FA',
           100: '#E4ECF5',
           200: '#CFDCE9',
           300: '#B2C4D8',
-          400: '#7285A8',
+          400: '#8BA0C0',
           500: '#596E88',
           600: '#41566E',
-          700: '#273859',
-          800: '#1B2740',
-          900: '#101829',
-          950: '#090E1A',
+          700: '#243554',
+          800: '#18253F',
+          900: '#0E1627',
+          950: '#080D18',
         },
         // Pine Teal (Light) <-> Seafoam Teal (Dark) for returns & scores
         emerald: {
@@ -75,7 +75,7 @@ export default {
       },
       boxShadow: {
         fintech: '0 2px 10px rgba(16, 32, 51, 0.05)',
-        'fintech-dark': '0 8px 28px rgba(4, 8, 18, 0.45)',
+        'fintech-dark': '0 10px 30px rgba(3, 7, 18, 0.45)',
       },
     },
   },

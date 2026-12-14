@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" class="antialiased">
+<html lang="en" class="dark antialiased">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FundPulse by Alex &amp; Allen — Indian Mutual Fund Screener &amp; Analytics</title>
     <meta name="description" content="Screen 1,760+ Direct &amp; Regular Indian Mutual Funds with FundPulse Scores, Style Matrix, Portfolio Overlap, SIP/Lumpsum calculator, rolling returns, and crash drawdowns — by Alex &amp; Allen.">
-    <meta id="meta-theme-color" name="theme-color" content="#E8EEF5">
+    <meta id="meta-theme-color" name="theme-color" content="#0B111E">
     <script>
         (function () {
             try {
-                if (localStorage.getItem('fundpulse-theme-v2') === 'dark') {
-                    document.documentElement.classList.add('dark');
+                if (localStorage.getItem('fundpulse-theme-v3') === 'light') {
+                    document.documentElement.classList.remove('dark');
                     var mc = document.getElementById('meta-theme-color');
-                    if (mc) mc.setAttribute('content', '#0C1220');
+                    if (mc) mc.setAttribute('content', '#E8EEF5');
                 }
             } catch (e) {}
         })();
@@ -34,7 +34,7 @@
     <meta name="twitter:image" content="https://brucebmwayne1-sketch.github.io/mf-analyzer/assets/og-card.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="assets/styles.css">
@@ -47,7 +47,7 @@
         th:hover .sort-indicator, th[data-sort="asc"] .sort-indicator, th[data-sort="desc"] .sort-indicator { opacity: 1; }
 
         .bg-grid-pattern { background-image: radial-gradient(rgba(16,32,51,0.055) 1px, transparent 1px); background-size: 24px 24px; }
-        .dark .bg-grid-pattern { background-image: radial-gradient(rgba(148,163,184,0.065) 1px, transparent 1px); }
+        .dark .bg-grid-pattern { background-image: radial-gradient(rgba(148,179,224,0.045) 1px, transparent 1px); }
 
         /* Sticky Screener Table Columns */
         #screener-table { border-collapse: separate; border-spacing: 0; }
@@ -83,10 +83,10 @@
         ::-webkit-scrollbar-thumb:hover { background: rgba(113,113,122,0.55); }
     </style>
 </head>
-<body class="bg-bgLight dark:bg-bgDark text-zinc-900 dark:text-zinc-50 min-h-screen flex flex-col transition-colors duration-200 selection:bg-brand-500/30 selection:text-brand-900 dark:selection:text-brand-100">
+<body class="bg-bgLight dark:bg-bgDark text-zinc-900 dark:text-zinc-50 min-h-screen flex flex-col selection:bg-brand-500/30 selection:text-brand-900 dark:selection:text-brand-100">
 
     <!-- Glass Header (Slim single-row app bar on mobile; full nav on desktop) -->
-    <header class="sticky top-0 z-40 backdrop-blur-xl bg-cardLight/90 dark:bg-[#101829]/90 border-b border-zinc-200 dark:border-zinc-700/60 transition-colors duration-200">
+    <header class="sticky top-0 z-40 backdrop-blur-xl bg-cardLight/90 dark:bg-[#0E1627]/90 border-b border-zinc-200 dark:border-white/10">
         <div class="max-w-[1520px] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3">
             <!-- Brand -->
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -104,17 +104,17 @@
 
             <!-- Desktop Workspace Switcher (Mobile uses native fixed bottom tab bar) -->
             <div class="hidden md:flex p-1 bg-zinc-200/60 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10">
-                <button id="nav-screener" onclick="switchWorkspace('screener')" class="justify-center px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-all flex items-center gap-1.5 whitespace-nowrap">
+                <button id="nav-screener" onclick="switchWorkspace('screener')" class="justify-center px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap">
                     Screener
                 </button>
-                <button id="nav-analyzer" onclick="switchWorkspace('analyzer')" class="justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all flex items-center gap-1.5 whitespace-nowrap">
+                <button id="nav-analyzer" onclick="switchWorkspace('analyzer')" class="justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap">
                     <span>Deep Analyzer</span>
                     <span id="nav-compare-badge" class="hidden px-1.5 py-0.5 text-[11px] font-bold rounded-md bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] leading-none tabular-nums">0</span>
                 </button>
-                <button id="nav-discover" onclick="switchWorkspace('discover')" class="justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all flex items-center gap-1.5 whitespace-nowrap">
+                <button id="nav-discover" onclick="switchWorkspace('discover')" class="justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap">
                     Discover
                 </button>
-                <button id="nav-xray" onclick="switchWorkspace('xray')" class="justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all flex items-center gap-1.5 whitespace-nowrap">
+                <button id="nav-xray" onclick="switchWorkspace('xray')" class="justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap">
                     Portfolio X-Ray
                 </button>
             </div>
@@ -304,7 +304,7 @@
                         <h2 id="screener-title" class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Category</h2>
                         <p id="screener-subtext" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5"></p>
                     </div>
-                    <div id="screener-beat-pill" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-brand-500/10 border border-brand-500/20 text-xs font-semibold text-brand-700 dark:text-brand-400 w-fit tabular-nums"></div>
+                    <div id="screener-beat-pill" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-brand-500/10 dark:bg-brand-400/15 border border-brand-500/20 dark:border-brand-400/35 text-xs font-semibold text-brand-700 dark:text-brand-300 w-fit tabular-nums"></div>
                 </div>
 
                 <!-- Sleek Compact Bar: Quick Filters + Benchmarks + Column Toggles (Desktop only — keeps mobile Screener super minimal) -->
@@ -1258,18 +1258,18 @@
         }
 
         function initTheme() {
-            const stored = safeStorage.getItem('fundpulse-theme-v2');
-            const dark = stored === 'dark'; // Soft Mist (Light) default; Midnight Classic on Dark toggle
+            const stored = safeStorage.getItem('fundpulse-theme-v3');
+            const dark = stored !== 'light'; // Polished Midnight Classic (Dark) default; Soft Mist on Light toggle
             document.documentElement.classList.toggle('dark', dark);
             const mc = gid('meta-theme-color');
-            if (mc) mc.setAttribute('content', dark ? '#0C1220' : '#E8EEF5');
+            if (mc) mc.setAttribute('content', dark ? '#0B111E' : '#E8EEF5');
             syncSeriesColorsToTheme();
             renderThemeIcon(dark);
             gid('theme-toggle').onclick = () => {
                 const nextDark = !isDarkMode();
                 document.documentElement.classList.toggle('dark', nextDark);
-                safeStorage.setItem('fundpulse-theme-v2', nextDark ? 'dark' : 'light');
-                if (mc) mc.setAttribute('content', nextDark ? '#0C1220' : '#E8EEF5');
+                safeStorage.setItem('fundpulse-theme-v3', nextDark ? 'dark' : 'light');
+                if (mc) mc.setAttribute('content', nextDark ? '#0B111E' : '#E8EEF5');
                 syncSeriesColorsToTheme();
                 renderThemeIcon(nextDark);
                 updateChartThemes();
@@ -1290,7 +1290,7 @@
         }
 
         function updateChartThemes() {
-            const dark = isDarkMode(), tc = dark ? '#7285A8' : '#596E88', gc = dark ? 'rgba(148,163,184,0.10)' : 'rgba(16,32,51,0.06)';
+            const dark = isDarkMode(), tc = dark ? '#8BA0C0' : '#596E88', gc = dark ? 'rgba(148,179,224,0.10)' : 'rgba(16,32,51,0.06)';
             [cPt, cRoll, cDd, cHist, ...portfolioPieCharts].forEach(c => {
                 if (!c) return;
                 if (c.config?.type === 'pie' && c.data?.datasets?.[0]) {
@@ -1399,10 +1399,14 @@
             gid('home-discovery').classList.remove('hidden');
             gid('home-discovery').classList.add('flex');
             switchWorkspace('screener', { skipHistory: true });
-            if (!opts.skipHistory) pushRoute({});
+            if (!opts.skipHistory) {
+                pushRoute({});
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }
         }
 
         function switchWorkspace(ws, opts = {}) {
+            const wsChanged = activeWorkspace !== ws;
             activeWorkspace = ws;
             fpTrack('workspace_view', { workspace: ws });
             const isScreener = ws === 'screener';
@@ -1419,19 +1423,21 @@
             gid('workspace-xray').classList.toggle('hidden', !isXray);
             gid('workspace-xray').classList.toggle('flex', isXray);
 
-            const activeCls = 'justify-center px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-all flex items-center gap-1.5 whitespace-nowrap';
-            const idleCls = 'justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all flex items-center gap-1.5 whitespace-nowrap';
-            gid('nav-screener').className = isScreener ? activeCls : idleCls;
-            gid('nav-analyzer').className = isAnalyzer ? activeCls : idleCls;
-            gid('nav-discover').className = isDiscover ? activeCls : idleCls;
-            gid('nav-xray').className = isXray ? activeCls : idleCls;
+            if (wsChanged) {
+                const activeCls = 'justify-center px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap';
+                const idleCls = 'justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap';
+                gid('nav-screener').className = isScreener ? activeCls : idleCls;
+                gid('nav-analyzer').className = isAnalyzer ? activeCls : idleCls;
+                gid('nav-discover').className = isDiscover ? activeCls : idleCls;
+                gid('nav-xray').className = isXray ? activeCls : idleCls;
 
-            const mActiveCls = 'relative flex flex-col items-center justify-center gap-1 text-brand-600 dark:text-brand-400 font-bold transition-colors';
-            const mIdleCls = 'relative flex flex-col items-center justify-center gap-1 text-zinc-500 dark:text-zinc-400 font-semibold transition-colors';
-            if (gid('mnav-screener')) gid('mnav-screener').className = isScreener ? mActiveCls : mIdleCls;
-            if (gid('mnav-discover')) gid('mnav-discover').className = isDiscover ? mActiveCls : mIdleCls;
-            if (gid('mnav-analyzer')) gid('mnav-analyzer').className = isAnalyzer ? mActiveCls : mIdleCls;
-            if (gid('mnav-xray')) gid('mnav-xray').className = isXray ? mActiveCls : mIdleCls;
+                const mActiveCls = 'relative flex flex-col items-center justify-center gap-1 text-brand-600 dark:text-brand-400 font-bold transition-colors';
+                const mIdleCls = 'relative flex flex-col items-center justify-center gap-1 text-zinc-500 dark:text-zinc-400 font-semibold transition-colors';
+                if (gid('mnav-screener')) gid('mnav-screener').className = isScreener ? mActiveCls : mIdleCls;
+                if (gid('mnav-discover')) gid('mnav-discover').className = isDiscover ? mActiveCls : mIdleCls;
+                if (gid('mnav-analyzer')) gid('mnav-analyzer').className = isAnalyzer ? mActiveCls : mIdleCls;
+                if (gid('mnav-xray')) gid('mnav-xray').className = isXray ? mActiveCls : mIdleCls;
+            }
 
             const showCsv = isScreener && !!currentCategoryPayload;
             gid('export-csv-btn').classList.toggle('hidden', !showCsv);
@@ -1898,7 +1904,7 @@
                     : `<div class="mt-3.5 pt-3 border-t border-zinc-100 dark:border-white/5 text-[11px] text-zinc-400">${cat.benchmarkShortName ? 'Benchmark: ' + cat.benchmarkShortName : `${cat.group} · Direct Plan Growth`}</div>`;
 
                 return `
-                    <button onclick="loadCategory('${cat.slug}')" class="group text-left bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 hover:border-brand-500/50 dark:hover:border-brand-500/50 p-3.5 md:p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-brand-500/50">
+                    <button type="button" onmouseenter="prefetchCategory('${cat.slug}')" ontouchstart="prefetchCategory('${cat.slug}')" onclick="loadCategory('${cat.slug}')" class="group text-left bg-cardLight dark:bg-cardDark hover:bg-white dark:hover:bg-[#18253F] rounded-2xl border border-zinc-200 dark:border-white/10 hover:border-brand-500/45 dark:hover:border-brand-400/40 p-3.5 md:p-5 shadow-sm transition-colors duration-150 flex flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">
                         <div>
                             <div class="flex flex-col md:flex-row md:items-start justify-between gap-0.5 md:gap-2">
                                 <h4 class="text-sm md:text-base font-bold text-zinc-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors leading-snug">${cat.displayName}</h4>
@@ -1991,7 +1997,7 @@
             ];
             gid('column-toggle-pills').innerHTML = defs.map(d => {
                 const on = colToggles[d.key];
-                return `<button onclick="toggleColumnGroup('${d.key}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors border ${on ? 'bg-brand-500/15 border-brand-500/40 text-brand-700 dark:text-brand-300' : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-white/10 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'}">${d.label}</button>`;
+                return `<button type="button" onclick="toggleColumnGroup('${d.key}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors border ${on ? 'bg-brand-500/15 dark:bg-brand-400/15 border-brand-500/40 dark:border-brand-400/40 text-brand-700 dark:text-brand-300' : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-white/10 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:border-zinc-300 dark:hover:border-brand-400/30'}">${d.label}</button>`;
             }).join('');
         }
 
@@ -2305,6 +2311,37 @@
             if (br) br.className = screenerPlan === 'regular' ? onCls : offCls;
         }
 
+        const categoryInflight = new Map();
+        function fetchCategoryPayload(slug, isReg) {
+            const cache = isReg ? regularCategoryDataCache : categoryDataCache;
+            if (cache.has(slug)) return Promise.resolve(cache.get(slug));
+            const key = `${isReg ? 'reg' : 'dir'}:${slug}`;
+            if (categoryInflight.has(key)) return categoryInflight.get(key);
+            const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}` : '';
+            const dirPath = isReg ? 'categories-regular' : 'categories';
+            const p = fetch(`data/${dirPath}/${slug}.json${ver}`)
+                .then(res => {
+                    if (!res.ok) throw new Error(`Could not load ${slug}`);
+                    return res.json();
+                })
+                .then(payload => {
+                    cache.set(slug, payload);
+                    categoryInflight.delete(key);
+                    return payload;
+                })
+                .catch(err => {
+                    categoryInflight.delete(key);
+                    throw err;
+                });
+            categoryInflight.set(key, p);
+            return p;
+        }
+
+        function prefetchCategory(slug) {
+            if (!slug) return;
+            fetchCategoryPayload(slug, screenerPlan === 'regular').catch(() => {});
+        }
+
         async function loadCategory(slug, opts = {}) {
             if (!slug) return;
             gid('category-select').value = slug;
@@ -2325,17 +2362,7 @@
             if (gid('screener-search')) gid('screener-search').value = '';
 
             try {
-                const isReg = screenerPlan === 'regular';
-                const cache = isReg ? regularCategoryDataCache : categoryDataCache;
-                let payload = cache.get(slug);
-                if (!payload) {
-                    const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}` : '';
-                    const dirPath = isReg ? 'categories-regular' : 'categories';
-                    const res = await fetch(`data/${dirPath}/${slug}.json${ver}`);
-                    if (!res.ok) throw new Error(`Could not load ${slug}`);
-                    payload = await res.json();
-                    cache.set(slug, payload);
-                }
+                const payload = await fetchCategoryPayload(slug, screenerPlan === 'regular');
 
                 currentCategoryPayload = payload;
                 screenerFunds = payload.funds.map(f => ({ ...f }));
@@ -2345,19 +2372,13 @@
                 screenerActiveBenchmarks.clear();
                 syncBenchmarkCheckboxes();
 
-                // Switch from Homepage to Screener Table view
-                gid('home-discovery').classList.add('hidden');
-                gid('home-discovery').classList.remove('flex');
-                gid('screener-view').classList.remove('hidden');
-                gid('screener-view').classList.add('flex');
-                switchWorkspace('screener', { skipHistory: true });
-
+                // Populate Screener before revealing so there is zero frame flash
                 gid('screener-title').textContent = payload.displayName || payload.category;
 
                 const beat = payload.beatBenchmark5y;
                 const beatEl = gid('screener-beat-pill');
                 if (beat) {
-                    beatEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-brand-500"></span><span>${beat.beatCount} of ${beat.totalEligible} funds beat ${beat.benchmarkShortName} over 5Y (${beat.beatPct}%)</span>`;
+                    beatEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-brand-600 dark:bg-brand-400"></span><span>${beat.beatCount} of ${beat.totalEligible} funds beat ${beat.benchmarkShortName} over 5Y (${beat.beatPct}%)</span>`;
                     beatEl.classList.remove('hidden');
                     beatEl.classList.add('inline-flex');
                 } else {
@@ -2365,10 +2386,20 @@
                     beatEl.classList.remove('inline-flex');
                 }
 
-                if (!opts.skipHistory) pushRoute({ category: slug });
-                fpTrack('screener_category', { category: slug, plan: screenerPlan });
-
                 renderScreenerTable();
+
+                // Switch from Homepage to Screener Table view cleanly
+                gid('home-discovery').classList.add('hidden');
+                gid('home-discovery').classList.remove('flex');
+                gid('screener-view').classList.remove('hidden');
+                gid('screener-view').classList.add('flex');
+                switchWorkspace('screener', { skipHistory: true });
+
+                if (!opts.skipHistory) {
+                    pushRoute({ category: slug });
+                    window.scrollTo({ top: 0, behavior: 'instant' });
+                }
+                fpTrack('screener_category', { category: slug, plan: screenerPlan });
             } catch (err) {
                 showToast(err.message, true);
             }
@@ -2435,9 +2466,9 @@
         function getRankColorClass(rank, total) {
             if (total <= 1) return 'text-zinc-400';
             const pct = (rank - 1) / (total - 1);
-            if (pct <= 0.33) return 'text-emerald-600 dark:text-emerald-400';
-            if (pct <= 0.66) return 'text-amber-600 dark:text-amber-400';
-            return 'text-rose-600 dark:text-rose-400';
+            if (pct <= 0.33) return 'text-emerald-600 dark:text-emerald-400/85';
+            if (pct <= 0.66) return 'text-amber-600 dark:text-amber-400/85';
+            return 'text-rose-600 dark:text-rose-400/85';
         }
 
         function updateCompareSelectionUI() {
@@ -2522,8 +2553,8 @@
 
             thead.innerHTML = `
                 <tr class="text-zinc-500 dark:text-zinc-400">
-                    <th class="sticky-col-check align-top bg-zinc-50 dark:bg-[#101829] border-b border-zinc-200 dark:border-white/10 px-2 py-3 text-center"><span class="sr-only">Compare</span></th>
-                    <th class="sticky-col-name align-top bg-zinc-50 dark:bg-[#101829] border-b border-zinc-200 dark:border-white/10 px-3 py-3 text-left cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none ${activeTextCls('name')}" data-sort="${sortStateAttr('name')}" onclick="onScreenerHeaderClick('name')">
+                    <th class="sticky-col-check align-top bg-zinc-50 dark:bg-[#0E1525] border-b border-zinc-200 dark:border-white/10 px-2 py-3 text-center"><span class="sr-only">Compare</span></th>
+                    <th class="sticky-col-name align-top bg-zinc-50 dark:bg-[#0E1525] border-b border-zinc-200 dark:border-white/10 px-3 py-3 text-left cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none ${activeTextCls('name')}" data-sort="${sortStateAttr('name')}" onclick="onScreenerHeaderClick('name')">
                         <div class="flex items-center gap-1.5 h-4 text-[11px] font-bold uppercase tracking-wider leading-none">
                             <span>Fund Name</span>
                             <span class="sort-indicator text-[10px]">${sortArrow('name')}</span>
@@ -2544,7 +2575,7 @@
                         const alignCls = c.alignLeft ? 'text-left' : 'text-right';
                         const flexJustify = c.alignLeft ? 'justify-start' : 'justify-end';
                         const lblRendered = c.labelHtml ? `<span class="whitespace-normal leading-[1.15] ${c.alignLeft ? 'text-left' : 'text-right'}">${c.labelHtml}</span>` : `<span>${c.label}</span>`;
-                        return `<th class="align-top bg-zinc-50 dark:bg-[#101829] border-b border-zinc-200 dark:border-white/10 px-2.5 py-3 ${alignCls} cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none ${activeTextCls(c.id)}" data-sort="${sortStateAttr(c.id)}" onclick="onScreenerHeaderClick('${c.id}')">
+                        return `<th class="align-top bg-zinc-50 dark:bg-[#0E1525] border-b border-zinc-200 dark:border-white/10 px-2.5 py-3 ${alignCls} cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none ${activeTextCls(c.id)}" data-sort="${sortStateAttr(c.id)}" onclick="onScreenerHeaderClick('${c.id}')">
                             <div class="flex items-center ${flexJustify} gap-1 text-[11px] font-bold uppercase tracking-wider leading-tight">${c.alignLeft ? `${lblRendered}${tipHtml}<span class="sort-indicator text-[10px] shrink-0">${sortArrow(c.id)}</span>` : `<span class="sort-indicator text-[10px] shrink-0">${sortArrow(c.id)}</span>${lblRendered}${tipHtml}`}</div>
                             ${horizonInline}
                             ${avgTxt ? `<div class="text-[11px] font-medium text-zinc-400 mt-1 leading-none">${avgTxt}</div>` : ''}
@@ -2647,8 +2678,8 @@
             tbody.innerHTML = '';
             data.forEach(fund => {
                 const tr = document.createElement('tr');
-                tr.className = 'group hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors';
-                const stickyBg = 'bg-cardLight dark:bg-cardDark group-hover:bg-zinc-50 dark:group-hover:bg-[#1a1a1e]';
+                tr.className = 'group hover:bg-zinc-50 dark:hover:bg-[#18253F] transition-colors';
+                const stickyBg = 'bg-cardLight dark:bg-cardDark group-hover:bg-zinc-50 dark:group-hover:bg-[#18253F]';
 
                 const tdCheck = document.createElement('td');
                 tdCheck.className = `sticky-col-check px-2 py-2.5 text-center ${stickyBg}`;
@@ -4504,7 +4535,7 @@
                 const isReg = Boolean(pf?.isRegular || regularToDirectMap[s.isin]);
                 const hasScores = !s.isBenchmark && !isReg && (sc.return !== null && sc.return !== undefined || sc.safety !== null && sc.safety !== undefined || sc.manager !== null && sc.manager !== undefined);
 
-                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-3 rounded-2xl bg-white dark:bg-[#101829] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
+                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-3 rounded-2xl bg-white dark:bg-[#0E1627] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-full h-1" style="background-color:${s.color}"></div>
                     <div class="min-w-0">
                         <div class="flex items-start sm:items-center gap-1.5 min-w-0">
