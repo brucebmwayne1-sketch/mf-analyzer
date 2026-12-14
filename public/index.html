@@ -962,7 +962,7 @@
     </nav>
 
     <!-- Global Tooltip & Toast Container -->
-    <div id="global-tooltip" class="fixed z-[100] max-w-xs p-3 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs rounded-xl shadow-xl font-medium pointer-events-none opacity-0 transition-opacity duration-150 border border-white/10 dark:border-zinc-200 leading-relaxed" style="left:-999px;top:-999px;"></div>
+    <div id="global-tooltip" role="tooltip" class="fixed z-[100] max-w-[280px] p-3 bg-zinc-900 dark:bg-[#1B2A46] text-white dark:text-zinc-50 text-xs rounded-xl shadow-2xl font-medium pointer-events-none opacity-0 transition-opacity duration-150 border border-white/10 dark:border-brand-400/25 leading-relaxed" style="left:-999px;top:-999px;"></div>
     <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 flex flex-col gap-2.5"></div>
 
     <script>
@@ -1239,22 +1239,99 @@
         function setupTooltips() {
             const tt = gid('global-tooltip');
             if (!tt) return;
-            const show = e => {
-                const t = e.target.closest('.info-tooltip');
-                if (!t) return;
-                tt.innerHTML = t.dataset.tooltip;
+            let activeTrigger = null;
+            let hideTimer = null;
+            let pinnedTrigger = null;
+
+            const isActionHost = el => !!(el.closest('button[onclick], a[href]'));
+            const clearHide = () => { if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; } };
+
+            const hideNow = () => {
+                clearHide();
+                activeTrigger = null;
+                pinnedTrigger = null;
+                tt.classList.add('opacity-0', 'pointer-events-none');
+                tt.classList.remove('pointer-events-auto');
+                tt.style.left = '-999px';
+                tt.style.top = '-999px';
+            };
+
+            const scheduleHide = () => {
+                if (pinnedTrigger) return;
+                clearHide();
+                hideTimer = setTimeout(hideNow, 220);
+            };
+
+            const renderAndPosition = (t) => {
+                clearHide();
+                activeTrigger = t;
+                const txt = t.dataset.tooltip || '';
+                const link = t.dataset.tipLink || '';
+                const linkHtml = link
+                    ? `<div class="hidden md:flex items-center mt-2 pt-2 border-t border-white/15 dark:border-brand-400/20">
+                           <a href="${link}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-300 hover:text-brand-200 hover:underline">
+                               <span>See formula</span>
+                               <span aria-hidden="true">↗</span>
+                           </a>
+                       </div>`
+                    : '';
+                tt.innerHTML = `<div>${txt}</div>${linkHtml}`;
+                tt.classList.remove('pointer-events-none');
+                tt.classList.add('pointer-events-auto');
                 const r = t.getBoundingClientRect();
-                const top = Math.max(10, r.top - tt.offsetHeight - 8);
-                const left = Math.min(window.innerWidth - tt.offsetWidth - 12, Math.max(10, r.left - tt.offsetWidth / 2 + r.width / 2));
+                const ttH = tt.offsetHeight;
+                const ttW = tt.offsetWidth;
+                const aboveTop = r.top - ttH - 8;
+                const top = aboveTop >= 10 ? aboveTop : Math.min(window.innerHeight - ttH - 10, r.bottom + 8);
+                const left = Math.min(window.innerWidth - ttW - 12, Math.max(10, r.left - ttW / 2 + r.width / 2));
                 tt.style.top = top + 'px';
                 tt.style.left = left + 'px';
                 tt.classList.remove('opacity-0');
             };
-            const hide = e => {
-                if (!e.relatedTarget || !e.relatedTarget.closest?.('.info-tooltip')) tt.classList.add('opacity-0');
-            };
-            document.addEventListener('mouseover', show);
-            document.addEventListener('mouseout', hide);
+
+            document.addEventListener('mouseover', e => {
+                if (e.target.closest('#global-tooltip')) { clearHide(); return; }
+                const t = e.target.closest('.info-tooltip');
+                if (!t) return;
+                if (pinnedTrigger && pinnedTrigger !== t) pinnedTrigger = null;
+                renderAndPosition(t);
+            });
+
+            document.addEventListener('mouseout', e => {
+                if (!activeTrigger) return;
+                const to = e.relatedTarget;
+                if (to && (to.closest?.('#global-tooltip') || to.closest?.('.info-tooltip') === activeTrigger)) return;
+                scheduleHide();
+            });
+
+            tt.addEventListener('mouseenter', clearHide);
+            tt.addEventListener('mouseleave', scheduleHide);
+
+            // Standalone (i) icons never navigate or trigger parent sort/label clicks (capture phase stops bubbling before th/label handlers)
+            document.addEventListener('click', e => {
+                if (e.target.closest('#global-tooltip')) {
+                    if (e.target.closest('a[href]')) setTimeout(hideNow, 50);
+                    return;
+                }
+                const t = e.target.closest('.info-tooltip');
+                if (t && !isActionHost(t)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (pinnedTrigger === t) {
+                        hideNow();
+                    } else {
+                        pinnedTrigger = t;
+                        renderAndPosition(t);
+                    }
+                    return;
+                }
+                if (activeTrigger) hideNow();
+            }, true);
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && activeTrigger) hideNow();
+            });
+            window.addEventListener('scroll', () => { if (activeTrigger) hideNow(); }, true);
         }
 
         function initTheme() {
@@ -1641,8 +1718,11 @@
                 : (val >= 70
                     ? (label === 'Return' ? 'text-brand-600 dark:text-brand-400' : 'text-emerald-600 dark:text-emerald-400')
                     : (val >= 40 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'));
+            const formulaLink = label === 'Return'
+                ? 'methodology.html#return-score'
+                : (label === 'Safety' ? 'methodology.html#safety-score' : (label === 'Manager' ? 'methodology.html#fm-score' : ''));
             return `
-                <div class="info-tooltip flex flex-col items-center gap-0.5 shrink-0 cursor-help" data-tooltip="${tipText}">
+                <div class="info-tooltip flex flex-col items-center gap-0.5 shrink-0 cursor-help" data-tooltip="${tipText}"${formulaLink ? ` data-tip-link="${formulaLink}"` : ''}>
                     <div class="relative w-10 h-10 flex items-center justify-center">
                         <svg class="w-10 h-10 -rotate-90" viewBox="0 0 40 40">
                             <circle cx="20" cy="20" r="${r}" fill="none" stroke="currentColor" stroke-width="3.6" class="text-zinc-200/80 dark:text-zinc-700/70"></circle>
@@ -1946,13 +2026,13 @@
                 cols.push({ id: 'aaaSovPct', label: 'Credit Quality', isCredit: true, hideMedian: true, tip: 'Percentage of the debt portfolio held in top-rated Sovereign (Government) and AAA / A1+ securities. Higher means lower credit risk.' });
             }
             if (colToggles.returnScore) {
-                cols.push({ id: 'returnScore', label: 'Return Score', labelHtml: 'Return<br>Score', isScore: true, hideMedian: true, tip: 'Scores the fund out of 100 based on past multi-year returns and consistency in beating its benchmark. Higher is better. Click for detailed formula →', tipLink: 'methodology.html#return-score' });
+                cols.push({ id: 'returnScore', label: 'Return Score', labelHtml: 'Return<br>Score', isScore: true, hideMedian: true, tip: 'Scores the fund out of 100 based on past multi-year returns and consistency in beating its benchmark. Higher is better.', tipLink: 'methodology.html#return-score' });
             }
             if (colToggles.safetyScore) {
-                cols.push({ id: 'safetyScore', label: 'Safety Score', labelHtml: 'Safety<br>Score', isScore: true, hideMedian: true, tip: 'Scores the fund out of 100 based on crash protection and downside risk metrics. Higher score means the fund has historically fallen less and recovered faster. Click for detailed formula →', tipLink: 'methodology.html#safety-score' });
+                cols.push({ id: 'safetyScore', label: 'Safety Score', labelHtml: 'Safety<br>Score', isScore: true, hideMedian: true, tip: 'Scores the fund out of 100 based on crash protection and downside risk metrics. Higher score means the fund has historically fallen less and recovered faster.', tipLink: 'methodology.html#safety-score' });
             }
             if (colToggles.managerScore) {
-                cols.push({ id: 'managerScore', label: 'Manager Score', labelHtml: 'Manager<br>Score', isScore: true, hideMedian: true, tip: 'Scores the fund out of 100 based on how long the current fund manager has been managing this fund. Longer tenure = higher score. Click for detailed formula →', tipLink: 'methodology.html#fm-score' });
+                cols.push({ id: 'managerScore', label: 'Manager Score', labelHtml: 'Manager<br>Score', isScore: true, hideMedian: true, tip: 'Scores the fund out of 100 based on how long the current fund manager has been managing this fund. Longer tenure = higher score.', tipLink: 'methodology.html#fm-score' });
             }
             if (colToggles.maxDd) {
                 cols.push({ id: `maxDd${riskHorizon}`, label: `Worst Fall`, isPct: true, invert: true, hideMedian: true, hasHorizonToggle: true, tip: `Maximum fall from peak (Maximum Drawdown) over the last ${hLabel}. Example: 20% means ₹1,00,000 fell to ₹80,000 at its worst point. Lower is better.` });
@@ -2565,9 +2645,7 @@
                         const avg = c.hideMedian ? null : getCategoryAverage(screenerFunds, c.id);
                         const avgTxt = c.hideMedian ? '' : (avg !== null ? (c.isAum ? `Avg ${formatAum(avg)}` : `Avg ${avg.toFixed(2)}${c.isPct ? '%' : ''}`) : 'Avg NA');
                         const tipHtml = c.tip
-                            ? (c.tipLink
-                                ? `<a href="${c.tipLink}" target="_blank" rel="noopener" class="info-tooltip inline-flex items-center shrink-0 text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 cursor-pointer" data-tooltip="${c.tip}" onclick="event.stopPropagation()" aria-label="View formula"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></a>`
-                                : `<span class="info-tooltip inline-flex items-center shrink-0 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="${c.tip}" onclick="event.stopPropagation()"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>`)
+                            ? `<span role="button" tabindex="0" class="info-tooltip inline-flex items-center shrink-0 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="${c.tip}"${c.tipLink ? ` data-tip-link="${c.tipLink}"` : ''} aria-label="More info"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>`
                             : '';
                         const horizonInline = c.hasHorizonToggle
                             ? `<div class="inline-flex items-center gap-0.5 mt-1 p-0.5 rounded-md bg-zinc-200/70 dark:bg-zinc-900 ring-1 ring-zinc-300/60 dark:ring-white/10" onclick="event.stopPropagation()">${['3y','5y','7y'].map(h => `<button type="button" onclick="setRiskHorizon('${h}')" class="px-1.5 py-0.5 rounded text-[10px] leading-none transition-colors ${riskHorizon === h ? 'font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900' : 'font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'}">${h.toUpperCase()}</button>`).join('')}</div>`
