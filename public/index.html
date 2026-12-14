@@ -1,11 +1,22 @@
 <!DOCTYPE html>
-<html lang="en" class="dark antialiased">
+<html lang="en" class="antialiased">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FundPulse by Alex &amp; Allen — Indian Mutual Fund Screener &amp; Analytics</title>
     <meta name="description" content="Screen 1,760+ Direct &amp; Regular Indian Mutual Funds with FundPulse Scores, Style Matrix, Portfolio Overlap, SIP/Lumpsum calculator, rolling returns, and crash drawdowns — by Alex &amp; Allen.">
-    <meta name="theme-color" content="#09090b">
+    <meta id="meta-theme-color" name="theme-color" content="#E8EEF5">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('fundpulse-theme-v2') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                    var mc = document.getElementById('meta-theme-color');
+                    if (mc) mc.setAttribute('content', '#0C1220');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <!-- Open Graph / WhatsApp / LinkedIn Preview (update URLs if moving to a custom domain) -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="FundPulse by Alex &amp; Allen">
@@ -23,9 +34,9 @@
     <meta name="twitter:image" content="https://brucebmwayne1-sketch.github.io/mf-analyzer/assets/og-card.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318181b'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2310b981' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="assets/styles.css">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
@@ -35,8 +46,8 @@
         .sort-indicator { display: inline-block; width: 14px; text-align: center; transition: opacity 0.15s; opacity: 0; }
         th:hover .sort-indicator, th[data-sort="asc"] .sort-indicator, th[data-sort="desc"] .sort-indicator { opacity: 1; }
 
-        .bg-grid-pattern { background-image: radial-gradient(rgba(0,0,0,0.07) 1px, transparent 1px); background-size: 24px 24px; }
-        .dark .bg-grid-pattern { background-image: radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px); }
+        .bg-grid-pattern { background-image: radial-gradient(rgba(16,32,51,0.055) 1px, transparent 1px); background-size: 24px 24px; }
+        .dark .bg-grid-pattern { background-image: radial-gradient(rgba(148,163,184,0.065) 1px, transparent 1px); }
 
         /* Sticky Screener Table Columns */
         #screener-table { border-collapse: separate; border-spacing: 0; }
@@ -75,12 +86,12 @@
 <body class="bg-bgLight dark:bg-bgDark text-zinc-900 dark:text-zinc-50 min-h-screen flex flex-col transition-colors duration-200 selection:bg-brand-500/30 selection:text-brand-900 dark:selection:text-brand-100">
 
     <!-- Glass Header (Slim single-row app bar on mobile; full nav on desktop) -->
-    <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-bgDark/85 border-b border-zinc-200 dark:border-white/5 transition-colors duration-200">
+    <header class="sticky top-0 z-40 backdrop-blur-xl bg-cardLight/90 dark:bg-[#101829]/90 border-b border-zinc-200 dark:border-zinc-700/60 transition-colors duration-200">
         <div class="max-w-[1520px] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3">
             <!-- Brand -->
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <button onclick="goHome()" class="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform shrink-0 focus:outline-none" aria-label="FundPulse Home">
-                    <svg class="w-4 h-4 text-emerald-400 dark:text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M3 12h4l3-7 4 14 3-7h4"></path></svg>
+                <button onclick="goHome()" class="w-8 h-8 rounded-lg bg-brand-600 dark:bg-zinc-800 dark:ring-1 dark:ring-zinc-700 flex items-center justify-center shadow-sm hover:scale-105 transition-transform shrink-0 focus:outline-none" aria-label="FundPulse Home">
+                    <svg class="w-4 h-4 text-white dark:text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M3 12h4l3-7 4 14 3-7h4"></path></svg>
                 </button>
                 <div class="flex flex-col min-w-0">
                     <div class="flex items-baseline gap-1.5 leading-none">
@@ -98,7 +109,7 @@
                 </button>
                 <button id="nav-analyzer" onclick="switchWorkspace('analyzer')" class="justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all flex items-center gap-1.5 whitespace-nowrap">
                     <span>Deep Analyzer</span>
-                    <span id="nav-compare-badge" class="hidden px-1.5 py-0.5 text-[11px] font-bold rounded-md bg-brand-500 text-white leading-none tabular-nums">0</span>
+                    <span id="nav-compare-badge" class="hidden px-1.5 py-0.5 text-[11px] font-bold rounded-md bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] leading-none tabular-nums">0</span>
                 </button>
                 <button id="nav-discover" onclick="switchWorkspace('discover')" class="justify-center px-3.5 py-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all flex items-center gap-1.5 whitespace-nowrap">
                     Discover
@@ -167,7 +178,7 @@
 
                         <!-- Right: Restrained FundPulse Proprietary Scores Preview (Desktop only — keeps mobile Home focused on Search + Categories) -->
                         <div class="hidden md:block lg:col-span-5">
-                            <div class="rounded-2xl bg-zinc-50/90 dark:bg-[#0c0c0e] border border-zinc-200 dark:border-white/10 p-5 flex flex-col gap-4">
+                            <div class="rounded-2xl bg-zinc-50/90 dark:bg-[#101829] border border-zinc-200 dark:border-white/10 p-5 flex flex-col gap-4">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">FundPulse Proprietary Scores</span>
                                     <a href="methodology.html" target="_blank" rel="noopener" class="text-[11px] font-semibold text-brand-600 dark:text-brand-400 hover:underline">How we score ↗</a>
@@ -180,10 +191,10 @@
                                                 <span class="text-xs font-bold text-zinc-900 dark:text-white">Return Score</span>
                                                 <span class="text-[11px] text-zinc-500 dark:text-zinc-400 ml-1.5">3Y, 5Y &amp; 7Y consistency</span>
                                             </div>
-                                            <span class="text-xs font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">92<span class="text-zinc-400 font-medium">/100</span></span>
+                                            <span class="text-xs font-extrabold tabular-nums text-brand-600 dark:text-brand-400">92<span class="text-zinc-400 font-medium">/100</span></span>
                                         </div>
                                         <div class="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
-                                            <div class="h-full rounded-full bg-emerald-500" style="width:92%"></div>
+                                            <div class="h-full rounded-full bg-brand-600 dark:bg-brand-400" style="width:92%"></div>
                                         </div>
                                     </div>
 
@@ -196,7 +207,7 @@
                                             <span class="text-xs font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">94<span class="text-zinc-400 font-medium">/100</span></span>
                                         </div>
                                         <div class="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
-                                            <div class="h-full rounded-full bg-emerald-500" style="width:94%"></div>
+                                            <div class="h-full rounded-full bg-emerald-600 dark:bg-emerald-400" style="width:94%"></div>
                                         </div>
                                     </div>
 
@@ -206,10 +217,10 @@
                                                 <span class="text-xs font-bold text-zinc-900 dark:text-white">Manager Score</span>
                                                 <span class="text-[11px] text-zinc-500 dark:text-zinc-400 ml-1.5">Tenure &amp; index-beating skill</span>
                                             </div>
-                                            <span class="text-xs font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">88<span class="text-zinc-400 font-medium">/100</span></span>
+                                            <span class="text-xs font-extrabold tabular-nums text-brand-600 dark:text-brand-400">88<span class="text-zinc-400 font-medium">/100</span></span>
                                         </div>
                                         <div class="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
-                                            <div class="h-full rounded-full bg-emerald-500" style="width:88%"></div>
+                                            <div class="h-full rounded-full bg-brand-600 dark:bg-brand-400" style="width:88%"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -272,7 +283,7 @@
                         <!-- Multi-fund Compare Action Bar -->
                         <div id="compare-action-bar" class="hidden items-center gap-2 bg-brand-500/10 border border-brand-500/30 rounded-xl pl-3 pr-1.5 py-1">
                             <span id="compare-selected-count" class="text-xs font-semibold text-brand-600 dark:text-brand-400 tabular-nums">0 selected</span>
-                            <button id="compare-action-btn" onclick="launchCompareFromScreener()" class="px-3 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition-colors">
+                            <button id="compare-action-btn" onclick="launchCompareFromScreener()" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 dark:bg-brand-400 dark:hover:bg-[#0EA5E9] text-white dark:text-[#091322] text-xs font-semibold transition-colors">
                                 Deep Dive
                             </button>
                             <button onclick="clearScreenerSelection()" class="p-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white rounded-md" title="Clear selection">
@@ -367,7 +378,7 @@
                             <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
                             <span>Share</span>
                         </button>
-                        <button onclick="openCompareModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand-500 text-white text-xs font-bold shadow-sm">
+                        <button onclick="openCompareModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] text-xs font-bold shadow-sm">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                             <span>Compare</span>
                         </button>
@@ -386,7 +397,7 @@
                         <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
                         <span>Share</span>
                     </button>
-                    <button onclick="openCompareModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm transition-colors">
+                    <button onclick="openCompareModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 dark:bg-brand-400 dark:hover:bg-[#0EA5E9] text-white dark:text-[#091322] text-xs font-bold shadow-sm transition-colors">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                         <span>Compare</span>
                     </button>
@@ -441,7 +452,7 @@
                 </div>
 
                 <!-- Segmented Tabs (3 clean tabs on mobile; full 7 tabs + Benchmark controls on desktop) -->
-                <div class="flex flex-col gap-2.5 md:gap-3 px-3 py-2.5 sm:px-6 sm:py-4 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/50 dark:bg-[#161618]">
+                <div class="flex flex-col gap-2.5 md:gap-3 px-3 py-2.5 sm:px-6 sm:py-4 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/50 dark:bg-[#101829]">
                     <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 sm:gap-3">
                         <div class="grid grid-cols-3 md:flex p-1 bg-zinc-200/60 dark:bg-black/40 rounded-xl md:overflow-x-auto scrollbar-hide ring-1 ring-zinc-900/5 dark:ring-white/5">
                             <button id="btn-tab-performance" onclick="switchTab('performance')" class="justify-center px-3 md:px-4 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-xs md:text-sm transition-all whitespace-nowrap">Overview</button>
@@ -455,7 +466,7 @@
 
                         <div class="hidden md:flex flex-row items-center gap-2 shrink-0">
                             <label class="flex items-center justify-center gap-2 cursor-pointer text-xs font-semibold bg-white dark:bg-zinc-900 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 shadow-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
-                                <input type="checkbox" id="nifty-toggle" class="rounded w-3.5 h-3.5 accent-emerald-500 cursor-pointer">
+                                <input type="checkbox" id="nifty-toggle" class="rounded w-3.5 h-3.5 accent-brand-600 dark:accent-brand-400 cursor-pointer">
                                 <span>Benchmark</span>
                             </label>
                             <select id="benchmark-select" disabled aria-label="Benchmark Index Fund" class="min-w-[195px] px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 disabled:opacity-45 disabled:cursor-not-allowed"></select>
@@ -519,7 +530,7 @@
                 <!-- Tab 1: Compact Above-the-Fold Overview + Self-Contained SIP/Lumpsum Calculator -->
                 <div id="view-performance" class="flex flex-col flex-grow">
                     <!-- Unified Compact Return + FundPulse Scorecard Strip -->
-                    <div class="px-3.5 py-3 sm:px-6 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/30 dark:bg-zinc-950/30">
+                    <div class="px-3.5 py-3 sm:px-6 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/30 dark:bg-[#0F172A]/60">
                         <div id="stats-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
                     </div>
 
@@ -529,7 +540,7 @@
                             <div id="manager-tenure-strip" class="hidden flex-1 min-w-0"></div>
                             <div class="flex items-center gap-2 ml-auto shrink-0">
                                 <label id="mgr-markers-toggle-wrap" class="hidden inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/10 select-none hover:border-zinc-300 dark:hover:border-white/20 transition-colors">
-                                    <input type="checkbox" id="mgr-markers-toggle" onchange="toggleManagerMarkers(this.checked)" class="w-3.5 h-3.5 rounded accent-emerald-500 cursor-pointer">
+                                    <input type="checkbox" id="mgr-markers-toggle" onchange="toggleManagerMarkers(this.checked)" class="w-3.5 h-3.5 rounded accent-brand-600 dark:accent-brand-400 cursor-pointer">
                                     <span>Manager Markers</span>
                                 </label>
                                 <a href="methodology.html" target="_blank" rel="noopener" class="text-[11px] font-semibold text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Score formulas ↗</a>
@@ -574,7 +585,7 @@
                             <div id="sip-mobile-cards" class="md:hidden flex flex-col gap-2.5"></div>
                             <div class="hidden md:block overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
                                 <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
-                                    <thead id="sip-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
+                                    <thead id="sip-head" class="bg-zinc-50/80 dark:bg-[#101829]"></thead>
                                     <tbody id="sip-body"></tbody>
                                 </table>
                             </div>
@@ -607,7 +618,7 @@
                     <div id="roll-mobile-cards" class="md:hidden mt-5 flex flex-col gap-2.5"></div>
                     <div class="hidden md:block mt-8 overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
                         <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
-                            <thead id="roll-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
+                            <thead id="roll-head" class="bg-zinc-50/80 dark:bg-[#101829]"></thead>
                             <tbody id="roll-body"></tbody>
                         </table>
                     </div>
@@ -618,7 +629,7 @@
                     <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white mb-4">Yearly Returns</h3>
                     <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
                         <table class="w-full text-center text-sm whitespace-nowrap tabular-nums">
-                            <thead id="calendar-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
+                            <thead id="calendar-head" class="bg-zinc-50/80 dark:bg-[#101829]"></thead>
                             <tbody id="calendar-body"></tbody>
                         </table>
                     </div>
@@ -631,7 +642,7 @@
                     </div>
                     <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
                         <table class="w-full text-center text-sm whitespace-nowrap tabular-nums">
-                            <thead id="calendar-dd-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
+                            <thead id="calendar-dd-head" class="bg-zinc-50/80 dark:bg-[#101829]"></thead>
                             <tbody id="calendar-dd-body"></tbody>
                         </table>
                     </div>
@@ -648,7 +659,7 @@
                     <div id="dd-mobile-cards" class="md:hidden mt-5 flex flex-col gap-2.5"></div>
                     <div class="hidden md:block mt-8 overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
                         <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
-                            <thead id="dd-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
+                            <thead id="dd-head" class="bg-zinc-50/80 dark:bg-[#101829]"></thead>
                             <tbody id="dd-body"></tbody>
                         </table>
                     </div>
@@ -662,7 +673,7 @@
                     </div>
                     <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10 mb-10">
                         <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
-                            <thead id="capture-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
+                            <thead id="capture-head" class="bg-zinc-50/80 dark:bg-[#101829]"></thead>
                             <tbody id="capture-body"></tbody>
                         </table>
                     </div>
@@ -675,7 +686,7 @@
                     </div>
                     <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10 mb-10">
                         <table class="w-full text-center text-sm whitespace-nowrap tabular-nums">
-                            <thead id="corr-head" class="bg-zinc-50/80 dark:bg-[#161618]"></thead>
+                            <thead id="corr-head" class="bg-zinc-50/80 dark:bg-[#101829]"></thead>
                             <tbody id="corr-body"></tbody>
                         </table>
                     </div>
@@ -687,7 +698,7 @@
                 </div>
 
                 <!-- Gentle Mobile Nudge for Full Desktop Terminal -->
-                <div class="md:hidden px-4 py-3 text-center text-[11px] text-zinc-400 border-t border-zinc-100 dark:border-white/5 bg-zinc-50/40 dark:bg-zinc-950/30">
+                <div class="md:hidden px-4 py-3 text-center text-[11px] text-zinc-400 border-t border-zinc-100 dark:border-white/5 bg-zinc-50/40 dark:bg-[#0F172A]/60">
                     Open on laptop for Style Matrix, Crash Tests, Benchmark &amp; Regular Plan compare.
                 </div>
             </div>
@@ -779,7 +790,7 @@
                             <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
                             Share X-Ray
                         </button>
-                        <button onclick="openXrayInAnalyzer()" class="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm transition-colors">
+                        <button onclick="openXrayInAnalyzer()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 dark:bg-brand-400 dark:hover:bg-[#0EA5E9] text-white dark:text-[#091322] text-xs font-bold shadow-sm transition-colors">
                             Deep Analyze →
                         </button>
                     </div>
@@ -816,16 +827,16 @@
     <!-- Screener Filter Modal -->
     <div id="filter-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
         <div class="bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col">
-            <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#161618] flex items-center justify-between">
+            <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#101829] flex items-center justify-between">
                 <h3 class="font-bold text-base text-zinc-900 dark:text-white">Filter Funds</h3>
                 <button onclick="closeFilterModal()" class="p-1 text-zinc-400 hover:text-zinc-900 dark:hover:text-white rounded-lg">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
             <div id="filter-modal-body" class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto"></div>
-            <div class="px-5 py-3.5 border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#161618] flex justify-end gap-2.5">
+            <div class="px-5 py-3.5 border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#101829] flex justify-end gap-2.5">
                 <button onclick="resetScreenerFilters()" class="px-4 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800">Reset</button>
-                <button onclick="applyScreenerFilters()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold">Apply Filters</button>
+                <button onclick="applyScreenerFilters()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 dark:bg-brand-400 dark:hover:bg-[#0EA5E9] text-white dark:text-[#091322] text-xs font-semibold">Apply Filters</button>
             </div>
         </div>
     </div>
@@ -833,7 +844,7 @@
     <!-- Compare Fund Search Modal (Triggered by + Compare button in Deep Analyzer) -->
     <div id="compare-modal" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/70 backdrop-blur-sm p-4 pt-16 sm:pt-24">
         <div class="bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col">
-            <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#161618] flex items-center justify-between">
+            <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#101829] flex items-center justify-between">
                 <div>
                     <h3 class="font-bold text-base text-zinc-900 dark:text-white">Add Fund to Compare</h3>
                     <p id="compare-modal-sub" class="text-xs text-zinc-500 mt-0.5">Search any Direct Plan Growth mutual fund (up to 7)</p>
@@ -857,7 +868,7 @@
     <!-- Saved Watchlist Modal -->
     <div id="watchlist-modal" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/70 backdrop-blur-sm p-4 pt-14 sm:pt-20">
         <div class="bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col">
-            <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#161618] flex items-center justify-between">
+            <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#101829] flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span class="text-amber-400 text-base leading-none">★</span>
                     <h3 class="font-bold text-base text-zinc-900 dark:text-white">Saved Watchlist</h3>
@@ -868,7 +879,7 @@
                 </button>
             </div>
             <div id="watchlist-modal-body" class="max-h-[55vh] overflow-y-auto divide-y divide-zinc-100 dark:divide-white/5"></div>
-            <div id="watchlist-modal-footer" class="hidden px-5 py-3.5 border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#161618] flex flex-wrap items-center justify-between gap-2">
+            <div id="watchlist-modal-footer" class="hidden px-5 py-3.5 border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#101829] flex flex-wrap items-center justify-between gap-2">
                 <button onclick="copyWatchlistShareLink()" class="px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-brand-500 text-xs font-semibold transition-colors">
                     Copy Share Link
                 </button>
@@ -876,7 +887,7 @@
                     <button onclick="openWatchlistInXray()" class="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 hover:border-brand-500 text-zinc-800 dark:text-zinc-100 text-xs font-bold transition-colors">
                         Portfolio X-Ray →
                     </button>
-                    <button onclick="compareWatchlistInAnalyzer()" class="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition-colors">
+                    <button onclick="compareWatchlistInAnalyzer()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 dark:bg-brand-400 dark:hover:bg-[#0EA5E9] text-white dark:text-[#091322] text-xs font-bold transition-colors">
                         Compare All →
                     </button>
                 </div>
@@ -887,7 +898,7 @@
     <!-- Lightweight Feedback / Bug Report Modal -->
     <div id="feedback-modal" onclick="if(event.target===this) closeFeedbackModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
         <div class="bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col">
-            <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#161618] flex items-center justify-between">
+            <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#101829] flex items-center justify-between">
                 <div>
                     <h3 class="font-bold text-base text-zinc-900 dark:text-white">Send Feedback</h3>
                     <p class="text-xs text-zinc-500 mt-0.5">Spotted a data glitch or want a feature? Tell Alex &amp; Allen.</p>
@@ -905,11 +916,11 @@
                 <textarea id="feedback-message" rows="4" placeholder="Describe what happened, the fund name, or the feature you'd love to see..." class="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand-500/50 resize-none"></textarea>
                 <div id="feedback-context" class="text-[11px] text-zinc-400 bg-zinc-100/70 dark:bg-white/5 rounded-lg px-3 py-2 truncate"></div>
             </div>
-            <div class="px-5 py-3.5 border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#161618] flex items-center justify-between gap-2">
+            <div class="px-5 py-3.5 border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#101829] flex items-center justify-between gap-2">
                 <button type="button" onclick="copyFeedbackReport()" class="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-brand-500 text-xs font-semibold transition-colors">
                     Copy Report
                 </button>
-                <button type="button" onclick="submitFeedbackReport()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm transition-colors">
+                <button type="button" onclick="submitFeedbackReport()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 dark:bg-brand-400 dark:hover:bg-[#0EA5E9] text-white dark:text-[#091322] text-xs font-bold shadow-sm transition-colors">
                     Submit Feedback ↗
                 </button>
             </div>
@@ -919,14 +930,14 @@
     <!-- Floating Mobile Compare Pill (appears above bottom nav when 1+ funds checked in Screener) -->
     <div id="mobile-compare-fab" class="hidden md:hidden fixed bottom-[72px] left-1/2 -translate-x-1/2 z-40 items-center gap-2 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-full pl-4 pr-2 py-2 shadow-2xl border border-white/15 dark:border-zinc-200 whitespace-nowrap">
         <span id="mobile-compare-count" class="text-xs font-bold tabular-nums">1 selected</span>
-        <button type="button" onclick="launchCompareFromScreener()" class="px-3 py-1 rounded-full bg-brand-500 text-white text-xs font-bold">Analyze →</button>
+        <button type="button" onclick="launchCompareFromScreener()" class="px-3 py-1 rounded-full bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] text-xs font-bold">Analyze →</button>
         <button type="button" onclick="clearScreenerSelection()" class="p-1 text-zinc-400 dark:text-zinc-500 hover:text-white dark:hover:text-zinc-900" aria-label="Clear selection">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
     </div>
 
     <!-- Native Mobile Fixed Bottom App Navigation Bar (< 768px only) -->
-    <nav id="mobile-bottom-nav" aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#0d0d10]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-white/10 shadow-[0_-6px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_-8px_28px_rgba(0,0,0,0.45)]">
+    <nav id="mobile-bottom-nav" aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-cardLight/95 dark:bg-[#0F172A]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-zinc-700/70 shadow-[0_-6px_24px_rgba(16,32,51,0.08)] dark:shadow-[0_-8px_28px_rgba(4,8,18,0.55)]">
         <div class="grid grid-cols-4 h-16 max-w-lg mx-auto px-1">
             <button id="mnav-screener" type="button" onclick="switchWorkspace('screener')" class="flex flex-col items-center justify-center gap-1 text-brand-600 dark:text-brand-400 transition-colors">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
@@ -939,7 +950,7 @@
             <button id="mnav-analyzer" type="button" onclick="switchWorkspace('analyzer')" class="relative flex flex-col items-center justify-center gap-1 text-zinc-500 dark:text-zinc-400 transition-colors">
                 <div class="relative">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M17 7h4v4"/></svg>
-                    <span id="mobile-nav-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-brand-500 text-white text-[10px] font-bold flex items-center justify-center leading-none tabular-nums">0</span>
+                    <span id="mobile-nav-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] text-[10px] font-bold flex items-center justify-center leading-none tabular-nums">0</span>
                 </div>
                 <span class="text-[11px] font-semibold leading-none">Analyze</span>
             </button>
@@ -1074,7 +1085,30 @@
         ];
 
         const RISK_FREE = 6.5;
-        const CHART_COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4', '#ef4444'];
+        const CHART_COLORS_LIGHT = ['#1D4ED8', '#0F766E', '#D97706', '#7C3AED', '#BE123C', '#0284C7', '#475569'];
+        const CHART_COLORS_DARK  = ['#38BDF8', '#2DD4BF', '#F5B942', '#A78BFA', '#F47286', '#60A5FA', '#94A3B8'];
+        const CHART_COLORS = isDarkMode() ? [...CHART_COLORS_DARK] : [...CHART_COLORS_LIGHT];
+        function syncSeriesColorsToTheme() {
+            const pal = isDarkMode() ? CHART_COLORS_DARK : CHART_COLORS_LIGHT;
+            pal.forEach((c, i) => { CHART_COLORS[i] = c; });
+            selected.forEach((f, i) => { f.color = pal[i % pal.length]; });
+            historySeries.forEach((s) => {
+                if (s.isBenchmark) s.color = isDarkMode() ? '#7285A8' : '#64748B';
+                else {
+                    const idx = selected.findIndex(x => x.isin === s.isin);
+                    if (idx >= 0) s.color = pal[idx % pal.length];
+                }
+            });
+            if (globalData?.series) {
+                globalData.series.forEach(s => {
+                    if (s.isBenchmark) s.color = isDarkMode() ? '#7285A8' : '#64748B';
+                    else {
+                        const idx = selected.findIndex(x => x.isin === s.isin);
+                        if (idx >= 0) s.color = pal[idx % pal.length];
+                    }
+                });
+            }
+        }
         const PT_P = [{id:'3M',l:'3M'},{id:'6M',l:'6M'},{id:'1Y',l:'1Y'},{id:'2Y',l:'2Y'},{id:'3Y',l:'3Y'},{id:'5Y',l:'5Y'},{id:'7Y',l:'7Y'},{id:'10Y',l:'10Y'},{id:'MAX',l:'MAX'}];
         const ROLL_P = [{id:1,l:'1Y'},{id:3,l:'3Y'},{id:5,l:'5Y'},{id:7,l:'7Y'},{id:10,l:'10Y'}];
         const DD_PERIODS = [{id:'1Y',label:'1 Year',isRelative:1},{id:'3Y',label:'3 Years',isRelative:3},{id:'5Y',label:'5 Years',isRelative:5},{id:'7Y',label:'7 Years',isRelative:7},{id:'10Y',label:'10 Years',isRelative:10},{id:'MAX',label:'Since Inception',start:null,end:null}];
@@ -1227,16 +1261,28 @@
         }
 
         function initTheme() {
-            const stored = safeStorage.getItem('fundpulse-theme');
-            const dark = stored ? stored === 'dark' : true;
+            const stored = safeStorage.getItem('fundpulse-theme-v2');
+            const dark = stored === 'dark'; // Soft Mist (Light) default; Midnight Classic on Dark toggle
             document.documentElement.classList.toggle('dark', dark);
+            const mc = gid('meta-theme-color');
+            if (mc) mc.setAttribute('content', dark ? '#0C1220' : '#E8EEF5');
+            syncSeriesColorsToTheme();
             renderThemeIcon(dark);
             gid('theme-toggle').onclick = () => {
                 const nextDark = !isDarkMode();
                 document.documentElement.classList.toggle('dark', nextDark);
-                safeStorage.setItem('fundpulse-theme', nextDark ? 'dark' : 'light');
+                safeStorage.setItem('fundpulse-theme-v2', nextDark ? 'dark' : 'light');
+                if (mc) mc.setAttribute('content', nextDark ? '#0C1220' : '#E8EEF5');
+                syncSeriesColorsToTheme();
                 renderThemeIcon(nextDark);
                 updateChartThemes();
+                if (selected.length) {
+                    renderTags();
+                    if (tab === 'performance') applyPt();
+                    else if (tab === 'portfolio') renderPortfolioTab();
+                    else if (tab === 'rolling') applyRoll();
+                    else if (tab === 'drawdown') applyDd();
+                }
             };
         }
 
@@ -1247,15 +1293,21 @@
         }
 
         function updateChartThemes() {
-            const dark = isDarkMode(), tc = dark ? '#a1a1aa' : '#71717a', gc = dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+            const dark = isDarkMode(), tc = dark ? '#7285A8' : '#596E88', gc = dark ? 'rgba(148,163,184,0.10)' : 'rgba(16,32,51,0.06)';
             [cPt, cRoll, cDd, cHist, ...portfolioPieCharts].forEach(c => {
                 if (!c) return;
                 if (c.config?.type === 'pie' && c.data?.datasets?.[0]) {
-                    c.data.datasets[0].borderColor = dark ? '#161618' : '#fafafa';
+                    c.data.datasets[0].borderColor = dark ? '#101829' : '#F8FAFD';
                 }
                 if (c.options?.scales?.x) { c.options.scales.x.ticks.color = tc; if (c.options.scales.x.grid) c.options.scales.x.grid.color = gc; }
                 if (c.options?.scales?.y) { c.options.scales.y.ticks.color = tc; if (c.options.scales.y.grid) c.options.scales.y.grid.color = gc; }
-                if (c.options?.plugins?.legend?.labels) c.options.plugins.legend.labels.color = tc;
+                if (c.options?.plugins?.legend?.labels) c.options.plugins.legend.labels.color = dark ? '#EEF3FA' : '#102033';
+                if (c.options?.plugins?.tooltip) {
+                    c.options.plugins.tooltip.backgroundColor = dark ? 'rgba(16,24,41,0.96)' : 'rgba(255,255,255,0.97)';
+                    c.options.plugins.tooltip.titleColor = dark ? '#EEF3FA' : '#102033';
+                    c.options.plugins.tooltip.bodyColor = dark ? '#A9B9D4' : '#41566E';
+                    c.options.plugins.tooltip.borderColor = dark ? 'rgba(56,189,248,0.18)' : 'rgba(16,32,51,0.10)';
+                }
                 c.update();
             });
         }
@@ -1431,7 +1483,7 @@
                 hasHorizon: true,
                 desc: (h) => `Top 3 highest ${h.toUpperCase()} trailing return funds in each category`,
                 subLabel: (h) => `${h.toUpperCase()} CAGR`,
-                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
+                activeCls: 'bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] shadow-sm border-brand-600 dark:border-brand-400',
                 fmtMetric: (f, h) => {
                     const v = h === '5y' ? f.cagr5y : f.cagr3y;
                     return v !== null && v !== undefined ? `${v.toFixed(2)}%` : 'NA';
@@ -1460,7 +1512,7 @@
                 label: 'Consistent Performers',
                 desc: () => 'Beat their category benchmark in 75%+ of 5Y rolling periods, ranked by avg extra return per year',
                 subLabel: () => '5Y Avg Outperformance vs Index',
-                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
+                activeCls: 'bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] shadow-sm border-brand-600 dark:border-brand-400',
                 fmtMetric: (f) => f.rolling5yAvgAlpha !== null && f.rolling5yAvgAlpha !== undefined ? `+${f.rolling5yAvgAlpha.toFixed(2)}%` : 'NA',
                 metricSub: () => '/yr vs index',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400',
@@ -1471,7 +1523,7 @@
                 label: 'Manager Tenure > 7Y',
                 desc: () => 'Top 3 funds per category led by the same fund manager for over 7 years',
                 subLabel: () => 'Lead Manager Tenure',
-                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
+                activeCls: 'bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] shadow-sm border-brand-600 dark:border-brand-400',
                 fmtMetric: (f) => f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs !== undefined ? `${f.maxManagerTenureYrs.toFixed(1)}y` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400',
                 extraSub: (f) => f.leadManager ? `<span class="text-zinc-600 dark:text-zinc-300 font-medium truncate max-w-[140px]">${f.leadManager}</span>` : ''
@@ -1481,7 +1533,7 @@
                 label: 'Highest Return Score',
                 desc: () => 'Top 3 funds per category by FundPulse Return Score (out of 100)',
                 subLabel: () => 'Return Score',
-                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
+                activeCls: 'bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] shadow-sm border-brand-600 dark:border-brand-400',
                 fmtMetric: (f) => f.returnScore !== null && f.returnScore !== undefined ? `${Math.round(f.returnScore)}/100` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400'
             },
@@ -1490,7 +1542,7 @@
                 label: 'Highest Safety Score',
                 desc: () => 'Top 3 funds per category by FundPulse Safety Score (shallowest falls & fast recovery)',
                 subLabel: () => 'Safety Score',
-                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
+                activeCls: 'bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] shadow-sm border-brand-600 dark:border-brand-400',
                 fmtMetric: (f) => f.safetyScore !== null && f.safetyScore !== undefined ? `${Math.round(f.safetyScore)}/100` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400'
             },
@@ -1499,7 +1551,7 @@
                 label: '10+ Years History',
                 desc: () => 'Top 3 highest 10-year compounding funds in each category',
                 subLabel: () => '10Y CAGR',
-                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
+                activeCls: 'bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] shadow-sm border-brand-600 dark:border-brand-400',
                 fmtMetric: (f) => f.cagr10y !== null && f.cagr10y !== undefined ? `${f.cagr10y.toFixed(2)}%` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400'
             },
@@ -1508,7 +1560,7 @@
                 label: 'Low Churn',
                 desc: () => 'Top 3 active equity funds per category with under 25% portfolio turnover & 5Y+ manager tenure',
                 subLabel: () => 'Annual Turnover',
-                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
+                activeCls: 'bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] shadow-sm border-brand-600 dark:border-brand-400',
                 fmtMetric: (f) => f.turnover !== null && f.turnover !== undefined ? `${Math.round(f.turnover)}%` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400',
                 extraSub: (f) => f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs !== undefined ? `<span>Tenure ${f.maxManagerTenureYrs.toFixed(1)}y</span>` : ''
@@ -1518,7 +1570,7 @@
                 label: 'Lowest Expense Ratio',
                 desc: () => 'Top 3 lowest expense ratio active Direct Plan funds in each category',
                 subLabel: () => 'Expense Ratio',
-                activeCls: 'bg-emerald-600 text-white shadow-sm border-emerald-600',
+                activeCls: 'bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] shadow-sm border-brand-600 dark:border-brand-400',
                 fmtMetric: (f) => f.expenseRatio !== null && f.expenseRatio !== undefined ? `${f.expenseRatio.toFixed(2)}%` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400'
             }
@@ -1576,14 +1628,22 @@
             const r = 16;
             const circ = 2 * Math.PI * r;
             const offset = circ * (1 - val / 100);
-            const strokeColor = !valid ? '#a1a1aa' : (val >= 70 ? '#10b981' : (val >= 40 ? '#f59e0b' : '#f43f5e'));
-            const txtCls = !valid ? 'text-zinc-400 dark:text-zinc-500' : (val >= 70 ? 'text-emerald-600 dark:text-emerald-400' : (val >= 40 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'));
+            const strokeCls = !valid
+                ? 'stroke-zinc-300 dark:stroke-zinc-700'
+                : (val >= 70
+                    ? (label === 'Return' ? 'stroke-brand-500 dark:stroke-brand-400' : 'stroke-emerald-600 dark:stroke-emerald-400')
+                    : (val >= 40 ? 'stroke-amber-500 dark:stroke-amber-400' : 'stroke-rose-600 dark:stroke-rose-400'));
+            const txtCls = !valid
+                ? 'text-zinc-400 dark:text-zinc-500'
+                : (val >= 70
+                    ? (label === 'Return' ? 'text-brand-600 dark:text-brand-400' : 'text-emerald-600 dark:text-emerald-400')
+                    : (val >= 40 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'));
             return `
                 <div class="info-tooltip flex flex-col items-center gap-0.5 shrink-0 cursor-help" data-tooltip="${tipText}">
                     <div class="relative w-10 h-10 flex items-center justify-center">
                         <svg class="w-10 h-10 -rotate-90" viewBox="0 0 40 40">
-                            <circle cx="20" cy="20" r="${r}" fill="none" stroke="currentColor" stroke-width="3.6" class="text-zinc-200/80 dark:text-zinc-800"></circle>
-                            ${valid ? `<circle cx="20" cy="20" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>` : ''}
+                            <circle cx="20" cy="20" r="${r}" fill="none" stroke="currentColor" stroke-width="3.6" class="text-zinc-200/80 dark:text-zinc-700/70"></circle>
+                            ${valid ? `<circle cx="20" cy="20" r="${r}" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" class="${strokeCls}"></circle>` : ''}
                         </svg>
                         <span class="absolute text-[11px] font-extrabold tabular-nums leading-none ${txtCls}">${valid ? val : 'NA'}</span>
                     </div>
@@ -1788,7 +1848,7 @@
                 <div class="mt-3 flex items-center gap-2.5 p-2 rounded-xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/5">
                     <svg class="w-9 h-9 -rotate-90 shrink-0" viewBox="0 0 36 36">
                         <circle cx="18" cy="18" r="${r}" fill="none" stroke="currentColor" stroke-width="4.5" class="text-zinc-200 dark:text-zinc-800"></circle>
-                        <circle cx="18" cy="18" r="${r}" fill="none" stroke="#10b981" stroke-width="4.5" stroke-dasharray="${eqLen.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="0"></circle>
+                        <circle cx="18" cy="18" r="${r}" fill="none" stroke="#0D9488" stroke-width="4.5" stroke-dasharray="${eqLen.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="0"></circle>
                         <circle cx="18" cy="18" r="${r}" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-dasharray="${dbLen.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${(-eqLen).toFixed(1)}"></circle>
                         ${m.oth > 0 ? `<circle cx="18" cy="18" r="${r}" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-dasharray="${othLen.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${(-(eqLen + dbLen)).toFixed(1)}"></circle>` : ''}
                     </svg>
@@ -1976,7 +2036,7 @@
             const hasAny = getActiveFilterCount() > 0;
             wrap.innerHTML = presets.map(p => {
                 const on = activeQuickPresets.has(p.id);
-                return `<button type="button" onclick="toggleQuickPreset('${p.id}')" class="info-tooltip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border ${on ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : 'bg-emerald-50/60 dark:bg-emerald-950/25 border-emerald-300/60 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/45'}" data-tooltip="${p.tip}">${on ? '<span class="text-[10px] leading-none">✓</span>' : ''}${p.label}</button>`;
+                return `<button type="button" onclick="toggleQuickPreset('${p.id}')" class="info-tooltip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border ${on ? 'bg-brand-600 dark:bg-brand-400 border-brand-600 dark:border-brand-400 text-white dark:text-[#091322] shadow-sm' : 'bg-emerald-50/60 dark:bg-emerald-950/25 border-emerald-300/60 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/45'}" data-tooltip="${p.tip}">${on ? '<span class="text-[10px] leading-none">✓</span>' : ''}${p.label}</button>`;
             }).join('') + (hasAny ? `<button type="button" onclick="resetScreenerFilters()" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors">Clear filters ×</button>` : '');
         }
 
@@ -2117,7 +2177,7 @@
                                 </div>
                                 <span class="relative inline-flex items-center shrink-0">
                                     <input type="checkbox" class="sr-only peer" data-toggle-filter="${t.id}" ${on ? 'checked' : ''} onchange="setDraftToggle('${t.id}', this.checked)">
-                                    <span class="w-9 h-5 rounded-full bg-zinc-300 dark:bg-zinc-700 peer-checked:bg-emerald-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4"></span>
+                                    <span class="w-9 h-5 rounded-full bg-zinc-300 dark:bg-zinc-700 peer-checked:bg-brand-600 dark:peer-checked:bg-brand-400 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4"></span>
                                 </span>
                             </label>`;
                         }).join('')}
@@ -2478,8 +2538,8 @@
 
             thead.innerHTML = `
                 <tr class="text-zinc-500 dark:text-zinc-400">
-                    <th class="sticky-col-check align-top bg-zinc-50 dark:bg-[#161618] border-b border-zinc-200 dark:border-white/10 px-2 py-3 text-center"><span class="sr-only">Compare</span></th>
-                    <th class="sticky-col-name align-top bg-zinc-50 dark:bg-[#161618] border-b border-zinc-200 dark:border-white/10 px-3 py-3 text-left cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none ${activeTextCls('name')}" data-sort="${sortStateAttr('name')}" onclick="onScreenerHeaderClick('name')">
+                    <th class="sticky-col-check align-top bg-zinc-50 dark:bg-[#101829] border-b border-zinc-200 dark:border-white/10 px-2 py-3 text-center"><span class="sr-only">Compare</span></th>
+                    <th class="sticky-col-name align-top bg-zinc-50 dark:bg-[#101829] border-b border-zinc-200 dark:border-white/10 px-3 py-3 text-left cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none ${activeTextCls('name')}" data-sort="${sortStateAttr('name')}" onclick="onScreenerHeaderClick('name')">
                         <div class="flex items-center gap-1.5 h-4 text-[11px] font-bold uppercase tracking-wider leading-none">
                             <span>Fund Name</span>
                             <span class="sort-indicator text-[10px]">${sortArrow('name')}</span>
@@ -2500,7 +2560,7 @@
                         const alignCls = c.alignLeft ? 'text-left' : 'text-right';
                         const flexJustify = c.alignLeft ? 'justify-start' : 'justify-end';
                         const lblRendered = c.labelHtml ? `<span class="whitespace-normal leading-[1.15] ${c.alignLeft ? 'text-left' : 'text-right'}">${c.labelHtml}</span>` : `<span>${c.label}</span>`;
-                        return `<th class="align-top bg-zinc-50 dark:bg-[#161618] border-b border-zinc-200 dark:border-white/10 px-2.5 py-3 ${alignCls} cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none ${activeTextCls(c.id)}" data-sort="${sortStateAttr(c.id)}" onclick="onScreenerHeaderClick('${c.id}')">
+                        return `<th class="align-top bg-zinc-50 dark:bg-[#101829] border-b border-zinc-200 dark:border-white/10 px-2.5 py-3 ${alignCls} cursor-pointer hover:text-zinc-900 dark:hover:text-white select-none ${activeTextCls(c.id)}" data-sort="${sortStateAttr(c.id)}" onclick="onScreenerHeaderClick('${c.id}')">
                             <div class="flex items-center ${flexJustify} gap-1 text-[11px] font-bold uppercase tracking-wider leading-tight">${c.alignLeft ? `${lblRendered}${tipHtml}<span class="sort-indicator text-[10px] shrink-0">${sortArrow(c.id)}</span>` : `<span class="sort-indicator text-[10px] shrink-0">${sortArrow(c.id)}</span>${lblRendered}${tipHtml}`}</div>
                             ${horizonInline}
                             ${avgTxt ? `<div class="text-[11px] font-medium text-zinc-400 mt-1 leading-none">${avgTxt}</div>` : ''}
@@ -2564,10 +2624,10 @@
                 const tr = document.createElement('tr');
                 tr.className = 'bg-brand-500/[0.06] dark:bg-brand-500/[0.08]';
                 tr.innerHTML = `
-                    <td class="sticky-col-check px-2 py-2.5 text-center bg-[#effaf5] dark:bg-[#111d1a]">
+                    <td class="sticky-col-check px-2 py-2.5 text-center bg-[#E6EFFC] dark:bg-[#12243B]">
                         <span class="text-brand-500 text-xs font-bold" title="Pinned Benchmark">★</span>
                     </td>
-                    <td class="sticky-col-name px-3 py-2.5 bg-[#effaf5] dark:bg-[#111d1a]">
+                    <td class="sticky-col-name px-3 py-2.5 bg-[#E6EFFC] dark:bg-[#12243B]">
                         <div class="truncate max-w-[136px] sm:max-w-[255px]">
                             <div class="font-bold text-xs sm:text-sm text-brand-700 dark:text-brand-400 truncate flex items-center gap-1.5" title="${b.label}">
                                 <span class="truncate">${b.label}</span>
@@ -2610,7 +2670,7 @@
                 tdCheck.className = `sticky-col-check px-2 py-2.5 text-center ${stickyBg}`;
                 const cb = document.createElement('input');
                 cb.type = 'checkbox';
-                cb.className = 'w-4 h-4 rounded accent-emerald-500 cursor-pointer';
+                cb.className = 'w-4 h-4 rounded accent-brand-600 dark:accent-brand-400 cursor-pointer';
                 cb.checked = screenerCheckedFunds.has(fund.isin);
                 cb.addEventListener('change', e => toggleScreenerFundCheck(fund.isin, fund.name, e.target.checked));
                 tdCheck.appendChild(cb);
@@ -2838,7 +2898,7 @@
                 const cmpBtn = document.createElement('button');
                 cmpBtn.type = 'button';
                 cmpBtn.className = isChecked
-                    ? 'px-2.5 h-7 rounded-lg bg-brand-500 text-white text-[11px] font-bold transition-colors'
+                    ? 'px-2.5 h-7 rounded-lg bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] text-[11px] font-bold transition-colors'
                     : 'px-2.5 h-7 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-zinc-600 dark:text-zinc-300 text-[11px] font-semibold transition-colors';
                 cmpBtn.textContent = isChecked ? '✓ Added' : '+ Compare';
                 cmpBtn.addEventListener('click', e => {
@@ -2929,7 +2989,7 @@
 
         function buildTh(headId, bodyId, cols) {
             const h = gid(headId); if (!h) return;
-            h.innerHTML = `<tr>${cols.map((c, i) => `<th class="px-2.5 sm:px-5 py-2.5 sm:py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-[10px] sm:text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-left select-none border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#161618]" onclick="sortAnalyzerTable(this, '${bodyId}', ${i})"><div class="flex items-center gap-1 sm:gap-1.5 ${i > 0 ? 'justify-end' : ''}"><span>${c.label}</span>${c.tip ? `<span class="info-tooltip text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-help" data-tooltip="${c.tip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>` : ''}<span class="sort-indicator text-zinc-400 text-[10px] ml-0.5">↕</span></div></th>`).join('')}</tr>`;
+            h.innerHTML = `<tr>${cols.map((c, i) => `<th class="px-2.5 sm:px-5 py-2.5 sm:py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-[10px] sm:text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-left select-none border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#101829]" onclick="sortAnalyzerTable(this, '${bodyId}', ${i})"><div class="flex items-center gap-1 sm:gap-1.5 ${i > 0 ? 'justify-end' : ''}"><span>${c.label}</span>${c.tip ? `<span class="info-tooltip text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-help" data-tooltip="${c.tip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>` : ''}<span class="sort-indicator text-zinc-400 text-[10px] ml-0.5">↕</span></div></th>`).join('')}</tr>`;
         }
 
         function buildAnalyzerHeaders() {
@@ -2959,7 +3019,7 @@
 
         function drawLineChart(ctxId, inst, labels, ds, yLab, tooltipCb, log = false, vMarkers = []) {
             if (inst) inst.destroy();
-            const dark = isDarkMode(), tc = dark ? '#a1a1aa' : '#71717a', gc = dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+            const dark = isDarkMode(), tc = dark ? '#7285A8' : '#596E88', gc = dark ? 'rgba(148,163,184,0.10)' : 'rgba(16,32,51,0.06)';
             const ctxEl = gid(ctxId); if (!ctxEl) return null;
 
             const verticalMarkerPlugin = {
@@ -2978,7 +3038,7 @@
                         ctx.beginPath();
                         ctx.setLineDash([4, 4]);
                         ctx.lineWidth = 1.4;
-                        ctx.strokeStyle = m.color || '#10b981';
+                        ctx.strokeStyle = m.color || '#0D9488';
                         ctx.globalAlpha = 0.72;
                         ctx.moveTo(x, chartArea.top);
                         ctx.lineTo(x, chartArea.bottom);
@@ -2987,7 +3047,7 @@
                         ctx.globalAlpha = 1;
 
                         // Compact pill badge near top (stagger vertically if overlapping nearby marker)
-                        ctx.font = '600 10px Inter, -apple-system, sans-serif';
+                        ctx.font = '600 10px "Plus Jakarta Sans", -apple-system, sans-serif';
                         const padX = 6, boxH = 18;
                         const txtW = ctx.measureText(m.label).width;
                         const boxW = txtW + padX * 2;
@@ -2997,8 +3057,8 @@
                         const by = chartArea.top + 6 + row * (boxH + 4);
                         placedXs.push({ row, x1: bx, x2: bx + boxW });
 
-                        ctx.fillStyle = dark ? 'rgba(24,24,27,0.92)' : 'rgba(255,255,255,0.94)';
-                        ctx.strokeStyle = m.color || '#10b981';
+                        ctx.fillStyle = dark ? 'rgba(16,24,41,0.92)' : 'rgba(255,255,255,0.94)';
+                        ctx.strokeStyle = m.color || '#0D9488';
                         ctx.lineWidth = 1;
                         ctx.beginPath();
                         if (ctx.roundRect) ctx.roundRect(bx, by, boxW, boxH, 5);
@@ -3006,7 +3066,7 @@
                         ctx.fill();
                         ctx.stroke();
 
-                        ctx.fillStyle = dark ? '#f4f4f5' : '#18181b';
+                        ctx.fillStyle = dark ? '#EEF3FA' : '#102033';
                         ctx.textBaseline = 'middle';
                         ctx.fillText(m.label, bx + padX, by + boxH / 2 + 0.5);
                     });
@@ -3022,14 +3082,14 @@
                     animation: false, responsive: true, maintainAspectRatio: false,
                     interaction: { mode: 'index', intersect: false },
                     plugins: {
-                        legend: { labels: { usePointStyle: true, padding: 20, color: tc, font: { family: 'Inter', size: 12, weight: '600' } } },
+                        legend: { labels: { usePointStyle: true, padding: 20, color: dark ? '#EEF3FA' : '#102033', font: { family: 'Plus Jakarta Sans', size: 12, weight: '600' } } },
                         tooltip: {
-                            backgroundColor: dark ? 'rgba(24, 24, 27, 0.96)' : 'rgba(255, 255, 255, 0.96)',
-                            titleColor: dark ? '#f4f4f5' : '#18181b', bodyColor: dark ? '#d4d4d8' : '#3f3f46',
-                            borderColor: dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)', borderWidth: 1,
+                            backgroundColor: dark ? 'rgba(16, 24, 41, 0.96)' : 'rgba(255, 255, 255, 0.97)',
+                            titleColor: dark ? '#EEF3FA' : '#102033', bodyColor: dark ? '#A9B9D4' : '#41566E',
+                            borderColor: dark ? 'rgba(56, 189, 248, 0.18)' : 'rgba(16, 32, 51, 0.10)', borderWidth: 1,
                             padding: 12, boxPadding: 6, usePointStyle: true,
                             itemSort: (a, b) => (b.parsed?.y ?? -Infinity) - (a.parsed?.y ?? -Infinity),
-                            bodyFont: { family: 'Inter', size: 12, weight: '500' }, titleFont: { family: 'Inter', size: 13, weight: 'bold' },
+                            bodyFont: { family: 'Plus Jakarta Sans', size: 12, weight: '500' }, titleFont: { family: 'Plus Jakarta Sans', size: 13, weight: 'bold' },
                             callbacks: { label: tooltipCb || (ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}`) }
                         }
                     },
@@ -3167,7 +3227,7 @@
             const r = 24;
             const circ = 2 * Math.PI * r;
             const offset = circ * (1 - val / 100);
-            const strokeColor = !valid ? '#a1a1aa' : (val >= 70 ? '#10b981' : (val >= 40 ? '#f59e0b' : '#f43f5e'));
+            const strokeColor = !valid ? '#a1a1aa' : (val >= 70 ? '#0D9488' : (val >= 40 ? '#f59e0b' : '#f43f5e'));
             const txtCls = !valid ? 'text-zinc-400 dark:text-zinc-500' : (val >= 70 ? 'text-emerald-600 dark:text-emerald-400' : (val >= 40 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'));
             return `
                 <div class="flex flex-col items-center gap-1.5 min-w-[82px]">
@@ -3260,13 +3320,13 @@
             const gridCols = available.length === 1 ? 'grid-cols-1 max-w-md' : (available.length === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3');
             const matrixCardsHtml = available.map(({ fund, p }) => {
                 const sb = p.styleBox;
-                const color = fund.color || '#10b981';
+                const color = fund.color || '#0D9488';
                 const idxEntry = globalFundIndex.find(f => f.isin === fund.isin);
                 const catName = idxEntry?.category || '';
 
                 if (sb.type === 'debt') {
                     return `
-                        <div class="rounded-2xl bg-zinc-50/70 dark:bg-[#161618] border border-zinc-200 dark:border-white/10 p-6 flex flex-col gap-5 relative overflow-hidden">
+                        <div class="rounded-2xl bg-zinc-50/70 dark:bg-[#101829] border border-zinc-200 dark:border-white/10 p-6 flex flex-col gap-5 relative overflow-hidden">
                             <div class="absolute top-0 left-0 w-full h-1" style="background-color:${color}"></div>
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0">
@@ -3295,7 +3355,7 @@
                 ].filter(Boolean).join(' · ');
 
                 return `
-                    <div class="rounded-2xl bg-zinc-50/70 dark:bg-[#161618] border border-zinc-200 dark:border-white/10 p-6 flex flex-col gap-5 relative overflow-hidden">
+                    <div class="rounded-2xl bg-zinc-50/70 dark:bg-[#101829] border border-zinc-200 dark:border-white/10 p-6 flex flex-col gap-5 relative overflow-hidden">
                         <div class="absolute top-0 left-0 w-full h-1" style="background-color:${color}"></div>
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
@@ -3397,9 +3457,9 @@
                     </div>
                     <div class="md:hidden flex flex-col gap-3">
                         ${available.map(item => `
-                            <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#141417] p-4 flex flex-col gap-3">
+                            <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#141E32] p-4 flex flex-col gap-3">
                                 <div class="flex items-center gap-2">
-                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${item.fund.color || '#10b981'}"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${item.fund.color || '#0D9488'}"></span>
                                     <span class="text-sm font-bold text-zinc-900 dark:text-white truncate">${getShortName(item.fund.name)}</span>
                                 </div>
                                 <div class="grid grid-cols-1 gap-2.5 pt-2 border-t border-zinc-100 dark:border-white/5">
@@ -3413,12 +3473,12 @@
                             </div>
                         `).join('')}
                     </div>
-                    <div class="hidden md:block w-fit max-w-full overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#141417]">
+                    <div class="hidden md:block w-fit max-w-full overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#141E32]">
                         <table class="text-left text-sm whitespace-nowrap tabular-nums">
-                            <thead class="bg-zinc-50/90 dark:bg-[#161618] border-b border-zinc-200 dark:border-white/10">
+                            <thead class="bg-zinc-50/90 dark:bg-[#101829] border-b border-zinc-200 dark:border-white/10">
                                 <tr>
                                     <th class="px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-zinc-500">Trait</th>
-                                    ${available.map(({ fund }) => `<th class="px-5 py-3 text-xs font-bold text-zinc-900 dark:text-white border-l border-zinc-100 dark:border-white/5"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background-color:${fund.color || '#10b981'}"></span>${getShortName(fund.name)}</span></th>`).join('')}
+                                    ${available.map(({ fund }) => `<th class="px-5 py-3 text-xs font-bold text-zinc-900 dark:text-white border-l border-zinc-100 dark:border-white/5"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background-color:${fund.color || '#0D9488'}"></span>${getShortName(fund.name)}</span></th>`).join('')}
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-zinc-100 dark:divide-white/5">
@@ -3448,7 +3508,7 @@
             const ov = computePairOverlap(A.p, B.p);
             const pct = Math.max(0, Math.min(100, ov.pct));
             const uniq = Math.max(0, 100 - pct);
-            const colA = A.fund.color || '#10b981';
+            const colA = A.fund.color || '#0D9488';
             const colB = B.fund.color || '#3b82f6';
             const verdictText = pct < 20 ? 'Low overlap — well diversified' : (pct <= 40 ? 'Moderate overlap' : 'High overlap — very similar portfolios');
             const verdictBadgeCls = pct < 20
@@ -3479,10 +3539,10 @@
 
             const shownCommon = showAllCommon ? ov.common : ov.common.slice(0, 10);
             const leftTableHtml = ov.common.length > 0 ? `
-                <div class="lg:col-span-6 overflow-hidden rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#141417]">
+                <div class="lg:col-span-6 overflow-hidden rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#141E32]">
                     <!-- Mobile Zero-Scroll Common Stocks List (< 768px) -->
                     <div class="md:hidden">
-                        <div class="px-3.5 py-2.5 bg-zinc-50/90 dark:bg-[#161618] border-b border-zinc-200 dark:border-white/5 flex items-center justify-between text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
+                        <div class="px-3.5 py-2.5 bg-zinc-50/90 dark:bg-[#101829] border-b border-zinc-200 dark:border-white/5 flex items-center justify-between text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
                             <span>Common Stocks (${ov.commonCount})</span>
                             <span>Overlap</span>
                         </div>
@@ -3504,7 +3564,7 @@
                     <!-- Desktop 4-Column Common Stocks Table (>= 768px) -->
                     <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left text-sm tabular-nums">
-                            <thead class="bg-zinc-50/90 dark:bg-[#161618] text-[10.5px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-white/5">
+                            <thead class="bg-zinc-50/90 dark:bg-[#101829] text-[10.5px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-white/5">
                                 <tr>
                                     <th class="px-3.5 py-3">Common Stocks (${ov.commonCount})</th>
                                     <th class="px-2.5 py-3 text-right max-w-[115px] leading-tight">${shortA}</th>
@@ -3525,7 +3585,7 @@
                         </table>
                     </div>
                     ${ov.common.length > 10 ? `
-                        <div class="px-4 py-2.5 border-t border-zinc-100 dark:border-white/5 bg-zinc-50/50 dark:bg-[#161618]">
+                        <div class="px-4 py-2.5 border-t border-zinc-100 dark:border-white/5 bg-zinc-50/50 dark:bg-[#101829]">
                             <button type="button" onclick="renderOverlapPairPanel('${i}-${j}', ${!showAllCommon})" class="w-full text-center text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">
                                 ${showAllCommon ? 'Show top 10 common stocks' : `Show all ${ov.common.length} common stocks`}
                             </button>
@@ -3533,13 +3593,13 @@
                     ` : ''}
                 </div>
             ` : `
-                <div class="lg:col-span-6 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/60 dark:bg-[#161618] p-8 text-center text-sm text-zinc-500">
+                <div class="lg:col-span-6 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/60 dark:bg-[#101829] p-8 text-center text-sm text-zinc-500">
                     No common holdings found between <strong>${shortA}</strong> and <strong>${shortB}</strong> — 0% overlap!
                 </div>
             `;
 
             const rightVennHtml = `
-                <div class="lg:col-span-6 rounded-2xl border border-zinc-200 dark:border-white/10 bg-gradient-to-b from-zinc-50/90 to-white dark:from-[#17171b] dark:to-[#121215] p-6 sm:p-7 flex flex-col items-center gap-5 shadow-sm">
+                <div class="lg:col-span-6 rounded-2xl border border-zinc-200 dark:border-white/10 bg-gradient-to-b from-zinc-50/90 to-white dark:from-[#141E32] dark:to-[#101829] p-6 sm:p-7 flex flex-col items-center gap-5 shadow-sm">
                     <div class="w-full flex items-center justify-between gap-2 flex-wrap">
                         <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Portfolio Overlap Visual</span>
                         <span class="text-xs font-bold px-3 py-1 rounded-full border ${verdictBadgeCls}">${verdictText}</span>
@@ -3686,10 +3746,10 @@
                     ['Turnover', p.turnover !== null && p.turnover !== undefined ? p.turnover.toFixed(0) + '%' : 'NA']
                 ];
                 return `
-                    <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#141417] p-4 flex flex-col gap-3">
+                    <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#141E32] p-4 flex flex-col gap-3">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${fund.color || '#10b981'}"></span>
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${fund.color || '#0D9488'}"></span>
                                 <span class="text-sm font-bold text-zinc-900 dark:text-white truncate">${getShortName(fund.name)}</span>
                             </div>
                             <div class="shrink-0">${renderStarsHtml(p.morningStarRating)}</div>
@@ -3716,7 +3776,7 @@
                     <div class="md:hidden flex flex-col gap-3">${mobileBasicsCardsHtml}</div>
                     <div class="hidden md:block overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
                         <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
-                            <thead class="bg-zinc-50/90 dark:bg-[#161618] text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-white/5">
+                            <thead class="bg-zinc-50/90 dark:bg-[#101829] text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-white/5">
                                 <tr>
                                     <th class="px-5 py-3.5">Fund</th>
                                     ${mkThTip('Exp. Ratio', 'Yearly fee charged by the fund house (already deducted from returns). Lower means you keep more of your gains.')}
@@ -3834,7 +3894,7 @@
                         ${available.length > 2 ? `
                             <div class="hidden md:block overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10 mb-5">
                                 <table class="w-full text-center text-sm whitespace-nowrap tabular-nums">
-                                    <thead class="bg-zinc-50/90 dark:bg-[#161618] text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-white/5">
+                                    <thead class="bg-zinc-50/90 dark:bg-[#101829] text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-white/5">
                                         <tr>
                                             <th class="px-5 py-3.5 text-left">Fund</th>
                                             ${available.map(x => `<th class="px-4 py-3.5">${getShortName(x.fund.name)}</th>`).join('')}
@@ -3848,7 +3908,7 @@
                                                     if (i === j) return '<td class="px-3 py-2 text-zinc-400">-</td>';
                                                     const ov = computePairOverlap(a.p, b.p);
                                                     const alpha = Math.min(ov.pct / 70, 0.75);
-                                                    const bg = ov.pct > 40 ? `rgba(225,29,72,${alpha})` : `rgba(16,185,129,${alpha})`;
+                                                    const bg = ov.pct > 40 ? `rgba(225,29,72,${alpha})` : `rgba(13,148,136,${alpha})`;
                                                     const pairKey = i < j ? `${i}-${j}` : `${j}-${i}`;
                                                     return `<td class="px-2 py-2"><button type="button" onclick="const s=gid('overlap-pair-select'); if(s) s.value='${pairKey}'; renderOverlapPairPanel('${pairKey}')" class="w-full rounded-lg px-2 py-1 font-bold hover:ring-2 hover:ring-brand-500/50 transition-all ${alpha > 0.45 ? 'text-white' : 'text-zinc-800 dark:text-zinc-200'}" style="background:${bg}" title="${ov.commonCount} common stocks — click to inspect Venn & holdings">${ov.pct.toFixed(1)}%</button></td>`;
                                                 }).join('')}
@@ -3877,7 +3937,7 @@
                         const showAll = expandedHoldings.has(fund.isin);
                         const topSectors = (p.sectors || []).slice(0, 7);
                         return `
-                            <div class="bg-zinc-50/60 dark:bg-[#161618] rounded-2xl border border-zinc-200 dark:border-white/10 p-4 md:p-6 flex flex-col gap-5 md:gap-6">
+                            <div class="bg-zinc-50/60 dark:bg-[#101829] rounded-2xl border border-zinc-200 dark:border-white/10 p-4 md:p-6 flex flex-col gap-5 md:gap-6">
                                 <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-200 dark:border-white/5">
                                     ${fundCell(fund)}
                                     <span class="text-[11px] md:text-xs text-zinc-400 shrink-0">${p.asOf ? 'Portfolio: ' + p.asOf : ''}</span>
@@ -3998,13 +4058,13 @@
 
             // Render Chart.js Pie Charts for Market Cap Split
             const dark = isDarkMode();
-            const borderCol = dark ? '#161618' : '#fafafa';
+            const borderCol = dark ? '#101829' : '#fafafa';
             available.forEach(({ fund, p }) => {
                 const mc = p.marketCap || {};
                 const canvas = gid(`mc-pie-${fund.isin}`);
                 if (!canvas) return;
                 const slices = [
-                    { label: 'Large Cap', val: mc.large || 0, color: '#10b981' },
+                    { label: 'Large Cap', val: mc.large || 0, color: '#0D9488' },
                     { label: 'Mid Cap', val: mc.mid || 0, color: '#3b82f6' },
                     { label: 'Small Cap', val: mc.small || 0, color: '#f59e0b' },
                     { label: 'Other / Cash', val: mc.other || 0, color: '#71717a' }
@@ -4028,7 +4088,7 @@
                         plugins: {
                             legend: { display: false },
                             tooltip: {
-                                backgroundColor: dark ? 'rgba(24,24,27,0.96)' : 'rgba(255,255,255,0.96)',
+                                backgroundColor: dark ? 'rgba(16,24,41,0.96)' : 'rgba(255,255,255,0.96)',
                                 titleColor: dark ? '#f4f4f5' : '#18181b',
                                 bodyColor: dark ? '#d4d4d8' : '#3f3f46',
                                 borderColor: dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)',
@@ -4078,7 +4138,7 @@
             try {
                 const [dataParsed] = await Promise.all([loadNavParsed(isin), ensureChart()]);
                 if (dataParsed.length < 2) throw new Error('Insufficient NAV history for this fund.');
-                const color = CHART_COLORS.find(col => !selected.some(s => s.color === col)) || '#10b981';
+                const color = CHART_COLORS.find(col => !selected.some(s => s.color === col)) || '#0D9488';
                 selected.push({ isin, name, color, dataParsed });
                 renderTags();
                 if (!opts.skipHistory) syncAnalyzerUrl();
@@ -4098,7 +4158,7 @@
                 const loaded = await Promise.all(items.slice(0, 7).map(async it => ({ ...it, dataParsed: await loadNavParsed(it.isin) })));
                 loaded.forEach(it => {
                     if (it.dataParsed.length >= 2 && !selected.some(s => s.isin === it.isin)) {
-                        const color = CHART_COLORS.find(col => !selected.some(s => s.color === col)) || '#10b981';
+                        const color = CHART_COLORS.find(col => !selected.some(s => s.color === col)) || '#0D9488';
                         selected.push({ isin: it.isin, name: it.name, color, dataParsed: it.dataParsed });
                     }
                 });
@@ -4363,7 +4423,7 @@
             // Style Current Manager & Custom buttons
             const btnMgr = gid('btn-pt-manager');
             const btnCust = gid('btn-pt-custom');
-            const activePillCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset bg-emerald-600 text-white ring-emerald-600 shadow-sm';
+            const activePillCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] ring-brand-600 dark:ring-brand-400 shadow-sm';
             const idlePillCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700';
             const disPillCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset opacity-30 cursor-not-allowed ring-zinc-200 dark:ring-white/5 text-zinc-400 bg-transparent';
             if (btnMgr) {
@@ -4460,7 +4520,7 @@
                 const isReg = Boolean(pf?.isRegular || regularToDirectMap[s.isin]);
                 const hasScores = !s.isBenchmark && !isReg && (sc.return !== null && sc.return !== undefined || sc.safety !== null && sc.safety !== undefined || sc.manager !== null && sc.manager !== undefined);
 
-                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-3 rounded-2xl bg-white dark:bg-[#161618] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
+                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-3 rounded-2xl bg-white dark:bg-[#101829] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-full h-1" style="background-color:${s.color}"></div>
                     <div class="min-w-0">
                         <div class="flex items-start sm:items-center gap-1.5 min-w-0">
@@ -4493,7 +4553,7 @@
                         const shortMgr = mgr.name.split(/\s+/).slice(0, 2).join(' ');
                         const mDate = mgr.dateObj.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
                         const lbl = selected.length > 1 ? `${shortMgr} (${mDate})` : `${mgr.name} joined · ${mDate}`;
-                        markersInRange.push({ idx, label: lbl, color: fund.color || '#10b981' });
+                        markersInRange.push({ idx, label: lbl, color: fund.color || '#0D9488' });
                     }
                 }
             });
@@ -4663,7 +4723,7 @@
                     if (!s.isBenchmark) expData.sip.push({ Fund: s.name, Period: calcPeriod, Invested: Math.round(inv), 'Current Value': Math.round(f), 'SIP Returns (XIRR)': x.toFixed(2) + '%' });
                     rows.push(trRow([fundCell(s), formatC(inv), formatC(f), moneyCell(w), valCell(x.toFixed(2))]));
                     mobileCalcCards.push(`
-                        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#161618] p-3.5 tabular-nums">
+                        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829] p-3.5 tabular-nums">
                             <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-200/70 dark:border-white/5">
                                 <div class="flex items-center gap-2 min-w-0">
                                     <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${s.color}"></span>
@@ -4689,7 +4749,7 @@
                     if (!s.isBenchmark) expData.sip.push({ Fund: s.name, Period: calcPeriod, Invested: Math.round(inv), 'Current Value': Math.round(f), CAGR: cagrVal.toFixed(2) + '%' });
                     rows.push(trRow([fundCell(s), formatC(inv), formatC(f), moneyCell(w), valCell(cagrVal.toFixed(2))]));
                     mobileCalcCards.push(`
-                        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#161618] p-3.5 tabular-nums">
+                        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829] p-3.5 tabular-nums">
                             <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-200/70 dark:border-white/5">
                                 <div class="flex items-center gap-2 min-w-0">
                                     <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${s.color}"></span>
@@ -4970,7 +5030,7 @@
                     <div class="rounded-3xl bg-cardLight dark:bg-cardDark border border-dashed border-zinc-300 dark:border-white/15 p-10 text-center flex flex-col items-center gap-3">
                         <div class="text-base font-bold text-zinc-900 dark:text-white">Add 2 or more funds to X-Ray your portfolio</div>
                         <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-md">Search your funds above — or click <strong>Load Sample Portfolio</strong> to see stock overlap, hidden concentration, market cap split, and weighted fees in one view.</p>
-                        <button onclick="loadSampleXrayPortfolio()" class="mt-2 px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm transition-colors">Try Sample 3-Fund Portfolio →</button>
+                        <button onclick="loadSampleXrayPortfolio()" class="mt-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 dark:bg-brand-400 dark:hover:bg-[#0EA5E9] text-white dark:text-[#091322] text-xs font-bold shadow-sm transition-colors">Try Sample 3-Fund Portfolio →</button>
                     </div>
                 `;
                 return;
@@ -5330,7 +5390,7 @@
                     : '<span class="text-zinc-400">-</span>';
                 rowsR.push(trRow([fundCell(s), cr.length ? valCell(avg.toFixed(2)) : '<span class="text-zinc-400">NA</span>', cr.length ? valCell(bst.toFixed(2)) : '<span class="text-zinc-400">NA</span>', cr.length ? valCell(wst.toFixed(2)) : '<span class="text-zinc-400">NA</span>', cr.length ? valCell(positive.toFixed(2)) : '<span class="text-zinc-400">NA</span>', beatStr]));
                 mobileRollCards.push(`
-                    <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#161618] p-3.5 tabular-nums">
+                    <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829] p-3.5 tabular-nums">
                         <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-200/70 dark:border-white/5">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${s.color}"></span>
@@ -5373,7 +5433,7 @@
                         const pB = 100 - pA;
                         h2hWrap.innerHTML = `
                             <div class="text-xs font-bold text-zinc-700 dark:text-zinc-200 mb-2">${rollP}Y Head-to-Head Win Rate</div>
-                            <div class="inline-block overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#161618]">
+                            <div class="inline-block overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829]">
                                 <table class="text-center text-xs whitespace-nowrap tabular-nums">
                                     <thead class="border-b border-zinc-200 dark:border-white/10">
                                         <tr>
@@ -5399,7 +5459,7 @@
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 </span>
                             </div>
-                            <div class="inline-block overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#161618]">
+                            <div class="inline-block overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829]">
                                 <table class="text-center text-xs whitespace-nowrap tabular-nums">
                                     <thead class="border-b border-zinc-200 dark:border-white/10 text-[11px] text-zinc-500 dark:text-zinc-400">
                                         <tr>
@@ -5442,8 +5502,8 @@
             expData.calDd = [];
             let mx = 0, mxDd = 0;
 
-            gid('calendar-head').innerHTML = `<tr><th class="px-5 py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-left border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#161618]" onclick="sortAnalyzerTable(this, 'calendar-body', 0)">Fund <span class="sort-indicator ml-1">↕</span></th>${ys.map((y, i) => `<th class="px-4 py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-center border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#161618]" onclick="sortAnalyzerTable(this, 'calendar-body', ${i + 1})">${y} <span class="sort-indicator ml-1">↕</span></th>`).join('')}</tr>`;
-            gid('calendar-dd-head').innerHTML = `<tr><th class="px-5 py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-left border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#161618]" onclick="sortAnalyzerTable(this, 'calendar-dd-body', 0)">Fund <span class="sort-indicator ml-1">↕</span></th>${ys.map((y, i) => `<th class="px-4 py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-center border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#161618]" onclick="sortAnalyzerTable(this, 'calendar-dd-body', ${i + 1})">${y} <span class="sort-indicator ml-1">↕</span></th>`).join('')}</tr>`;
+            gid('calendar-head').innerHTML = `<tr><th class="px-5 py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-left border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#101829]" onclick="sortAnalyzerTable(this, 'calendar-body', 0)">Fund <span class="sort-indicator ml-1">↕</span></th>${ys.map((y, i) => `<th class="px-4 py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-center border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#101829]" onclick="sortAnalyzerTable(this, 'calendar-body', ${i + 1})">${y} <span class="sort-indicator ml-1">↕</span></th>`).join('')}</tr>`;
+            gid('calendar-dd-head').innerHTML = `<tr><th class="px-5 py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-left border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#101829]" onclick="sortAnalyzerTable(this, 'calendar-dd-body', 0)">Fund <span class="sort-indicator ml-1">↕</span></th>${ys.map((y, i) => `<th class="px-4 py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-center border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#101829]" onclick="sortAnalyzerTable(this, 'calendar-dd-body', ${i + 1})">${y} <span class="sort-indicator ml-1">↕</span></th>`).join('')}</tr>`;
 
             const calData = globalData.series.map(s => {
                 const yr = {}, yrDd = {}, yrPartial = {};
@@ -5497,7 +5557,7 @@
                 return `<tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40 border-b border-zinc-100 dark:border-white/5 last:border-0"><td class="px-5 py-3.5">${fundCell(d.s)}</td>${ys.map(y => {
                     if (d.yr[y] === null) return '<td class="px-2 py-2.5 text-center text-zinc-400">-</td>';
                     const a = Math.min(Math.abs(d.yr[y]) / (mx || 1) * 0.78, 0.78);
-                    const bg = d.yr[y] >= 0 ? `rgba(16,185,129,${a})` : `rgba(225,29,72,${a})`;
+                    const bg = d.yr[y] >= 0 ? `rgba(13,148,136,${a})` : `rgba(225,29,72,${a})`;
                     const pNote = d.yrPartial[y] ? ` title="Partial year starting ${d.yrPartial[y]} ${y}"` : '';
                     return `<td class="px-2 py-2.5"><div class="rounded-lg px-2 py-1 text-center font-bold ${a > 0.5 ? 'text-white' : (d.yr[y] >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400')}" style="background:${bg}"${pNote}>${d.yr[y].toFixed(2)}%${d.yrPartial[y] ? '*' : ''}</div></td>`;
                 }).join('')}</tr>`;
@@ -5554,7 +5614,7 @@
                 }
                 rows.push(trRow([fundCell(s), valCell(mx.toFixed(2)), valCell(tp.toFixed(1), true, true), valCell(ul.toFixed(2), false, true), valCell(cl.toFixed(2), false)]));
                 mobileDdCards.push(`
-                    <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#161618] p-3.5 tabular-nums">
+                    <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829] p-3.5 tabular-nums">
                         <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-200/70 dark:border-white/5">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${s.color}"></span>
@@ -5604,7 +5664,7 @@
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 </span>
                             </div>
-                            <div class="inline-block overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#161618]">
+                            <div class="inline-block overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829]">
                                 <table class="text-center text-xs whitespace-nowrap tabular-nums">
                                     <thead class="border-b border-zinc-200 dark:border-white/10">
                                         <tr>
@@ -5629,7 +5689,7 @@
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 </span>
                             </div>
-                            <div class="inline-block overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#161618]">
+                            <div class="inline-block overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829]">
                                 <table class="text-center text-xs whitespace-nowrap tabular-nums">
                                     <thead class="border-b border-zinc-200 dark:border-white/10 text-[11px] text-zinc-500 dark:text-zinc-400">
                                         <tr>
@@ -5729,7 +5789,7 @@
             const dy = globalData.series.map(s => {
                 const r = []; for (let i = 1; i < s.navs.length; i++) r.push((s.navs[i] - s.navs[i - 1]) / s.navs[i - 1]); return r;
             });
-            gid('corr-head').innerHTML = `<tr><th class="px-5 py-3.5 bg-zinc-50/90 dark:bg-[#161618] text-left border-b border-zinc-200 dark:border-white/5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Fund</th>${globalData.series.map(s => `<th class="px-4 py-3.5 bg-zinc-50/90 dark:bg-[#161618] text-center truncate max-w-[110px] border-b border-zinc-200 dark:border-white/5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">${getShortName(s.name)}</th>`).join('')}</tr>`;
+            gid('corr-head').innerHTML = `<tr><th class="px-5 py-3.5 bg-zinc-50/90 dark:bg-[#101829] text-left border-b border-zinc-200 dark:border-white/5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Fund</th>${globalData.series.map(s => `<th class="px-4 py-3.5 bg-zinc-50/90 dark:bg-[#101829] text-center truncate max-w-[110px] border-b border-zinc-200 dark:border-white/5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">${getShortName(s.name)}</th>`).join('')}</tr>`;
             gid('corr-body').innerHTML = globalData.series.map((s1, i) => `<tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40 border-b border-zinc-100 dark:border-white/5 last:border-0"><td class="px-5 py-3.5">${fundCell(s1)}</td>${globalData.series.map((s2, j) => {
                 if (i === j) return '<td class="px-2 py-2 text-center text-zinc-400">-</td>';
                 let sx = 0, sy = 0, sxy = 0, sx2 = 0, sy2 = 0, n = dy[0].length;
@@ -5737,7 +5797,7 @@
                 const denom = Math.sqrt((n * sx2 - sx * sx) * (n * sy2 - sy * sy));
                 const r = denom > 0 ? ((n * sxy) - (sx * sy)) / denom : 0;
                 const a = Math.max(0, r);
-                return `<td class="px-2 py-2"><div class="rounded-lg px-2 py-1 text-center font-bold ${a > 0.6 ? 'text-white' : 'text-zinc-800 dark:text-zinc-200'}" style="background:rgba(16,185,129,${a * 0.78})">${r.toFixed(2)}</div></td>`;
+                return `<td class="px-2 py-2"><div class="rounded-lg px-2 py-1 text-center font-bold ${a > 0.6 ? 'text-white' : 'text-zinc-800 dark:text-zinc-200'}" style="background:rgba(13,148,136,${a * 0.78})">${r.toFixed(2)}</div></td>`;
             }).join('')}</tr>`).join('');
 
             const hLab = ['<-10%', '-10 to -5%', '-5 to 0%', '0 to 5%', '5 to 10%', '>10%'];
@@ -5759,7 +5819,7 @@
                     plugins: {
                         legend: { labels: { usePointStyle: true, padding: 20, color: tc, font: { family: 'Inter', size: 12, weight: '600' } } },
                         tooltip: {
-                            backgroundColor: dark ? 'rgba(24,24,27,0.96)' : 'rgba(255,255,255,0.96)',
+                            backgroundColor: dark ? 'rgba(16,24,41,0.96)' : 'rgba(255,255,255,0.96)',
                             titleColor: dark ? '#f4f4f5' : '#18181b', bodyColor: dark ? '#d4d4d8' : '#3f3f46',
                             borderColor: dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)', borderWidth: 1, padding: 12,
                             callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} Months` }
@@ -5931,7 +5991,7 @@
                     const cb = document.createElement('input');
                     cb.type = 'checkbox';
                     cb.value = b.isin;
-                    cb.className = 'w-3.5 h-3.5 accent-emerald-500 cursor-pointer';
+                    cb.className = 'w-3.5 h-3.5 accent-brand-600 dark:accent-brand-400 cursor-pointer';
                     cb.addEventListener('change', e => handleScreenerBenchmarkToggle(e.target));
                     lbl.appendChild(cb);
                     lbl.appendChild(document.createTextNode(b.label));
