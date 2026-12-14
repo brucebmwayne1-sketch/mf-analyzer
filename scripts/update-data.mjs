@@ -1258,7 +1258,8 @@ async function main() {
     return d.toISOString().split('T')[0];
   };
 
-  const fetchStartStr = makeCutoff(11);
+  // No artificial history cap: fetch complete NAV history since Day 1 of every scheme
+  const fetchStartStr = '1990-01-01';
   const dateCutoffs = { y3: makeCutoff(3), y5: makeCutoff(5), y7: makeCutoff(7) };
 
   const growwIndex = (enrichManagers || syncMissing) ? await fetchGrowwSearchIndex() : { bySchemeCode: new Map(), byNormName: new Map(), directGrowthCodes: new Set() };
