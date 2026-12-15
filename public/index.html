@@ -37,7 +37,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261215b">
+    <link rel="stylesheet" href="assets/styles.css?v=20261215c">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -479,7 +479,7 @@
                     <div id="stats-grid" class="grid grid-cols-1 gap-3"></div>
 
                     <!-- Full-Width Uncrowded Growth Chart -->
-                    <div id="overview-chart-col" class="rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50/40 dark:bg-[#0E1627]/70 p-3.5 sm:p-5 flex flex-col">
+                    <div id="overview-chart-col" class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 p-3.5 sm:p-5 flex flex-col">
                         <!-- Chart Control Row (Desktop only — keeps mobile chart clean & immediate) -->
                         <div class="hidden md:flex flex-wrap items-center justify-between gap-2 mb-2.5">
                             <div id="manager-tenure-strip" class="hidden flex-1 min-w-0"></div>
@@ -498,7 +498,7 @@
                     </div>
 
                     <!-- Spacious Self-Contained SIP | Lumpsum Returns Calculator Below Chart -->
-                    <div id="overview-calc-col" class="rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50/40 dark:bg-[#0E1627]/70 p-4 sm:p-5 flex flex-col gap-4">
+                    <div id="overview-calc-col" class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 p-4 sm:p-5 flex flex-col gap-4">
                         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                             <div class="flex flex-wrap items-center gap-3">
                                 <div class="inline-flex p-1 bg-zinc-200/70 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10">
@@ -613,12 +613,12 @@
                 <!-- Tab 5: Compact More Insights (Market Capture + Correlation side-by-side, Histogram below) -->
                 <div id="view-deepdive" class="hidden flex-col flex-grow p-4 sm:p-5 gap-5">
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-                        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-[#0E1627]/70 p-4 flex flex-col gap-3 min-w-0">
+                        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 p-4 flex flex-col gap-3 min-w-0">
                             <div class="flex items-baseline justify-between gap-2">
                                 <h3 class="font-bold text-base tracking-tight text-zinc-900 dark:text-white">Market Capture</h3>
                                 <span id="capture-bench-label" class="text-[11px] font-medium text-zinc-400 truncate"></span>
                             </div>
-                            <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#121B2E]">
+                            <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-cardLight dark:bg-[#121B2E]">
                                 <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
                                     <thead id="capture-head" class="bg-zinc-50/80 dark:bg-[#0E1525]"></thead>
                                     <tbody id="capture-body"></tbody>
@@ -626,14 +626,14 @@
                             </div>
                         </div>
 
-                        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-[#0E1627]/70 p-4 flex flex-col gap-3 min-w-0">
+                        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 p-4 flex flex-col gap-3 min-w-0">
                             <div class="flex items-center gap-2">
                                 <h3 class="font-bold text-base tracking-tight text-zinc-900 dark:text-white">Correlation Matrix</h3>
                                 <span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="Shows how similarly two funds move. Closer to 1.00 means both funds move together (less diversification). Closer to 0.00 means they move independently (better diversification).">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 </span>
                             </div>
-                            <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#121B2E]">
+                            <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-cardLight dark:bg-[#121B2E]">
                                 <table class="w-full text-center text-sm whitespace-nowrap tabular-nums">
                                     <thead id="corr-head" class="bg-zinc-50/80 dark:bg-[#0E1525]"></thead>
                                     <tbody id="corr-body"></tbody>
@@ -642,7 +642,7 @@
                         </div>
                     </div>
 
-                    <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-[#0E1627]/70 p-4 flex flex-col gap-3">
+                    <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 p-4 flex flex-col gap-3">
                         <h3 class="font-bold text-base tracking-tight text-zinc-900 dark:text-white">Monthly Return Distribution</h3>
                         <div class="relative w-full h-[290px]">
                             <canvas id="histogramChart"></canvas>
@@ -1328,7 +1328,7 @@
             [cPt, cRoll, cDd, cHist, ...portfolioPieCharts].forEach(c => {
                 if (!c) return;
                 if (c.config?.type === 'pie' && c.data?.datasets?.[0]) {
-                    c.data.datasets[0].borderColor = dark ? '#101829' : '#F8FAFD';
+                    c.data.datasets[0].borderColor = dark ? '#0E1627' : '#E5ECF4';
                 }
                 if (c.options?.scales?.x) { c.options.scales.x.ticks.color = tc; if (c.options.scales.x.grid) c.options.scales.x.grid.color = gc; }
                 if (c.options?.scales?.y) { c.options.scales.y.ticks.color = tc; if (c.options.scales.y.grid) c.options.scales.y.grid.color = gc; }
@@ -3432,7 +3432,7 @@
                             <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 text-right pr-1.5 leading-tight">${shortRow(r)}</div>
                             ${cols.map(c => {
                                 const hit = activeRow === r && activeCol === c;
-                                return `<div class="h-9 sm:h-10 rounded-lg border flex items-center justify-center transition-colors ${hit ? 'border-transparent shadow-sm' : 'bg-zinc-100/80 dark:bg-zinc-900/70 border-zinc-200/80 dark:border-white/5'}" ${hit ? `style="background-color:${accentColor}"` : ''} title="${r} × ${c}">
+                                return `<div class="h-9 sm:h-10 rounded-lg border flex items-center justify-center transition-colors ${hit ? 'border-transparent shadow-sm' : 'bg-cardLight dark:bg-zinc-900/70 border-zinc-200/90 dark:border-white/5'}" ${hit ? `style="background-color:${accentColor}"` : ''} title="${r} × ${c}">
                                     ${hit ? '<span class="w-2.5 h-2.5 rounded-full bg-white shadow"></span>' : ''}
                                 </div>`;
                             }).join('')}
@@ -3466,7 +3466,7 @@
 
                 if (sb.type === 'debt') {
                     return `
-                        <div class="rounded-2xl bg-zinc-50/70 dark:bg-[#0E1627] border border-zinc-200 dark:border-white/10 p-4 sm:p-5 flex flex-col gap-3.5 relative overflow-hidden">
+                        <div class="rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] border border-zinc-200 dark:border-white/10 p-4 sm:p-5 flex flex-col gap-3.5 relative overflow-hidden">
                             <div class="absolute top-0 left-0 w-full h-1" style="background-color:${color}"></div>
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0">
@@ -3495,7 +3495,7 @@
                 ].filter(Boolean).join(' · ');
 
                 return `
-                    <div class="rounded-2xl bg-zinc-50/70 dark:bg-[#0E1627] border border-zinc-200 dark:border-white/10 p-4 sm:p-5 flex flex-col gap-3.5 relative overflow-hidden">
+                    <div class="rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] border border-zinc-200 dark:border-white/10 p-4 sm:p-5 flex flex-col gap-3.5 relative overflow-hidden">
                         <div class="absolute top-0 left-0 w-full h-1" style="background-color:${color}"></div>
                         <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-zinc-200/70 dark:border-white/5">
                             <div class="min-w-0">
@@ -3748,7 +3748,7 @@
             `;
 
             const rightVennHtml = `
-                <div class="lg:col-span-6 rounded-2xl border border-zinc-200 dark:border-white/10 bg-gradient-to-b from-zinc-50/90 to-white dark:from-[#141E32] dark:to-[#101829] p-6 sm:p-7 flex flex-col items-center gap-5 shadow-sm">
+                <div class="lg:col-span-6 rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627] p-6 sm:p-7 flex flex-col items-center gap-5 shadow-sm">
                     <div class="w-full flex items-center justify-between gap-2 flex-wrap">
                         <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Portfolio Overlap Visual</span>
                         <span class="text-xs font-bold px-3 py-1 rounded-full border ${verdictBadgeCls}">${verdictText}</span>
@@ -4086,7 +4086,7 @@
                         const showAll = expandedHoldings.has(fund.isin);
                         const topSectors = (p.sectors || []).slice(0, 7);
                         return `
-                            <div class="bg-zinc-50/60 dark:bg-[#101829] rounded-2xl border border-zinc-200 dark:border-white/10 p-4 md:p-6 flex flex-col gap-5 md:gap-6">
+                            <div class="bg-[#E5ECF4] dark:bg-[#0E1627] rounded-2xl border border-zinc-200 dark:border-white/10 p-4 md:p-5 flex flex-col gap-5">
                                 <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-200 dark:border-white/5">
                                     ${fundCell(fund)}
                                     <span class="text-[11px] md:text-xs text-zinc-400 shrink-0">${p.asOf ? 'Portfolio: ' + p.asOf : ''}</span>
@@ -4207,7 +4207,7 @@
 
             // Render Chart.js Pie Charts for Market Cap Split
             const dark = isDarkMode();
-            const borderCol = dark ? '#101829' : '#fafafa';
+            const borderCol = dark ? '#0E1627' : '#E5ECF4';
             available.forEach(({ fund, p }) => {
                 const mc = p.marketCap || {};
                 const canvas = gid(`mc-pie-${fund.isin}`);
@@ -4686,7 +4686,7 @@
                        </div>`
                     : '';
 
-                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl bg-white dark:bg-[#0E1627] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
+                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-full h-1" style="background-color:${s.color}"></div>
                     <div class="min-w-0">
                         <div class="flex items-start sm:items-center gap-2 min-w-0">
