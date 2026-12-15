@@ -37,7 +37,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261215g">
+    <link rel="stylesheet" href="assets/styles.css?v=20261215h">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -121,6 +121,11 @@
 
             <!-- Right Actions -->
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="quick-search-nav-btn" type="button" onclick="openQuickSearchModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 hover:border-brand-500/60 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white font-medium text-xs transition-colors" title="Quick jump to any fund (Cmd+K or /)" aria-label="Quick fund search">
+                    <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <span class="hidden lg:inline">Search</span>
+                    <kbd class="hidden xl:inline-flex items-center px-1 py-0.5 text-[10px] font-semibold text-zinc-400 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded leading-none">/</kbd>
+                </button>
                 <button id="watchlist-nav-btn" onclick="openWatchlistModal()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 hover:border-amber-400/60 text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition-colors" title="Saved Watchlist">
                     <span class="text-amber-400 leading-none text-sm">★</span>
                     <span class="hidden md:inline">Watchlist</span>
@@ -421,6 +426,15 @@
                             </label>
                             <select id="benchmark-select" disabled aria-label="Benchmark Index Fund" class="min-w-[155px] px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 disabled:opacity-45 disabled:cursor-not-allowed"></select>
                         </div>
+                    </div>
+
+                    <!-- Subtle Mobile-Only Benchmark Toggle (visible on Overview & Rolling) -->
+                    <div id="mobile-bench-bar" class="flex md:hidden items-center justify-between gap-2">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-zinc-600 dark:text-zinc-300 bg-white dark:bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/10 select-none">
+                            <input type="checkbox" id="nifty-toggle-mobile" class="rounded w-3.5 h-3.5 accent-brand-600 dark:accent-brand-400 cursor-pointer">
+                            <span id="mobile-bench-label">vs Nifty 50</span>
+                        </label>
+                        <select id="benchmark-select-mobile" aria-label="Benchmark Index Fund" class="hidden flex-1 max-w-[175px] px-2 py-1 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs font-semibold focus:outline-none"></select>
                     </div>
 
                     <p id="history-scope-note" class="hidden text-xs text-zinc-500 dark:text-zinc-400"></p>
@@ -786,6 +800,25 @@
             <div class="px-5 py-3.5 border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#101829] flex justify-end gap-2.5">
                 <button onclick="resetScreenerFilters()" class="px-4 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800">Reset</button>
                 <button onclick="applyScreenerFilters()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 dark:bg-brand-400 dark:hover:bg-[#0EA5E9] text-white dark:text-[#091322] text-xs font-semibold">Apply Filters</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Fund Jump Search Modal (Triggered by Navbar Search button, Cmd/Ctrl+K, or /) -->
+    <div id="quick-search-modal" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/70 backdrop-blur-sm p-4 pt-14 sm:pt-24">
+        <div class="bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col">
+            <div class="p-3.5 sm:p-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829]">
+                <div class="relative flex items-center bg-white dark:bg-zinc-900 rounded-xl ring-1 ring-zinc-200 dark:ring-white/15 focus-within:ring-2 focus-within:ring-brand-500/60">
+                    <svg class="absolute left-3.5 w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <input type="text" id="quick-search-input" class="w-full pl-10 pr-9 py-2.5 bg-transparent border-0 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none" placeholder="Jump to any mutual fund (e.g. Parag Parikh, HDFC Mid)..." autocomplete="off">
+                </div>
+            </div>
+            <div id="quick-search-results" class="max-h-80 overflow-y-auto divide-y divide-zinc-100 dark:divide-white/5">
+                <div class="p-6 text-center text-xs text-zinc-400">Type 2+ characters to jump to any fund · Use ↑ ↓ and Enter</div>
+            </div>
+            <div class="hidden sm:flex items-center justify-between px-4 py-2 border-t border-zinc-100 dark:border-white/5 bg-zinc-50/50 dark:bg-[#0E1627] text-[11px] text-zinc-400">
+                <span>↑ ↓ navigate · Enter open · Ctrl+Click new tab</span>
+                <span>Esc close</span>
             </div>
         </div>
     </div>
@@ -1423,10 +1456,8 @@
                     const wantBench = showBenchParam === '1';
                     if (wantBench !== showNifty) {
                         showNifty = wantBench;
-                        const nt = gid('nifty-toggle'), bs = gid('benchmark-select');
-                        if (nt) nt.checked = showNifty;
-                        if (bs) bs.disabled = !showNifty;
                     }
+                    syncBenchmarkControls();
                     const targetIsins = fundsParam ? fundsParam.split(',').filter(Boolean).slice(0, 7) : [];
                     const currKey = selected.map(s => s.isin).join(',');
                     const nextKey = targetIsins.join(',');
@@ -3040,12 +3071,31 @@
         // ============================================================
         // WORKSPACE 2: DEEP-DIVE & COMPARE ENGINE
         // ============================================================
+        function syncBenchmarkControls() {
+            const nt = gid('nifty-toggle'), bs = gid('benchmark-select');
+            const mNt = gid('nifty-toggle-mobile'), mBs = gid('benchmark-select-mobile'), mLbl = gid('mobile-bench-label');
+            if (nt) nt.checked = showNifty;
+            if (bs) {
+                bs.disabled = !showNifty;
+                if (analyzerBenchIsin) bs.value = analyzerBenchIsin;
+            }
+            if (mNt) mNt.checked = showNifty;
+            if (mBs) {
+                mBs.classList.toggle('hidden', !showNifty);
+                if (analyzerBenchIsin) mBs.value = analyzerBenchIsin;
+            }
+            if (mLbl) {
+                const bObj = precomputedBenchmarks.find(b => b.isin === analyzerBenchIsin) || precomputedBenchmarks[0];
+                const shortB = bObj ? bObj.label : 'Benchmark';
+                mLbl.textContent = showNifty ? 'Benchmark' : `vs ${shortB}`;
+            }
+        }
+
         function setAnalyzerBenchmark(isin) {
             if (precomputedBenchmarks.some(b => b.isin === isin)) {
                 analyzerBenchIsin = isin;
-                const sel = gid('benchmark-select');
-                if (sel) sel.value = isin;
             }
+            syncBenchmarkControls();
         }
 
         function updateAnalyzerNavBadge() {
@@ -3353,6 +3403,12 @@
                 if (v) { v.classList.toggle('hidden', id !== t); v.classList.toggle('flex', id === t); }
                 if (to) { to.classList.toggle('hidden', id !== t); to.classList.toggle('flex', id === t); }
             });
+            const mBenchBar = gid('mobile-bench-bar');
+            if (mBenchBar) {
+                const showMobileBench = (t === 'performance' || t === 'rolling');
+                mBenchBar.classList.toggle('hidden', !showMobileBench);
+                mBenchBar.classList.toggle('flex', showMobileBench);
+            }
             if (t === 'portfolio') { renderPortfolioTab(); return; }
             if (t === 'style') { renderStyleTab(); return; }
             if (globalData) {
@@ -4361,7 +4417,7 @@
             gid('compare-modal-sub').textContent = `Currently comparing ${selected.length} of 7 funds (${planLbl}) — click any fund to add it`;
             const inp = gid('compare-modal-input');
             inp.value = '';
-            gid('compare-modal-results').innerHTML = `<div class="p-6 text-center text-xs text-zinc-400">Type at least 2 characters to search ${planLbl} funds.</div>`;
+            inp.dispatchEvent(new Event('input'));
             requestAnimationFrame(() => inp.focus());
         }
 
@@ -4384,7 +4440,7 @@
             if (selected.some(s => s.isin === isin)) return showToast('Fund already in comparison.');
             if (selected.length >= 7) return showToast('Maximum 7 funds allowed for comparison.', true);
 
-            if (gid('search-input')) gid('search-input').value = '';
+            if (gid('search-input')) { gid('search-input').value = ''; gid('search-input').dispatchEvent(new Event('input')); }
             gid('suggestions')?.classList.add('hidden');
             gid('chart-loading')?.classList.remove('hidden');
             gid('chart-loading')?.classList.add('flex');
@@ -4897,11 +4953,14 @@
                        </div>`
                     : '';
 
+                const cardDesktopName = isReg ? getShortName(s.name).replace(/\s*\(Reg\)$/i, '') : getShortName(s.name);
+                const cardMobileName = isReg ? s.name.replace(/\s*\((?:Reg|Regular)\)\s*/gi, ' ').replace(/\s{2,}/g, ' ').trim() : s.name;
+
                 return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-full h-1" style="background-color:${s.color}"></div>
                     <div class="min-w-0 shrink-0">
                         <div class="flex items-start sm:items-center gap-2 min-w-0">
-                            <span class="${titleCls} text-zinc-900 dark:text-white font-bold leading-snug md:truncate" title="${s.name}"><span class="md:hidden">${s.name}</span><span class="hidden md:inline">${getShortName(s.name)}</span></span>
+                            <span class="${titleCls} text-zinc-900 dark:text-white font-bold leading-snug md:truncate" title="${s.name}"><span class="md:hidden">${cardMobileName}</span><span class="hidden md:inline">${cardDesktopName}</span></span>
                             ${isReg ? '<span class="text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">Regular</span>' : ''}
                             ${s.isBenchmark ? '<span class="text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-white/10 text-zinc-500 dark:text-zinc-400 shrink-0">Benchmark</span>' : ''}
                         </div>
@@ -5355,7 +5414,8 @@
             equalizeXrayWeights(false);
             saveXrayToStorage();
             syncXrayUrl(true);
-            gid('xray-search-input').value = '';
+            const xInp = gid('xray-search-input');
+            if (xInp) { xInp.value = ''; xInp.dispatchEvent(new Event('input')); }
             gid('xray-suggestions').classList.add('hidden');
             renderXrayWorkspace();
         }
@@ -6350,6 +6410,122 @@
             await addMultipleFundsByIsin(p.funds.map(f => ({ isin: f.isin, name: f.name })));
         }
 
+        function openQuickSearchModal() {
+            const modal = gid('quick-search-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            const inp = gid('quick-search-input');
+            if (inp) {
+                inp.value = '';
+                inp.dispatchEvent(new Event('input'));
+                requestAnimationFrame(() => inp.focus());
+            }
+        }
+
+        function closeQuickSearchModal() {
+            const modal = gid('quick-search-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function bindSearchEnhancements(inputId, listId = null, opts = {}) {
+            const inp = gid(inputId);
+            if (!inp || inp.dataset.searchEnhanced) return;
+            inp.dataset.searchEnhanced = '1';
+
+            // Inject crisp conditional clear (x) button inside the input's relative wrapper
+            const wrap = inp.parentElement;
+            if (wrap) {
+                if (getComputedStyle(wrap).position === 'static') wrap.classList.add('relative');
+                inp.classList.add('pr-9');
+                const clrBtn = document.createElement('button');
+                clrBtn.type = 'button';
+                clrBtn.setAttribute('aria-label', 'Clear search');
+                clrBtn.className = 'hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-white/10 transition-colors';
+                clrBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 18L18 6M6 6l12 12"></path></svg>';
+                const syncClr = () => clrBtn.classList.toggle('hidden', !inp.value.length);
+                clrBtn.addEventListener('click', e => {
+                    e.preventDefault();
+                    inp.value = '';
+                    syncClr();
+                    inp.dispatchEvent(new Event('input', { bubbles: true }));
+                    inp.focus();
+                });
+                inp.addEventListener('input', syncClr);
+                wrap.appendChild(clrBtn);
+                syncClr();
+            }
+
+            if (!listId) {
+                inp.addEventListener('keydown', e => {
+                    if (e.key === 'Escape' && inp.value) {
+                        inp.value = '';
+                        inp.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                });
+                return;
+            }
+
+            const listEl = gid(listId);
+            if (!listEl) return;
+            let activeIdx = -1;
+            const hlCls = ['bg-brand-500/10', 'dark:bg-brand-400/15', 'ring-1', 'ring-inset', 'ring-brand-500/30'];
+
+            const getItems = () => Array.from(listEl.querySelectorAll('a, button:not([disabled]), li[onclick]'));
+            const clearHl = () => {
+                getItems().forEach(el => el.classList.remove(...hlCls));
+                activeIdx = -1;
+            };
+            const setActive = (idx) => {
+                const items = getItems();
+                if (!items.length) { activeIdx = -1; return; }
+                items.forEach(el => el.classList.remove(...hlCls));
+                activeIdx = ((idx % items.length) + items.length) % items.length;
+                const target = items[activeIdx];
+                target.classList.add(...hlCls);
+                target.scrollIntoView({ block: 'nearest' });
+            };
+
+            const mo = new MutationObserver(() => { activeIdx = -1; });
+            mo.observe(listEl, { childList: true, subtree: true });
+
+            inp.addEventListener('keydown', e => {
+                const isHidden = listEl.classList.contains('hidden');
+                if (e.key === 'ArrowDown') {
+                    if (isHidden) return;
+                    const items = getItems();
+                    if (!items.length) return;
+                    e.preventDefault();
+                    setActive(activeIdx + 1);
+                } else if (e.key === 'ArrowUp') {
+                    if (isHidden) return;
+                    const items = getItems();
+                    if (!items.length) return;
+                    e.preventDefault();
+                    setActive(activeIdx <= 0 ? items.length - 1 : activeIdx - 1);
+                } else if (e.key === 'Enter') {
+                    if (isHidden) return;
+                    const items = getItems();
+                    if (!items.length) return;
+                    e.preventDefault();
+                    const pick = activeIdx >= 0 && items[activeIdx] ? items[activeIdx] : items[0];
+                    if (pick) pick.click();
+                } else if (e.key === 'Escape') {
+                    clearHl();
+                    if (opts.onEscape) {
+                        opts.onEscape();
+                    } else if (!isHidden) {
+                        listEl.classList.add('hidden');
+                    } else if (inp.value) {
+                        inp.value = '';
+                        inp.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                }
+            });
+        }
+
         // ============================================================
         // INITIALIZATION
         // ============================================================
@@ -6399,6 +6575,7 @@
                 // Populate 5 Index Fund Benchmarks in order: Nifty 50 (2006+), Nifty Next 50 (2010+), Nifty Midcap 150, Nifty Smallcap 250, Nifty 500
                 const benchBar = gid('screener-benchmark-bar');
                 const benchSel = gid('benchmark-select');
+                const benchSelMob = gid('benchmark-select-mobile');
                 precomputedBenchmarks.forEach(b => {
                     const lbl = document.createElement('label');
                     lbl.className = 'inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-white/10 px-2.5 py-1 rounded-lg select-none transition-colors';
@@ -6416,7 +6593,9 @@
                     opt.value = b.isin;
                     opt.textContent = b.label;
                     benchSel.appendChild(opt);
+                    if (benchSelMob) benchSelMob.appendChild(opt.cloneNode(true));
                 });
+                syncBenchmarkControls();
 
                 // Wire Screener & Home events
                 catSelect.addEventListener('change', e => { if (e.target.value) loadCategory(e.target.value); });
@@ -6432,7 +6611,7 @@
                         const words = q.split(/\s+/).filter(w => w.length > 1 && !['and', 'fund', 'direct', 'growth', 'plan'].includes(w));
                         const matches = globalFundIndex.filter(f => words.every(w => f.searchStr.includes(w))).slice(0, 30);
                         box.innerHTML = matches.length
-                            ? `<ul class="max-h-96 overflow-y-auto py-1.5 divide-y divide-zinc-100 dark:divide-white/5">${matches.map(m => `<li><a href="${buildFundHref(m.isin, m.benchmarkIsin)}" class="px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 cursor-pointer transition-colors flex items-start justify-between gap-3" onclick="return handleSpaLink(event, () => { gid('home-search-input').value=''; gid('home-suggestions').classList.add('hidden'); openFundInAnalyzer({isin:'${m.isin}',name:'${m.name.replace(/'/g, "\\'")}',benchmarkIsin:'${m.benchmarkIsin}'}); })"><span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug">${m.name}</span><span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-white/5 px-2 py-0.5 rounded-md shrink-0 mt-0.5">${m.category}</span></a></li>`).join('')}</ul>`
+                            ? `<ul class="max-h-96 overflow-y-auto py-1.5 divide-y divide-zinc-100 dark:divide-white/5">${matches.map(m => `<li><a href="${buildFundHref(m.isin, m.benchmarkIsin)}" class="px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 cursor-pointer transition-colors flex items-start justify-between gap-3" onclick="return handleSpaLink(event, () => { const hi=gid('home-search-input'); if(hi){hi.value='';hi.dispatchEvent(new Event('input'));} gid('home-suggestions').classList.add('hidden'); openFundInAnalyzer({isin:'${m.isin}',name:'${m.name.replace(/'/g, "\\'")}',benchmarkIsin:'${m.benchmarkIsin}'}); })"><span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug">${m.name}</span><span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-white/5 px-2 py-0.5 rounded-md shrink-0 mt-0.5">${m.category}</span></a></li>`).join('')}</ul>`
                             : '<div class="p-4 text-sm text-zinc-500">No direct funds matched.</div>';
                         box.classList.remove('hidden');
                     }, 100);
@@ -6442,16 +6621,21 @@
                 loadWatchlist();
                 loadXrayFromStorage();
 
-                // Analyzer events
-                gid('nifty-toggle').addEventListener('change', async e => {
-                    showNifty = e.target.checked;
-                    gid('benchmark-select').disabled = !showNifty;
+                // Analyzer events (Desktop + Mobile Benchmark controls stay 2-way synced)
+                const onBenchToggle = async checked => {
+                    showNifty = !!checked;
+                    syncBenchmarkControls();
                     if (selected.length) { syncAnalyzerUrl(true); await processAnalyzer(); }
-                });
-                gid('benchmark-select').addEventListener('change', async e => {
-                    analyzerBenchIsin = e.target.value;
+                };
+                const onBenchChange = async isin => {
+                    analyzerBenchIsin = isin;
+                    syncBenchmarkControls();
                     if (showNifty && selected.length) { syncAnalyzerUrl(true); await processAnalyzer(); }
-                });
+                };
+                gid('nifty-toggle').addEventListener('change', e => onBenchToggle(e.target.checked));
+                gid('benchmark-select').addEventListener('change', e => onBenchChange(e.target.value));
+                gid('nifty-toggle-mobile')?.addEventListener('change', e => onBenchToggle(e.target.checked));
+                gid('benchmark-select-mobile')?.addEventListener('change', e => onBenchChange(e.target.value));
                 gid('sip-input').addEventListener('input', e => {
                     const v = parseInt(e.target.value, 10);
                     if (v > 0) { sipAmount = v; renderCalculator(); }
@@ -6525,14 +6709,51 @@
                     }, 100);
                 });
 
+                // Quick Navbar Jump Search
+                let quickSearchTimeout;
+                gid('quick-search-input')?.addEventListener('input', e => {
+                    clearTimeout(quickSearchTimeout);
+                    const q = e.target.value.toLowerCase().replace(/&/g, 'and').trim();
+                    const box = gid('quick-search-results');
+                    if (!box) return;
+                    if (q.length < 2) {
+                        box.innerHTML = '<div class="p-6 text-center text-xs text-zinc-400">Type 2+ characters to jump to any fund · Use ↑ ↓ and Enter</div>';
+                        return;
+                    }
+                    quickSearchTimeout = setTimeout(() => {
+                        const words = q.split(/\s+/).filter(w => w.length > 1 && !['and', 'fund', 'direct', 'growth', 'plan'].includes(w));
+                        const matches = globalFundIndex.filter(f => words.every(w => f.searchStr.includes(w))).slice(0, 30);
+                        box.innerHTML = matches.length
+                            ? matches.map(m => `<a href="${buildFundHref(m.isin, m.benchmarkIsin)}" onclick="return handleSpaLink(event, () => { closeQuickSearchModal(); openFundInAnalyzer({isin:'${m.isin}',name:'${m.name.replace(/'/g, "\\'")}',benchmarkIsin:'${m.benchmarkIsin}'}); })" class="px-5 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 transition-colors flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">${m.name}</div><div class="text-[11px] text-zinc-400 mt-0.5">${m.category}${m.expenseRatio !== null ? ` · Exp. ${m.expenseRatio}%` : ''}</div></div><span class="text-xs font-semibold text-brand-600 dark:text-brand-400 shrink-0">Open →</span></a>`).join('')
+                            : '<div class="p-6 text-center text-sm text-zinc-500">No matching funds found.</div>';
+                    }, 80);
+                });
+
+                // Attach keyboard navigation (ArrowUp/Down/Enter/Esc) + clear (x) button across all 6 search bars
+                bindSearchEnhancements('home-search-input', 'home-suggestions');
+                bindSearchEnhancements('screener-search');
+                bindSearchEnhancements('search-input', 'suggestions');
+                bindSearchEnhancements('compare-modal-input', 'compare-modal-results', { onEscape: closeCompareModal });
+                bindSearchEnhancements('xray-search-input', 'xray-suggestions');
+                bindSearchEnhancements('quick-search-input', 'quick-search-results', { onEscape: closeQuickSearchModal });
+
                 document.addEventListener('click', e => {
                     if (!e.target.closest('#search-container')) gid('suggestions')?.classList.add('hidden');
                     if (!e.target.closest('#home-search-container')) gid('home-suggestions')?.classList.add('hidden');
                     if (!e.target.closest('#xray-search-container')) gid('xray-suggestions')?.classList.add('hidden');
                 });
                 document.addEventListener('keydown', e => {
-                    if (e.key === 'Escape') { closeFilterModal(); closeCompareModal(); closeWatchlistModal(); closeFeedbackModal(); }
+                    if (e.key === 'Escape') {
+                        closeQuickSearchModal(); closeFilterModal(); closeCompareModal(); closeWatchlistModal(); closeFeedbackModal();
+                        return;
+                    }
+                    const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+                    if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey)) {
+                        e.preventDefault();
+                        openQuickSearchModal();
+                    }
                 });
+                gid('quick-search-modal')?.addEventListener('click', e => { if (e.target === gid('quick-search-modal')) closeQuickSearchModal(); });
                 gid('filter-modal').addEventListener('click', e => { if (e.target === gid('filter-modal')) closeFilterModal(); });
                 gid('compare-modal').addEventListener('click', e => { if (e.target === gid('compare-modal')) closeCompareModal(); });
                 gid('watchlist-modal').addEventListener('click', e => { if (e.target === gid('watchlist-modal')) closeWatchlistModal(); });
