@@ -37,7 +37,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261215e">
+    <link rel="stylesheet" href="assets/styles.css?v=20261215f">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -470,35 +470,29 @@
                     </div>
                 </div>
 
-                <!-- Tab 1: Full-Width Clean Overview Chart + Spacious SIP/Lumpsum Calculator Below -->
-                <div id="view-performance" class="flex flex-col flex-grow p-3 sm:p-5 gap-4">
-                    <!-- Unified Full-Width Return + Larger FundPulse Scorecard Strip -->
+                <!-- Tab 1: Compact Overview Chart + SIP/Lumpsum Calculator Below -->
+                <div id="view-performance" class="flex flex-col flex-grow p-3 sm:p-4 gap-3">
+                    <!-- Unified Return + Balanced Facts + FundPulse Scorecard Strip -->
                     <div id="stats-grid" class="grid grid-cols-1 gap-3"></div>
 
-                    <!-- Full-Width Uncrowded Growth Chart -->
-                    <div id="overview-chart-col" class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 p-3.5 sm:p-5 flex flex-col">
-                        <!-- Chart Control Row (Desktop only — keeps mobile chart clean & immediate) -->
-                        <div class="hidden md:flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                            <div id="manager-tenure-strip" class="hidden flex-1 min-w-0"></div>
-                            <div class="flex items-center gap-2 ml-auto shrink-0">
-                                <label id="mgr-markers-toggle-wrap" class="hidden inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-zinc-600 dark:text-zinc-300 bg-white dark:bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/10 select-none hover:border-zinc-300 dark:hover:border-white/20 transition-colors">
-                                    <input type="checkbox" id="mgr-markers-toggle" onchange="toggleManagerMarkers(this.checked)" class="w-3.5 h-3.5 rounded accent-brand-600 dark:accent-brand-400 cursor-pointer">
-                                    <span>Manager Markers</span>
-                                </label>
-                                <a href="methodology.html" target="_blank" rel="noopener" class="text-xs font-semibold text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Score formulas ↗</a>
-                            </div>
+                    <!-- Clean Compact Growth Chart -->
+                    <div id="overview-chart-col" class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 p-3 sm:p-4 flex flex-col">
+                        <!-- Slim Chart Control Row (Desktop only — hidden when no manager markers exist) -->
+                        <div id="overview-chart-controls" class="hidden md:flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <div id="mgr-prewindow-strip" class="hidden flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300"></div>
+                            <label id="mgr-markers-toggle-wrap" class="hidden items-center gap-1.5 ml-auto shrink-0 cursor-pointer text-xs font-semibold text-zinc-600 dark:text-zinc-300 bg-white dark:bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/10 select-none hover:border-zinc-300 dark:hover:border-white/20 transition-colors">
+                                <input type="checkbox" id="mgr-markers-toggle" onchange="toggleManagerMarkers(this.checked)" class="w-3.5 h-3.5 rounded accent-brand-600 dark:accent-brand-400 cursor-pointer">
+                                <span>Manager Markers</span>
+                            </label>
                         </div>
 
-                        <!-- Pre-window current managers note (shown when Manager Markers is ON and a fund's manager led the full period) -->
-                        <div id="mgr-prewindow-strip" class="hidden flex-wrap items-center gap-2 mb-2.5 text-xs text-zinc-600 dark:text-zinc-300"></div>
-
-                        <div class="relative w-full h-[230px] md:h-[360px]">
+                        <div class="relative w-full h-[220px] md:h-[310px]">
                             <canvas id="equityChart"></canvas>
                         </div>
                     </div>
 
-                    <!-- Spacious Self-Contained SIP | Lumpsum Returns Calculator Below Chart -->
-                    <div id="overview-calc-col" class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 p-4 sm:p-5 flex flex-col gap-4">
+                    <!-- Compact Self-Contained SIP | Lumpsum Returns Calculator Below Chart -->
+                    <div id="overview-calc-col" class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 p-3 sm:p-4 flex flex-col gap-3">
                         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                             <div class="flex flex-wrap items-center gap-3">
                                 <div class="inline-flex p-1 bg-zinc-200/70 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10">
@@ -4745,48 +4739,77 @@
                 : (isPair ? 'grid grid-cols-1 md:grid-cols-2 gap-3.5' : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3');
 
             const ringSize = series.length <= 2 ? 'lg' : 'sm';
-            statsGridEl.innerHTML = series.map(s => {
+            const scoredFlags = series.map(s => {
+                const pf = !s.isBenchmark ? portfolioCache.get(s.isin) : null;
+                const sc = pf?.scores || {};
+                const isReg = Boolean(pf?.isRegular || regularToDirectMap[s.isin]);
+                return !s.isBenchmark && !isReg && (sc.return !== null && sc.return !== undefined || sc.safety !== null && sc.safety !== undefined || sc.manager !== null && sc.manager !== undefined);
+            });
+            const lastScoredIdx = scoredFlags.lastIndexOf(true);
+
+            statsGridEl.innerHTML = series.map((s, sIdx) => {
                 const c = getCAGR(s.pNavs[0], s.pNavs.at(-1), s.dObjs[0], s.dObjs.at(-1));
                 const cn = getCAGR(s.pNavs[0], s.pNavs.at(-1), s.dObjs[0], s.dObjs.at(-1), true);
                 if (!s.isBenchmark) expData.ov.push({ 'Fund Name': s.name, 'Return': cn.toFixed(2) + '%' });
                 const pf = !s.isBenchmark ? portfolioCache.get(s.isin) : null;
                 const sc = pf?.scores || {};
                 const isReg = Boolean(pf?.isRegular || regularToDirectMap[s.isin]);
-                const hasScores = !s.isBenchmark && !isReg && (sc.return !== null && sc.return !== undefined || sc.safety !== null && sc.safety !== undefined || sc.manager !== null && sc.manager !== undefined);
+                const hasScores = scoredFlags[sIdx];
+                const showFormulaLink = hasScores && (isSingle || sIdx === lastScoredIdx);
                 const idxHit = !s.isBenchmark ? globalFundIndex.find(f => f.isin === s.isin) : null;
                 const terVal = pf?.expenseRatio ?? idxHit?.expenseRatio ?? null;
                 const aumVal = pf?.aumCr ?? idxHit?.aumCr ?? null;
                 const catVal = idxHit?.category || '';
+                const starRating = pf?.morningStarRating ?? null;
 
-                const titleCls = isSingle ? 'text-base sm:text-lg' : (isPair ? 'text-sm sm:text-[15.5px]' : 'text-sm');
-                const kpiCls = isSingle ? 'text-3xl sm:text-[36px]' : (isPair ? 'text-2xl sm:text-[32px]' : 'text-2xl sm:text-[26px]');
-                const quickFactsHtml = isSingle && !s.isBenchmark && (terVal !== null || aumVal !== null || catVal)
-                    ? `<div class="hidden lg:flex items-center gap-5 px-5 border-x border-zinc-200/80 dark:border-white/10 shrink-0 tabular-nums">
-                           ${catVal ? `<div><div class="text-[11px] font-medium text-zinc-400">Category</div><div class="text-sm font-semibold text-zinc-800 dark:text-zinc-200 mt-0.5">${catVal}</div></div>` : ''}
-                           ${aumVal !== null ? `<div><div class="text-[11px] font-medium text-zinc-400">Fund Size</div><div class="text-sm font-semibold text-zinc-800 dark:text-zinc-200 mt-0.5">${formatAum(aumVal)}</div></div>` : ''}
-                           ${!isReg && terVal !== null ? `<div><div class="text-[11px] font-medium text-zinc-400">Exp. Ratio</div><div class="text-sm font-semibold text-zinc-800 dark:text-zinc-200 mt-0.5">${Number(terVal).toFixed(2)}%</div></div>` : ''}
+                let worstFall = null;
+                if (isSingle && s.pNavs.length > 1) {
+                    let pk = -Infinity, mxDd = 0;
+                    for (let i = 0; i < s.pNavs.length; i++) {
+                        const nv = s.pNavs[i];
+                        if (nv > pk) pk = nv;
+                        else {
+                            const dd = ((nv - pk) / pk) * 100;
+                            if (dd < mxDd) mxDd = dd;
+                        }
+                    }
+                    worstFall = mxDd;
+                }
+
+                const titleCls = isSingle ? 'text-base sm:text-[17px]' : (isPair ? 'text-sm sm:text-[15.5px]' : 'text-sm');
+                const kpiCls = isSingle ? 'text-3xl sm:text-[34px]' : (isPair ? 'text-2xl sm:text-[31px]' : 'text-2xl sm:text-[26px]');
+                const quickFactsHtml = isSingle && !s.isBenchmark && (terVal !== null || aumVal !== null || catVal || worstFall !== null)
+                    ? `<div class="hidden lg:flex flex-1 items-center justify-center gap-6 xl:gap-8 px-6 border-x border-zinc-200/80 dark:border-white/10 tabular-nums">
+                           ${catVal ? `<div><div class="text-[11px] font-medium text-zinc-400">Category</div><div class="text-[13.5px] font-semibold text-zinc-800 dark:text-zinc-200 mt-0.5">${catVal}</div></div>` : ''}
+                           ${aumVal !== null ? `<div><div class="text-[11px] font-medium text-zinc-400">Fund Size</div><div class="text-[13.5px] font-semibold text-zinc-800 dark:text-zinc-200 mt-0.5">${formatAum(aumVal)}</div></div>` : ''}
+                           ${!isReg && terVal !== null ? `<div><div class="text-[11px] font-medium text-zinc-400">Exp. Ratio</div><div class="text-[13.5px] font-semibold text-zinc-800 dark:text-zinc-200 mt-0.5">${Number(terVal).toFixed(2)}%</div></div>` : ''}
+                           ${worstFall !== null ? `<div><div class="text-[11px] font-medium text-zinc-400">Worst Fall</div><div class="text-[13.5px] font-semibold text-rose-600 dark:text-rose-400 mt-0.5">${worstFall.toFixed(1)}%</div></div>` : ''}
+                           ${starRating ? `<div><div class="text-[11px] font-medium text-zinc-400">Rating</div><div class="mt-0.5">${renderStarsHtml(starRating)}</div></div>` : ''}
                        </div>`
                     : '';
 
-                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
+                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-full h-1" style="background-color:${s.color}"></div>
-                    <div class="min-w-0">
+                    <div class="min-w-0 shrink-0">
                         <div class="flex items-start sm:items-center gap-2 min-w-0">
                             <span class="${titleCls} text-zinc-900 dark:text-white font-bold leading-snug md:truncate" title="${s.name}"><span class="md:hidden">${s.name}</span><span class="hidden md:inline">${getShortName(s.name)}</span></span>
                             ${isReg ? '<span class="text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">Regular</span>' : ''}
                             ${s.isBenchmark ? '<span class="text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-white/10 text-zinc-500 dark:text-zinc-400 shrink-0">Benchmark</span>' : ''}
                         </div>
-                        <div class="flex items-baseline gap-2.5 mt-1.5">
+                        <div class="flex items-baseline gap-2.5 mt-1">
                             <span class="${kpiCls} tracking-tight font-extrabold tabular-nums leading-none ${cn >= 0 ? 'text-zinc-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}">${c}</span>
                             <span class="text-xs text-zinc-400 tabular-nums">${s.dObjs[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} – ${s.dObjs.at(-1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
                         </div>
                     </div>
                     ${quickFactsHtml}
                     ${hasScores ? `
-                        <div class="flex items-center justify-around sm:justify-end gap-3 sm:gap-4 pt-2.5 sm:pt-0 border-t sm:border-0 border-zinc-100 dark:border-white/5 shrink-0">
-                            ${renderDiscoverScoreRing(sc.return, 'Return', 'Return Score (/100): Past returns & consistency in beating the benchmark.', ringSize)}
-                            ${renderDiscoverScoreRing(sc.safety, 'Safety', 'Safety Score (/100): Smaller falls in crashes & faster recoveries.', ringSize)}
-                            ${renderDiscoverScoreRing(sc.manager, 'Manager', 'Manager Score (/100): Tenure of the current fund manager.', ringSize)}
+                        <div class="flex flex-col items-center pt-2.5 sm:pt-0 border-t sm:border-0 border-zinc-200/70 dark:border-white/5 shrink-0">
+                            <div class="flex items-center justify-around sm:justify-end gap-3 sm:gap-3.5 w-full sm:w-auto">
+                                ${renderDiscoverScoreRing(sc.return, 'Return', 'Return Score (/100): Past returns & consistency in beating the benchmark.', ringSize)}
+                                ${renderDiscoverScoreRing(sc.safety, 'Safety', 'Safety Score (/100): Smaller falls in crashes & faster recoveries.', ringSize)}
+                                ${renderDiscoverScoreRing(sc.manager, 'Manager', 'Manager Score (/100): Tenure of the current fund manager.', ringSize)}
+                            </div>
+                            ${showFormulaLink ? '<a href="methodology.html" target="_blank" rel="noopener" class="hidden md:inline-block mt-1 text-[9.5px] font-medium tracking-tight text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors leading-none">Score formulas ↗</a>' : ''}
                         </div>
                     ` : ''}
                 </div>`;
@@ -4811,6 +4834,10 @@
                 }
             });
             const hasAnyMgrMarkerInfo = markersInRange.length > 0 || preWindowMgrs.length > 0;
+            const ctrlRow = gid('overview-chart-controls');
+            if (ctrlRow) {
+                ctrlRow.classList.toggle('md:flex', hasAnyMgrMarkerInfo);
+            }
             const mkWrap = gid('mgr-markers-toggle-wrap');
             if (mkWrap) {
                 mkWrap.classList.toggle('hidden', !hasAnyMgrMarkerInfo);
@@ -4837,52 +4864,6 @@
                     preStrip.innerHTML = '';
                     preStrip.classList.add('hidden');
                     preStrip.classList.remove('flex');
-                }
-            }
-
-            // Single-fund Before vs. Under Current Manager split strip (when manager joined after earliest NAV by 30+ days)
-            const tenureStrip = gid('manager-tenure-strip');
-            if (tenureStrip) {
-                if (selected.length === 1 && validMgrs.length === 1) {
-                    const { fund, mgr } = validMgrs[0];
-                    const fullPts = fund.dataParsed;
-                    const jMs = mgr.dateObj.getTime();
-                    if (jMs > fullPts[0].dateObj.getTime() + 30 * 86400000 && jMs < fullPts.at(-1).dateObj.getTime() - 10 * 86400000) {
-                        const splitIdx = fullPts.findIndex(pt => pt.dateObj.getTime() >= jMs);
-                        if (splitIdx > 1 && splitIdx < fullPts.length - 1) {
-                            const beforeRet = getCAGR(fullPts[0].nav, fullPts[splitIdx].nav, fullPts[0].dateObj, fullPts[splitIdx].dateObj);
-                            const beforeNum = getCAGR(fullPts[0].nav, fullPts[splitIdx].nav, fullPts[0].dateObj, fullPts[splitIdx].dateObj, true);
-                            const underRet = getCAGR(fullPts[splitIdx].nav, fullPts.at(-1).nav, fullPts[splitIdx].dateObj, fullPts.at(-1).dateObj);
-                            const underNum = getCAGR(fullPts[splitIdx].nav, fullPts.at(-1).nav, fullPts[splitIdx].dateObj, fullPts.at(-1).dateObj, true);
-                            const underYrs = (fullPts.at(-1).dateObj - fullPts[splitIdx].dateObj) / 31557600000;
-                            const fmtMY = dt => dt.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
-                            tenureStrip.innerHTML = `
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div class="rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-white/10 px-4 py-3 flex items-center justify-between gap-3">
-                                        <div>
-                                            <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Before Current Manager</div>
-                                            <div class="text-xs text-zinc-400 mt-0.5 tabular-nums">${fmtMY(fullPts[0].dateObj)} – ${fmtMY(fullPts[splitIdx].dateObj)}</div>
-                                        </div>
-                                        <span class="text-base font-extrabold tabular-nums ${beforeNum >= 0 ? 'text-zinc-800 dark:text-zinc-200' : 'text-rose-600 dark:text-rose-400'}">${beforeRet}</span>
-                                    </div>
-                                    <div class="rounded-xl bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08] border border-emerald-500/25 px-4 py-3 flex items-center justify-between gap-3">
-                                        <div class="min-w-0">
-                                            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">Under ${mgr.name}</div>
-                                            <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">${fmtMY(fullPts[splitIdx].dateObj)} – Present${underYrs < 1 ? ' · <1Y tenure' : ''}</div>
-                                        </div>
-                                        <span class="text-base font-extrabold tabular-nums shrink-0 ${underNum >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${underRet}</span>
-                                    </div>
-                                </div>
-                            `;
-                            tenureStrip.classList.remove('hidden');
-                        } else {
-                            tenureStrip.classList.add('hidden');
-                        }
-                    } else {
-                        tenureStrip.classList.add('hidden');
-                    }
-                } else {
-                    tenureStrip.classList.add('hidden');
                 }
             }
 
@@ -5033,23 +5014,23 @@
 
                 if (useSingleStrip) {
                     const p0 = calcItems[0];
-                    spotlightEl.className = 'grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums';
+                    spotlightEl.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums';
                     spotlightEl.innerHTML = `
-                        <div class="rounded-xl bg-white dark:bg-[#121B2E] border border-zinc-200/80 dark:border-white/10 px-4 py-3">
-                            <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Current Value</div>
-                            <div class="text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white mt-0.5">${formatC(p0.f)}</div>
+                        <div class="rounded-xl bg-white dark:bg-[#121B2E] border border-zinc-200/80 dark:border-white/10 px-3.5 py-2.5">
+                            <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Current Value</div>
+                            <div class="text-lg sm:text-xl font-extrabold text-zinc-900 dark:text-white mt-0.5">${formatC(p0.f)}</div>
                         </div>
-                        <div class="rounded-xl bg-white dark:bg-[#121B2E] border border-zinc-200/80 dark:border-white/10 px-4 py-3">
-                            <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Total Invested</div>
-                            <div class="text-xl sm:text-2xl font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">${formatC(p0.inv)}</div>
+                        <div class="rounded-xl bg-white dark:bg-[#121B2E] border border-zinc-200/80 dark:border-white/10 px-3.5 py-2.5">
+                            <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Total Invested</div>
+                            <div class="text-lg sm:text-xl font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">${formatC(p0.inv)}</div>
                         </div>
-                        <div class="rounded-xl bg-white dark:bg-[#121B2E] border border-zinc-200/80 dark:border-white/10 px-4 py-3">
-                            <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Net Profit</div>
-                            <div class="text-xl sm:text-2xl font-bold mt-0.5 ${p0.w >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${p0.w >= 0 ? '+' : ''}${formatC(p0.w)}</div>
+                        <div class="rounded-xl bg-white dark:bg-[#121B2E] border border-zinc-200/80 dark:border-white/10 px-3.5 py-2.5">
+                            <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Net Profit</div>
+                            <div class="text-lg sm:text-xl font-bold mt-0.5 ${p0.w >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${p0.w >= 0 ? '+' : ''}${formatC(p0.w)}</div>
                         </div>
-                        <div class="rounded-xl bg-white dark:bg-[#121B2E] border border-zinc-200/80 dark:border-white/10 px-4 py-3">
-                            <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 inline-flex items-center">${rateLbl}${rateInfoSvg}</div>
-                            <div class="text-xl sm:text-2xl font-extrabold mt-0.5 ${p0.rate >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${p0.rate.toFixed(2)}%</div>
+                        <div class="rounded-xl bg-white dark:bg-[#121B2E] border border-zinc-200/80 dark:border-white/10 px-3.5 py-2.5">
+                            <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 inline-flex items-center">${rateLbl}${rateInfoSvg}</div>
+                            <div class="text-lg sm:text-xl font-extrabold mt-0.5 ${p0.rate >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${p0.rate.toFixed(2)}%</div>
                         </div>
                     `;
                 } else {
