@@ -6434,9 +6434,11 @@
             await addMultipleFundsByIsin(p.funds.map(f => ({ isin: f.isin, name: f.name })));
         }
 
+        let quickSearchOpenedAt = 0;
         function openQuickSearchModal() {
             const modal = gid('quick-search-modal');
             if (!modal) return;
+            quickSearchOpenedAt = Date.now();
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             const inp = gid('quick-search-input');
@@ -6447,7 +6449,7 @@
                     inp.value = '';
                     inp.dispatchEvent(new Event('input'));
                     inp.focus();
-                }, 0);
+                }, 20);
             }
         }
 
@@ -6740,6 +6742,9 @@
                 // Quick Navbar Jump Search
                 let quickSearchTimeout;
                 gid('quick-search-input')?.addEventListener('input', e => {
+                    if (Date.now() - quickSearchOpenedAt < 250 && e.target.value === '/') {
+                        e.target.value = '';
+                    }
                     clearTimeout(quickSearchTimeout);
                     const q = e.target.value.toLowerCase().replace(/&/g, 'and').trim();
                     const box = gid('quick-search-results');
