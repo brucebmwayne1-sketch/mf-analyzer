@@ -4953,8 +4953,12 @@
                        </div>`
                     : '';
 
-                const cardDesktopName = isReg ? getShortName(s.name).replace(/\s*\(Reg\)$/i, '') : getShortName(s.name);
-                const cardMobileName = isReg ? s.name.replace(/\s*\((?:Reg|Regular)\)\s*/gi, ' ').replace(/\s{2,}/g, ' ').trim() : s.name;
+                const cardDesktopName = s.isBenchmark
+                    ? getShortName(s.name).replace(/\s*Bench$/i, '')
+                    : (isReg ? getShortName(s.name).replace(/\s*\(Reg\)$/i, '') : getShortName(s.name));
+                const cardMobileName = s.isBenchmark
+                    ? s.name.replace(/\s*\(Bench\)\s*/gi, '').trim()
+                    : (isReg ? s.name.replace(/\s*\((?:Reg|Regular)\)\s*/gi, ' ').replace(/\s{2,}/g, ' ').trim() : s.name);
 
                 return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-full h-1" style="background-color:${s.color}"></div>
@@ -6419,7 +6423,11 @@
             if (inp) {
                 inp.value = '';
                 inp.dispatchEvent(new Event('input'));
-                requestAnimationFrame(() => inp.focus());
+                setTimeout(() => {
+                    inp.value = '';
+                    inp.dispatchEvent(new Event('input'));
+                    inp.focus();
+                }, 0);
             }
         }
 
@@ -6750,6 +6758,7 @@
                     const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
                     if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey)) {
                         e.preventDefault();
+                        e.stopPropagation();
                         openQuickSearchModal();
                     }
                 });
