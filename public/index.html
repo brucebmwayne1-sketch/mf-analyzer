@@ -1637,8 +1637,8 @@
             },
             {
                 id: 'veteranManagers',
-                label: 'Manager Tenure > 7Y',
-                desc: () => 'Top 3 funds per category led by the same fund manager for over 7 years',
+                label: 'Manager Tenure > 10Y',
+                desc: () => 'Top 3 funds per category led by the same fund manager for over 10 years',
                 subLabel: () => 'Lead Manager Tenure',
                 activeCls: 'bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] shadow-sm border-brand-600 dark:border-brand-400',
                 fmtMetric: (f) => f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs !== undefined ? `${f.maxManagerTenureYrs.toFixed(1)}y` : 'NA',
@@ -1661,15 +1661,6 @@
                 subLabel: () => 'Safety Score',
                 activeCls: 'bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] shadow-sm border-brand-600 dark:border-brand-400',
                 fmtMetric: (f) => f.safetyScore !== null && f.safetyScore !== undefined ? `${Math.round(f.safetyScore)}/100` : 'NA',
-                metricCls: () => 'text-emerald-600 dark:text-emerald-400'
-            },
-            {
-                id: 'history10y',
-                label: '10+ Years History',
-                desc: () => 'Top 3 highest 10-year compounding funds in each category',
-                subLabel: () => '10Y CAGR',
-                activeCls: 'bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] shadow-sm border-brand-600 dark:border-brand-400',
-                fmtMetric: (f) => f.cagr10y !== null && f.cagr10y !== undefined ? `${f.cagr10y.toFixed(2)}%` : 'NA',
                 metricCls: () => 'text-emerald-600 dark:text-emerald-400'
             },
             {
@@ -1696,7 +1687,7 @@
         async function loadAndRenderDiscover() {
             if (!discoverData) {
                 try {
-                    const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}` : '';
+                    const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}-10y` : '?v=10y';
                     const res = await fetch(`data/discover.json${ver}`);
                     if (!res.ok) throw new Error('Discover data unavailable');
                     discoverData = await res.json();

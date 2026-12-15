@@ -1966,7 +1966,7 @@ async function main() {
               .slice(0, 3)
               .map(slimSpot),
             veteranManagers: activeInCat
-              .filter((f) => f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs >= 7)
+              .filter((f) => f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs >= 10)
               .sort((a, b) => b.maxManagerTenureYrs - a.maxManagerTenureYrs || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
               .slice(0, 3)
               .map(slimSpot),
@@ -1978,11 +1978,6 @@ async function main() {
             highestSafetyScore: activeInCat
               .filter((f) => f.safetyScore !== null)
               .sort((a, b) => b.safetyScore - a.safetyScore || (b.cagr5y ?? -99) - (a.cagr5y ?? -99))
-              .slice(0, 3)
-              .map(slimSpot),
-            history10y: activeInCat
-              .filter((f) => f.cagr10y !== null)
-              .sort((a, b) => b.cagr10y - a.cagr10y)
               .slice(0, 3)
               .map(slimSpot),
             lowChurn: activeInCat
@@ -2006,7 +2001,7 @@ async function main() {
     categorySpotlights
   };
   await fs.writeFile(path.join(PUBLIC_DATA_DIR, 'discover.json'), JSON.stringify(discoverPayload));
-  console.log(`Generated discover.json (${categorySpotlights.length} unified category spotlights across 9 lenses).`);
+  console.log(`Generated discover.json (${categorySpotlights.length} unified category spotlights across 8 lenses).`);
 
   const elapsedSec = ((Date.now() - startTime) / 1000).toFixed(1);
   console.log(`\nDone in ${elapsedSec}s! NAVs(cache:${navCacheHits}, live:${finApiNavHits}, mfapi:${mfApiFallbacks}, fail:${failedNavs}) | Pro(live:${proLiveHits}, cache:${proCacheHits}) | Groww(tenure:${mgrTenureHits}, kuvera:${mgrFallbackHits}, arbCleaned:${arbCleanedFunds})`);
