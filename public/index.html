@@ -37,7 +37,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261215c">
+    <link rel="stylesheet" href="assets/styles.css?v=20261215d">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -397,7 +397,7 @@
                     </div>
                 </div>
 
-                <!-- Segmented Tabs (Compact top chrome; 3 clean tabs on mobile, 7 tabs + Benchmark on desktop) -->
+                <!-- Segmented Tabs (Compact top chrome; 3 clean tabs on mobile, 6 tabs + Benchmark on desktop) -->
                 <div class="flex flex-col gap-2 px-3 py-2.5 sm:px-5 sm:py-3 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/50 dark:bg-[#0E1627]">
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
                         <div class="grid grid-cols-3 md:flex p-1 bg-zinc-200/60 dark:bg-black/35 rounded-xl md:overflow-x-auto scrollbar-hide ring-1 ring-zinc-900/5 dark:ring-white/5">
@@ -407,7 +407,6 @@
                             <button id="btn-tab-rolling" onclick="switchTab('rolling')" class="justify-center px-3 md:px-3.5 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-xs md:text-sm transition-colors whitespace-nowrap"><span class="md:hidden">Rolling</span><span class="hidden md:inline">Rolling Returns</span></button>
                             <button id="btn-tab-calendar" onclick="switchTab('calendar')" class="hidden md:inline-flex px-3.5 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors whitespace-nowrap">Yearly</button>
                             <button id="btn-tab-drawdown" onclick="switchTab('drawdown')" class="hidden md:inline-flex px-3.5 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors whitespace-nowrap">Falls &amp; Crashes</button>
-                            <button id="btn-tab-deepdive" onclick="switchTab('deepdive')" class="hidden md:inline-flex px-3.5 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors whitespace-nowrap">More Insights</button>
                         </div>
 
                         <div class="hidden md:flex flex-row items-center gap-2 shrink-0">
@@ -469,8 +468,6 @@
                             <div id="drawdown-crash-selectors" class="flex gap-1.5 flex-wrap bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5"></div>
                         </div>
                     </div>
-
-                    <div id="tools-deepdive" class="hidden"><p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">How funds behave in up vs. down markets, whether two funds move identically, and monthly return spread</p></div>
                 </div>
 
                 <!-- Tab 1: Full-Width Clean Overview Chart + Spacious SIP/Lumpsum Calculator Below -->
@@ -491,6 +488,9 @@
                                 <a href="methodology.html" target="_blank" rel="noopener" class="text-xs font-semibold text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Score formulas ↗</a>
                             </div>
                         </div>
+
+                        <!-- Pre-window current managers note (shown when Manager Markers is ON and a fund's manager led the full period) -->
+                        <div id="mgr-prewindow-strip" class="hidden flex-wrap items-center gap-2 mb-2.5 text-xs text-zinc-600 dark:text-zinc-300"></div>
 
                         <div class="relative w-full h-[230px] md:h-[360px]">
                             <canvas id="equityChart"></canvas>
@@ -538,10 +538,26 @@
                     </div>
                 </div>
 
-                <!-- Tab 1B: Portfolio, Fund Details & Stock Overlap -->
+                <!-- Tab 1B: Portfolio, Fund Details, Stock Overlap & Correlation -->
                 <div id="view-portfolio" class="hidden flex-col flex-grow p-4 sm:p-5 gap-5">
                     <div id="portfolio-content" class="flex flex-col gap-5">
                         <div class="text-sm text-zinc-500 py-8 text-center">Loading portfolio details...</div>
+                    </div>
+
+                    <!-- Compact Correlation Matrix (Desktop, 2+ compared funds/benchmark) -->
+                    <div id="portfolio-corr-wrap" class="hidden rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 p-4 flex-col gap-3 w-fit max-w-full">
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-base tracking-tight text-zinc-900 dark:text-white">Correlation Matrix</h3>
+                            <span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="Shows how similarly two funds move day-to-day. Closer to 1.00 means both move together (less diversification). Closer to 0.00 means they move independently (better diversification).">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            </span>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-cardLight dark:bg-[#121B2E]">
+                            <table class="text-center text-[13px] whitespace-nowrap tabular-nums">
+                                <thead id="corr-head" class="bg-zinc-50/80 dark:bg-[#0E1525]"></thead>
+                                <tbody id="corr-body"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
@@ -552,40 +568,58 @@
                     </div>
                 </div>
 
-                <!-- Tab 2: Rolling Returns -->
-                <div id="view-rolling" class="hidden flex-col flex-grow p-3.5 sm:p-7">
+                <!-- Tab 2: Rolling Returns & Market Capture -->
+                <div id="view-rolling" class="hidden flex-col flex-grow p-3.5 sm:p-5 gap-4">
                     <!-- Top-Left Compact Head-to-Head Win Rate Table -->
-                    <div id="rolling-h2h-wrap" class="hidden mb-6 w-fit max-w-full"></div>
+                    <div id="rolling-h2h-wrap" class="hidden w-fit max-w-full"></div>
 
-                    <div class="relative w-full h-[260px] md:h-[390px]">
-                        <canvas id="rollingChart"></canvas>
+                    <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4]/75 dark:bg-[#0E1627]/80 p-3.5 sm:p-5">
+                        <div class="relative w-full h-[260px] md:h-[360px]">
+                            <canvas id="rollingChart"></canvas>
+                        </div>
                     </div>
-                    <div id="roll-mobile-cards" class="md:hidden mt-5 flex flex-col gap-2.5"></div>
-                    <div class="hidden md:block mt-8 overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
+
+                    <div id="roll-mobile-cards" class="md:hidden flex flex-col gap-2.5"></div>
+                    <div class="hidden md:block overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10 bg-cardLight dark:bg-[#121B2E]">
                         <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
                             <thead id="roll-head" class="bg-zinc-50/80 dark:bg-[#101829]"></thead>
                             <tbody id="roll-body"></tbody>
                         </table>
                     </div>
+
+                    <!-- Compact Market Capture Card (Desktop) -->
+                    <div id="rolling-capture-wrap" class="hidden md:flex flex-col gap-3 rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 p-4 w-fit max-w-full">
+                        <div class="flex items-baseline justify-between gap-4">
+                            <h3 class="font-bold text-base tracking-tight text-zinc-900 dark:text-white">Market Capture</h3>
+                            <span id="capture-bench-label" class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 truncate"></span>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-cardLight dark:bg-[#121B2E]">
+                            <table class="text-left text-[13px] whitespace-nowrap tabular-nums">
+                                <thead id="capture-head" class="bg-zinc-50/80 dark:bg-[#0E1525]"></thead>
+                                <tbody id="capture-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Tab 3: Calendar Year Returns & Yearly Worst Fall -->
-                <div id="view-calendar" class="hidden flex-col flex-grow p-5 sm:p-7">
-                    <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white mb-4">Yearly Returns</h3>
-                    <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
+                <div id="view-calendar" class="hidden flex-col flex-grow p-4 sm:p-5">
+                    <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white mb-3.5">Yearly Returns</h3>
+                    <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10 bg-cardLight dark:bg-[#121B2E]">
                         <table class="w-full text-center text-sm whitespace-nowrap tabular-nums">
                             <thead id="calendar-head" class="bg-zinc-50/80 dark:bg-[#101829]"></thead>
                             <tbody id="calendar-body"></tbody>
                         </table>
                     </div>
+                    <p id="calendar-partial-note" class="hidden mt-2 text-xs text-zinc-500 dark:text-zinc-400"></p>
 
-                    <div class="mt-10 flex items-center gap-2 mb-4">
+                    <div class="mt-8 flex items-center gap-2 mb-3.5">
                         <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white">Yearly Worst Fall</h3>
                         <span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-help" data-tooltip="Maximum fall from peak (Maximum Drawdown) within each calendar year. Example: -18% means the fund fell 18% from its highest point that year. Smaller fall is better.">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </span>
                     </div>
-                    <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
+                    <div class="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10 bg-cardLight dark:bg-[#121B2E]">
                         <table class="w-full text-center text-sm whitespace-nowrap tabular-nums">
                             <thead id="calendar-dd-head" class="bg-zinc-50/80 dark:bg-[#101829]"></thead>
                             <tbody id="calendar-dd-body"></tbody>
@@ -594,59 +628,22 @@
                 </div>
 
                 <!-- Tab 4: Drawdowns & Crash Tests -->
-                <div id="view-drawdown" class="hidden flex-col flex-grow p-5 sm:p-7">
+                <div id="view-drawdown" class="hidden flex-col flex-grow p-4 sm:p-5 gap-4">
                     <!-- Top-Left Compact Downside Protection Comparison Table -->
-                    <div id="dd-h2h-wrap" class="hidden mb-6 w-fit max-w-full"></div>
+                    <div id="dd-h2h-wrap" class="hidden w-fit max-w-full"></div>
 
-                    <div class="relative w-full h-[260px] md:h-[390px]">
-                        <canvas id="drawdownChart"></canvas>
+                    <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4]/75 dark:bg-[#0E1627]/80 p-3.5 sm:p-5">
+                        <div class="relative w-full h-[260px] md:h-[360px]">
+                            <canvas id="drawdownChart"></canvas>
+                        </div>
                     </div>
-                    <div id="dd-mobile-cards" class="md:hidden mt-5 flex flex-col gap-2.5"></div>
-                    <div class="hidden md:block mt-8 overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
+
+                    <div id="dd-mobile-cards" class="md:hidden flex flex-col gap-2.5"></div>
+                    <div class="hidden md:block overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10 bg-cardLight dark:bg-[#121B2E]">
                         <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
                             <thead id="dd-head" class="bg-zinc-50/80 dark:bg-[#101829]"></thead>
                             <tbody id="dd-body"></tbody>
                         </table>
-                    </div>
-                </div>
-
-                <!-- Tab 5: Compact More Insights (Market Capture + Correlation side-by-side, Histogram below) -->
-                <div id="view-deepdive" class="hidden flex-col flex-grow p-4 sm:p-5 gap-5">
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-                        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 p-4 flex flex-col gap-3 min-w-0">
-                            <div class="flex items-baseline justify-between gap-2">
-                                <h3 class="font-bold text-base tracking-tight text-zinc-900 dark:text-white">Market Capture</h3>
-                                <span id="capture-bench-label" class="text-[11px] font-medium text-zinc-400 truncate"></span>
-                            </div>
-                            <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-cardLight dark:bg-[#121B2E]">
-                                <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
-                                    <thead id="capture-head" class="bg-zinc-50/80 dark:bg-[#0E1525]"></thead>
-                                    <tbody id="capture-body"></tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 p-4 flex flex-col gap-3 min-w-0">
-                            <div class="flex items-center gap-2">
-                                <h3 class="font-bold text-base tracking-tight text-zinc-900 dark:text-white">Correlation Matrix</h3>
-                                <span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="Shows how similarly two funds move. Closer to 1.00 means both funds move together (less diversification). Closer to 0.00 means they move independently (better diversification).">
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                </span>
-                            </div>
-                            <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-cardLight dark:bg-[#121B2E]">
-                                <table class="w-full text-center text-sm whitespace-nowrap tabular-nums">
-                                    <thead id="corr-head" class="bg-zinc-50/80 dark:bg-[#0E1525]"></thead>
-                                    <tbody id="corr-body"></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 p-4 flex flex-col gap-3">
-                        <h3 class="font-bold text-base tracking-tight text-zinc-900 dark:text-white">Monthly Return Distribution</h3>
-                        <div class="relative w-full h-[290px]">
-                            <canvas id="histogramChart"></canvas>
-                        </div>
                     </div>
                 </div>
 
@@ -1144,7 +1141,7 @@
         const WATCHLIST_KEY = 'fundpulse-watchlist-v1';
         let xrayItems = []; // [{ isin, name, weight }]
         const XRAY_KEY = 'fundpulse-xray-v1';
-        let cPt = null, cRoll = null, cDd = null, cHist = null;
+        let cPt = null, cRoll = null, cDd = null;
         let portfolioPieCharts = [];
         const expandedHoldings = new Set();
         let expData = { ov:[], sip:[], roll:[], cal:[], calDd:[], dd:[] };
@@ -1325,7 +1322,7 @@
 
         function updateChartThemes() {
             const dark = isDarkMode(), tc = dark ? '#8BA0C0' : '#596E88', gc = dark ? 'rgba(148,179,224,0.10)' : 'rgba(16,32,51,0.06)';
-            [cPt, cRoll, cDd, cHist, ...portfolioPieCharts].forEach(c => {
+            [cPt, cRoll, cDd, ...portfolioPieCharts].forEach(c => {
                 if (!c) return;
                 if (c.config?.type === 'pie' && c.data?.datasets?.[0]) {
                     c.data.datasets[0].borderColor = dark ? '#0E1627' : '#E5ECF4';
@@ -1520,10 +1517,11 @@
             } else if (isAnalyzer && globalData) {
                 requestAnimationFrame(() => {
                     if (tab === 'performance') applyPt();
+                    else if (tab === 'portfolio') renderPortfolioTab();
                     else if (tab === 'style') renderStyleTab();
                     else if (tab === 'rolling') applyRoll();
+                    else if (tab === 'calendar') applyCal();
                     else if (tab === 'drawdown') applyDd();
-                    else if (tab === 'deepdive') applyDeep();
                 });
             }
             updateCompareSelectionUI();
@@ -3069,9 +3067,10 @@
             if (h) { h.dataset.sort = h.dataset.sort === 'asc' ? 'desc' : 'asc'; sortAnalyzerTable(h, tbodyId, Array.from(h.parentNode.children).indexOf(h)); }
         }
 
-        function buildTh(headId, bodyId, cols) {
+        function buildTh(headId, bodyId, cols, compact = false) {
             const h = gid(headId); if (!h) return;
-            h.innerHTML = `<tr>${cols.map((c, i) => `<th class="px-2.5 sm:px-5 py-2.5 sm:py-3.5 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-[10px] sm:text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-left select-none border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#101829]" onclick="sortAnalyzerTable(this, '${bodyId}', ${i})"><div class="flex items-center gap-1 sm:gap-1.5 ${i > 0 ? 'justify-end' : ''}"><span>${c.label}</span>${c.tip ? `<span class="info-tooltip text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-help" data-tooltip="${c.tip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>` : ''}<span class="sort-indicator text-zinc-400 text-[10px] ml-0.5">↕</span></div></th>`).join('')}</tr>`;
+            const padCls = compact ? 'px-4 py-2.5' : 'px-2.5 sm:px-5 py-2.5 sm:py-3.5';
+            h.innerHTML = `<tr>${cols.map((c, i) => `<th class="${padCls} cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-[10px] sm:text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold text-left select-none border-b border-zinc-200 dark:border-white/5 bg-zinc-50/90 dark:bg-[#101829]" onclick="sortAnalyzerTable(this, '${bodyId}', ${i})"><div class="flex items-center gap-1 sm:gap-1.5 ${i > 0 ? 'justify-end' : ''}"><span>${c.label}</span>${c.tip ? `<span class="info-tooltip text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-help" data-tooltip="${c.tip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>` : ''}<span class="sort-indicator text-zinc-400 text-[10px] ml-0.5">↕</span></div></th>`).join('')}</tr>`;
         }
 
         function buildAnalyzerHeaders() {
@@ -3084,7 +3083,7 @@
                 {label:'Ulcer',tip:'Measures the depth and duration of falls from peak. Lower is better.'},
                 {label:'Calmar',tip:'Yearly return divided by worst fall (maximum drawdown). Higher means stronger returns for the falls taken.'}
             ]);
-            buildTh('capture-head', 'capture-body', [{label:'Fund'},{label:'Up Capture',tip:'How much of the market rally the fund captured in good months. Example: 105% means it rose slightly more than the index. Higher is better.'},{label:'Down Capture',tip:'How much of the market fall the fund suffered in bad months. Example: 75% means it fell 25% less than the index. Lower is better.'}]);
+            buildTh('capture-head', 'capture-body', [{label:'Fund'},{label:'Up Capture',tip:'How much of the market rally the fund captured in good months. Example: 105% means it rose slightly more than the index. Higher is better.'},{label:'Down Capture',tip:'How much of the market fall the fund suffered in bad months. Example: 75% means it fell 25% less than the index. Lower is better.'}], true);
         }
 
         const fundCell = s => `<div class="flex items-center gap-2 sm:gap-3"><div class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0" style="background-color:${s.color}"></div><span class="font-semibold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 truncate max-w-[125px] sm:max-w-[240px]" title="${s.name}">${getShortName(s.name)}</span></div>`;
@@ -3099,14 +3098,30 @@
         };
         const trRow = cells => `<tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors border-b border-zinc-100 dark:border-white/5 last:border-0">${cells.map((c, i) => `<td class="px-2.5 sm:px-5 py-2.5 sm:py-3.5 text-xs sm:text-sm ${i > 0 ? 'text-right' : ''}">${c}</td>`).join('')}</tr>`;
 
-        function drawLineChart(ctxId, inst, labels, ds, yLab, tooltipCb, log = false, vMarkers = []) {
+        function hexToRgba(col, alpha) {
+            if (!col || typeof col !== 'string') return `rgba(37, 99, 235, ${alpha})`;
+            if (col.startsWith('rgba(') || col.startsWith('rgb(')) return col;
+            const hex = col.replace('#', '').trim();
+            if (hex.length === 3) {
+                const r = parseInt(hex[0] + hex[0], 16), g = parseInt(hex[1] + hex[1], 16), b = parseInt(hex[2] + hex[2], 16);
+                return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+            }
+            if (hex.length >= 6) {
+                const r = parseInt(hex.slice(0, 2), 16), g = parseInt(hex.slice(2, 4), 16), b = parseInt(hex.slice(4, 6), 16);
+                return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+            }
+            return `rgba(37, 99, 235, ${alpha})`;
+        }
+
+        function drawLineChart(ctxId, inst, labels, ds, yLab, tooltipCb, log = false, vMarkers = [], opts = {}) {
             if (inst) inst.destroy();
             const dark = isDarkMode(), tc = dark ? '#8BA0C0' : '#596E88', gc = dark ? 'rgba(148,179,224,0.10)' : 'rgba(16,32,51,0.06)';
+            const zeroGc = dark ? 'rgba(148,179,224,0.28)' : 'rgba(16,32,51,0.22)';
             const chartFont = "'Geist', -apple-system, BlinkMacSystemFont, sans-serif";
             const ctxEl = gid(ctxId); if (!ctxEl) return null;
 
             // Visually thin dense multi-year daily series (>360 pts) to ~320 clean points so curves look smooth & standard (no miter spikes)
-            // Exact endpoints & manager marker indices are preserved and ctx.dataIndex is mapped back so hover tooltips stay 100% exact.
+            // Exact endpoints, manager marker indices, and every dataset's peak/trough are preserved; ctx.dataIndex is mapped back so hover tooltips stay 100% exact.
             let plotLabels = labels;
             let plotDs = ds;
             let plotMarkers = vMarkers || [];
@@ -3118,17 +3133,19 @@
                 (vMarkers || []).forEach(m => {
                     if (m.idx >= 0 && m.idx < labels.length) keep.add(m.idx);
                 });
-                // Also preserve the exact worst trough & highest peak of the first dataset so crash depths stay visually accurate
-                const firstData = ds[0]?.data || [];
-                let minI = -1, minV = Infinity, maxI = -1, maxV = -Infinity;
-                for (let i = 0; i < firstData.length; i++) {
-                    const v = firstData[i];
-                    if (v === null || v === undefined || Number.isNaN(v)) continue;
-                    if (v < minV) { minV = v; minI = i; }
-                    if (v > maxV) { maxV = v; maxI = i; }
-                }
-                if (minI >= 0) keep.add(minI);
-                if (maxI >= 0) keep.add(maxI);
+                // Preserve exact worst trough & highest peak of every dataset so crash depths stay visually accurate
+                ds.forEach(d => {
+                    const arr = d?.data || [];
+                    let minI = -1, minV = Infinity, maxI = -1, maxV = -Infinity;
+                    for (let i = 0; i < arr.length; i++) {
+                        const v = arr[i];
+                        if (v === null || v === undefined || Number.isNaN(v)) continue;
+                        if (v < minV) { minV = v; minI = i; }
+                        if (v > maxV) { maxV = v; maxI = i; }
+                    }
+                    if (minI >= 0) keep.add(minI);
+                    if (maxI >= 0) keep.add(maxI);
+                });
 
                 origIndices = Array.from(keep).sort((a, b) => a - b);
                 const origToPlot = new Map(origIndices.map((oi, pi) => [oi, pi]));
@@ -3143,20 +3160,38 @@
                 }));
             }
 
-            // Apply clean standard rounded curve styling & solid legend color dot
-            plotDs = plotDs.map(d => ({
-                ...d,
-                backgroundColor: d.borderColor,
-                borderJoinStyle: 'round',
-                borderCapStyle: 'round',
-                tension: 0.22,
-                pointRadius: 0,
-                pointHoverRadius: 4,
-                pointHoverBackgroundColor: d.borderColor,
-                pointHoverBorderColor: dark ? '#0E1627' : '#FFFFFF',
-                pointHoverBorderWidth: 2,
-                pointHitRadius: 12
-            }));
+            // Apply clean standard rounded curve styling & translucent vertical gradient fill for filled charts (e.g. Drawdown)
+            plotDs = plotDs.map(d => {
+                const isFilled = Boolean(d.fill);
+                let bg = d.borderColor;
+                if (isFilled) {
+                    const baseCol = d.borderColor || '#2563EB';
+                    bg = (context) => {
+                        const { chart } = context;
+                        const { ctx, chartArea } = chart;
+                        if (!chartArea) return hexToRgba(baseCol, dark ? 0.16 : 0.12);
+                        const grad = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                        // Feather-light near 0% baseline, softly deepening toward real crash troughs while remaining translucent
+                        grad.addColorStop(0, hexToRgba(baseCol, dark ? 0.08 : 0.05));
+                        grad.addColorStop(0.55, hexToRgba(baseCol, dark ? 0.18 : 0.13));
+                        grad.addColorStop(1, hexToRgba(baseCol, dark ? 0.28 : 0.21));
+                        return grad;
+                    };
+                }
+                return {
+                    ...d,
+                    backgroundColor: bg,
+                    borderJoinStyle: 'round',
+                    borderCapStyle: 'round',
+                    tension: opts.tension ?? 0.22,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                    pointHoverBackgroundColor: d.borderColor,
+                    pointHoverBorderColor: dark ? '#0E1627' : '#FFFFFF',
+                    pointHoverBorderWidth: 2,
+                    pointHitRadius: 12
+                };
+            });
 
             const verticalMarkerPlugin = {
                 id: 'fundpulseVerticalMarkers',
@@ -3182,29 +3217,36 @@
                         ctx.setLineDash([]);
                         ctx.globalAlpha = 1;
 
-                        // Compact pill badge near top (stagger vertically if overlapping nearby marker)
-                        ctx.font = `600 10px ${chartFont}`;
-                        const padX = 6, boxH = 18;
+                        // Compact pill badge near top (with fund color dot when comparing multiple funds)
+                        ctx.font = `600 10.5px ${chartFont}`;
+                        const padX = 7, boxH = 20, dotGap = m.showDot ? 11 : 0;
                         const txtW = ctx.measureText(m.label).width;
-                        const boxW = txtW + padX * 2;
+                        const boxW = txtW + padX * 2 + dotGap;
                         let bx = Math.min(Math.max(chartArea.left + 4, x - boxW / 2), chartArea.right - boxW - 4);
                         let row = 0;
                         while (placedXs.some(p => p.row === row && !(bx + boxW + 4 < p.x1 || bx > p.x2 + 4))) row++;
                         const by = chartArea.top + 6 + row * (boxH + 4);
                         placedXs.push({ row, x1: bx, x2: bx + boxW });
 
-                        ctx.fillStyle = dark ? 'rgba(16,24,41,0.92)' : 'rgba(255,255,255,0.94)';
+                        ctx.fillStyle = dark ? 'rgba(16,24,41,0.94)' : 'rgba(255,255,255,0.95)';
                         ctx.strokeStyle = m.color || '#0D9488';
                         ctx.lineWidth = 1;
                         ctx.beginPath();
-                        if (ctx.roundRect) ctx.roundRect(bx, by, boxW, boxH, 5);
+                        if (ctx.roundRect) ctx.roundRect(bx, by, boxW, boxH, 6);
                         else ctx.rect(bx, by, boxW, boxH);
                         ctx.fill();
                         ctx.stroke();
 
+                        if (m.showDot) {
+                            ctx.fillStyle = m.color || '#0D9488';
+                            ctx.beginPath();
+                            ctx.arc(bx + padX + 3, by + boxH / 2, 3, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+
                         ctx.fillStyle = dark ? '#EEF3FA' : '#102033';
                         ctx.textBaseline = 'middle';
-                        ctx.fillText(m.label, bx + padX, by + boxH / 2 + 0.5);
+                        ctx.fillText(m.label, bx + padX + dotGap, by + boxH / 2 + 0.5);
                     });
                     ctx.restore();
                 }
@@ -3214,6 +3256,29 @@
                 ? ctx => tooltipCb(origIndices ? { ...ctx, dataIndex: origIndices[ctx.dataIndex] } : ctx)
                 : (ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}`);
 
+            const yScale = {
+                type: log ? 'logarithmic' : 'linear',
+                grace: opts.yMax !== undefined ? 0 : '5%',
+                title: { display: true, text: yLab, color: tc, font: { family: chartFont, weight: '600', size: 11 } },
+                border: { display: false },
+                grid: { color: opts.yZeroLine ? (c => c.tick?.value === 0 ? zeroGc : gc) : gc },
+                ticks: {
+                    color: tc,
+                    font: { family: chartFont, size: 11 },
+                    ...(opts.yTickSuffix ? { callback: v => `${v}${opts.yTickSuffix}` } : {})
+                }
+            };
+            if (!log && opts.beginAtZero) {
+                yScale.beginAtZero = true;
+                yScale.suggestedMin = 0;
+            }
+            if (!log && opts.yMax !== undefined) {
+                yScale.max = opts.yMax;
+                yScale.afterDataLimits = (scale) => {
+                    if (scale.min < 0) scale.min = scale.min * 1.08;
+                };
+            }
+
             return new Chart(ctxEl.getContext('2d'), {
                 type: 'line',
                 data: { labels: plotLabels, datasets: plotDs },
@@ -3222,7 +3287,24 @@
                     animation: false, responsive: true, maintainAspectRatio: false,
                     interaction: { mode: 'index', intersect: false },
                     plugins: {
-                        legend: { labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8, padding: 18, color: dark ? '#EEF3FA' : '#102033', font: { family: chartFont, size: 12, weight: '600' } } },
+                        legend: {
+                            labels: {
+                                usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8, padding: 18,
+                                color: dark ? '#EEF3FA' : '#102033',
+                                font: { family: chartFont, size: 12, weight: '600' },
+                                generateLabels: (chart) => {
+                                    const items = Chart.defaults.plugins.legend.labels.generateLabels(chart);
+                                    items.forEach(item => {
+                                        const dsItem = chart.data.datasets[item.datasetIndex];
+                                        if (dsItem?.borderColor) {
+                                            item.fillStyle = dsItem.borderColor;
+                                            item.strokeStyle = dsItem.borderColor;
+                                        }
+                                    });
+                                    return items;
+                                }
+                            }
+                        },
                         tooltip: {
                             backgroundColor: dark ? 'rgba(16, 24, 41, 0.96)' : 'rgba(255, 255, 255, 0.97)',
                             titleColor: dark ? '#EEF3FA' : '#102033', bodyColor: dark ? '#A9B9D4' : '#41566E',
@@ -3235,7 +3317,7 @@
                     },
                     scales: {
                         x: { grid: { display: false }, ticks: { color: tc, maxTicksLimit: 8, font: { family: chartFont, size: 11 } } },
-                        y: { type: log ? 'logarithmic' : 'linear', grace: '5%', title: { display: true, text: yLab, color: tc, font: { family: chartFont, weight: '600', size: 11 } }, border: { display: false }, grid: { color: gc }, ticks: { color: tc, font: { family: chartFont, size: 11 } } }
+                        y: yScale
                     }
                 }
             });
@@ -3243,8 +3325,8 @@
 
         function switchTab(t) {
             tab = t;
-            const desktopOnlyTabs = new Set(['style', 'calendar', 'drawdown', 'deepdive']);
-            ['performance', 'portfolio', 'style', 'rolling', 'calendar', 'drawdown', 'deepdive'].forEach(id => {
+            const desktopOnlyTabs = new Set(['style', 'calendar', 'drawdown']);
+            ['performance', 'portfolio', 'style', 'rolling', 'calendar', 'drawdown'].forEach(id => {
                 const b = gid('btn-tab-' + id), v = gid('view-' + id), to = gid('tools-' + id);
                 const visCls = desktopOnlyTabs.has(id) ? 'hidden md:inline-flex' : 'inline-flex justify-center';
                 if (b) b.className = id === t
@@ -3260,7 +3342,6 @@
                 if (t === 'rolling') applyRoll();
                 if (t === 'calendar') applyCal();
                 if (t === 'drawdown') applyDd();
-                if (t === 'deepdive') applyDeep();
             }
         }
 
@@ -3868,7 +3949,7 @@
             const mkThTip = (label, tip, align = 'right') => {
                 const j = align === 'left' ? 'justify-start' : 'justify-end';
                 const a = align === 'left' ? 'text-left' : 'text-right';
-                return `<th class="px-2.5 py-2.5 ${a}"><div class="inline-flex items-center ${j} gap-1"><span>${label}</span><span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help normal-case tracking-normal font-normal" data-tooltip="${tip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span></div></th>`;
+                return `<th class="px-3 py-2.5 ${a}"><div class="inline-flex items-center ${j} gap-1"><span>${label}</span><span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help normal-case tracking-normal font-normal" data-tooltip="${tip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span></div></th>`;
             };
 
             let html = '';
@@ -3923,9 +4004,9 @@
                 <div>
                     <h3 class="font-bold text-base sm:text-lg tracking-tight text-zinc-900 dark:text-white mb-2.5 sm:mb-3">Fund Basics</h3>
                     <div class="md:hidden flex flex-col gap-3">${mobileBasicsCardsHtml}</div>
-                    <div class="hidden md:block overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
-                        <table class="w-full text-left text-[13px] whitespace-nowrap tabular-nums">
-                            <thead class="bg-zinc-50/90 dark:bg-[#0E1525] text-[10.5px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-white/5">
+                    <div class="hidden md:block w-fit max-w-full overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10 bg-cardLight dark:bg-[#121B2E]">
+                        <table class="w-auto text-left text-[13px] whitespace-nowrap tabular-nums">
+                            <thead class="bg-[#E5ECF4]/90 dark:bg-[#0E1525] text-[10.5px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-white/5">
                                 <tr>
                                     <th class="px-3.5 py-2.5">Fund</th>
                                     ${mkThTip('Expense', 'Yearly Expense Ratio charged by the fund house (already deducted from returns). Lower means you keep more of your gains.')}
@@ -3956,48 +4037,48 @@
                                         ? `${p.debt.aaaSovPct.toFixed(0)}% AAA/Sov${p.debt.creditQuality ? ` (${p.debt.creditQuality})` : ''}`
                                         : (p.debt?.creditQuality || 'NA');
                                     return `<tr class="hover:bg-zinc-50 dark:hover:bg-[#18253F]/60">
-                                        <td class="px-3.5 py-2.5 max-w-[195px]"${exitTip}>${fundCell(fund)}</td>
-                                        <td class="px-2.5 py-2.5 text-right font-semibold">${p.expenseRatio !== null && p.expenseRatio !== undefined ? p.expenseRatio.toFixed(2) + '%' : 'NA'}</td>
-                                        <td class="px-2.5 py-2.5 text-right font-semibold">${formatAum(p.aumCr)}</td>
+                                        <td class="px-3.5 py-2.5 max-w-[215px]"${exitTip}>${fundCell(fund)}</td>
+                                        <td class="px-3 py-2.5 text-right font-semibold">${p.expenseRatio !== null && p.expenseRatio !== undefined ? p.expenseRatio.toFixed(2) + '%' : 'NA'}</td>
+                                        <td class="px-3 py-2.5 text-right font-semibold">${formatAum(p.aumCr)}</td>
                                         ${pureDebtMode ? `
-                                            <td class="px-2.5 py-2.5 text-right font-semibold text-emerald-600 dark:text-emerald-400">${p.debt?.ytm !== null && p.debt?.ytm !== undefined ? p.debt.ytm.toFixed(2) + '%' : 'NA'}</td>
-                                            <td class="px-2.5 py-2.5 text-right">${p.debt?.modDuration !== null && p.debt?.modDuration !== undefined ? p.debt.modDuration.toFixed(2) + 'y' : 'NA'}</td>
-                                            <td class="px-2.5 py-2.5 text-right font-medium">${credStr}</td>
-                                            <td class="px-2.5 py-2.5 text-right">${p.holdings?.length ?? p.concentration?.count ?? 'NA'}</td>
+                                            <td class="px-3 py-2.5 text-right font-semibold text-emerald-600 dark:text-emerald-400">${p.debt?.ytm !== null && p.debt?.ytm !== undefined ? p.debt.ytm.toFixed(2) + '%' : 'NA'}</td>
+                                            <td class="px-3 py-2.5 text-right">${p.debt?.modDuration !== null && p.debt?.modDuration !== undefined ? p.debt.modDuration.toFixed(2) + 'y' : 'NA'}</td>
+                                            <td class="px-3 py-2.5 text-right font-medium">${credStr}</td>
+                                            <td class="px-3 py-2.5 text-right">${p.holdings?.length ?? p.concentration?.count ?? 'NA'}</td>
                                         ` : `
-                                            <td class="px-2.5 py-2.5 text-right">${p.fundamentals?.pe ?? 'NA'}</td>
-                                            <td class="px-2.5 py-2.5 text-right">${p.fundamentals?.pb ?? 'NA'}</td>
-                                            <td class="px-2.5 py-2.5 text-right">${p.fundamentals?.roe !== null && p.fundamentals?.roe !== undefined ? p.fundamentals.roe.toFixed(1) + '%' : 'NA'}</td>
-                                            <td class="px-2.5 py-2.5 text-right">${p.fundamentals?.divYield !== null && p.fundamentals?.divYield !== undefined ? p.fundamentals.divYield.toFixed(2) + '%' : 'NA'}</td>
-                                            <td class="px-2.5 py-2.5 text-right" title="${p.hedgedArbitrageCount ? `True equity stocks (excludes ${p.hedgedArbitrageCount} hedged arbitrage positions)` : ''}">${p.equityHoldingsCount ?? p.concentration?.count ?? p.holdings?.length ?? 'NA'}</td>
-                                            <td class="px-2.5 py-2.5 text-right">${p.turnover !== null && p.turnover !== undefined ? p.turnover.toFixed(0) + '%' : 'NA'}</td>
-                                            ${hasDebtMetrics ? `<td class="px-2.5 py-2.5 text-right">${p.debt?.ytm !== null && p.debt?.ytm !== undefined ? p.debt.ytm.toFixed(2) + '%' : 'NA'}</td>` : ''}
+                                            <td class="px-3 py-2.5 text-right">${p.fundamentals?.pe ?? 'NA'}</td>
+                                            <td class="px-3 py-2.5 text-right">${p.fundamentals?.pb ?? 'NA'}</td>
+                                            <td class="px-3 py-2.5 text-right">${p.fundamentals?.roe !== null && p.fundamentals?.roe !== undefined ? p.fundamentals.roe.toFixed(1) + '%' : 'NA'}</td>
+                                            <td class="px-3 py-2.5 text-right">${p.fundamentals?.divYield !== null && p.fundamentals?.divYield !== undefined ? p.fundamentals.divYield.toFixed(2) + '%' : 'NA'}</td>
+                                            <td class="px-3 py-2.5 text-right" title="${p.hedgedArbitrageCount ? `True equity stocks (excludes ${p.hedgedArbitrageCount} hedged arbitrage positions)` : ''}">${p.equityHoldingsCount ?? p.concentration?.count ?? p.holdings?.length ?? 'NA'}</td>
+                                            <td class="px-3 py-2.5 text-right">${p.turnover !== null && p.turnover !== undefined ? p.turnover.toFixed(0) + '%' : 'NA'}</td>
+                                            ${hasDebtMetrics ? `<td class="px-3 py-2.5 text-right">${p.debt?.ytm !== null && p.debt?.ytm !== undefined ? p.debt.ytm.toFixed(2) + '%' : 'NA'}</td>` : ''}
                                         `}
-                                        <td class="px-2.5 py-2.5 text-right"><div class="flex justify-end">${renderStarsHtml(p.morningStarRating)}</div></td>
-                                        <td class="px-2.5 py-2.5 text-xs text-zinc-700 dark:text-zinc-200 max-w-[215px] whitespace-normal leading-snug" title="${mgrObj.fullTitle.replace(/"/g, '&quot;')}">${mgrObj.shortHtml}</td>
+                                        <td class="px-3 py-2.5 text-right"><div class="flex justify-end">${renderStarsHtml(p.morningStarRating)}</div></td>
+                                        <td class="px-3.5 py-2.5 text-xs text-zinc-700 dark:text-zinc-200 max-w-[220px] whitespace-normal leading-snug" title="${mgrObj.fullTitle.replace(/"/g, '&quot;')}">${mgrObj.shortHtml}</td>
                                     </tr>`;
                                 }).join('')}
                                 ${catAvgRows.map(({ label, avg }) => `
                                     <tr class="bg-zinc-50/80 dark:bg-white/[0.03] text-zinc-500 dark:text-zinc-400 border-t border-zinc-200 dark:border-white/10 text-xs">
                                         <td class="px-3.5 py-2 font-bold text-[11px] uppercase tracking-wider text-zinc-600 dark:text-zinc-300">${label.replace(/^Category Average /i, 'Cat. Avg ')}</td>
-                                        <td class="px-2.5 py-2 text-right font-semibold">${avg.expenseRatio !== null && avg.expenseRatio !== undefined ? avg.expenseRatio.toFixed(2) + '%' : 'NA'}</td>
-                                        <td class="px-2.5 py-2 text-right font-semibold">${formatAum(avg.aumCr)}</td>
+                                        <td class="px-3 py-2 text-right font-semibold">${avg.expenseRatio !== null && avg.expenseRatio !== undefined ? avg.expenseRatio.toFixed(2) + '%' : 'NA'}</td>
+                                        <td class="px-3 py-2 text-right font-semibold">${formatAum(avg.aumCr)}</td>
                                         ${pureDebtMode ? `
-                                            <td class="px-2.5 py-2 text-right font-semibold">${avg.ytm !== null && avg.ytm !== undefined ? avg.ytm.toFixed(2) + '%' : 'NA'}</td>
-                                            <td class="px-2.5 py-2 text-right">${avg.modDuration !== null && avg.modDuration !== undefined ? avg.modDuration.toFixed(2) + 'y' : 'NA'}</td>
-                                            <td class="px-2.5 py-2 text-right">${avg.aaaSovPct !== null && avg.aaaSovPct !== undefined ? avg.aaaSovPct.toFixed(0) + '% AAA/Sov' : 'NA'}</td>
-                                            <td class="px-2.5 py-2 text-right">${avg.holdingsCount ?? 'NA'}</td>
+                                            <td class="px-3 py-2 text-right font-semibold">${avg.ytm !== null && avg.ytm !== undefined ? avg.ytm.toFixed(2) + '%' : 'NA'}</td>
+                                            <td class="px-3 py-2 text-right">${avg.modDuration !== null && avg.modDuration !== undefined ? avg.modDuration.toFixed(2) + 'y' : 'NA'}</td>
+                                            <td class="px-3 py-2 text-right">${avg.aaaSovPct !== null && avg.aaaSovPct !== undefined ? avg.aaaSovPct.toFixed(0) + '% AAA/Sov' : 'NA'}</td>
+                                            <td class="px-3 py-2 text-right">${avg.holdingsCount ?? 'NA'}</td>
                                         ` : `
-                                            <td class="px-2.5 py-2 text-right">${avg.pe ?? 'NA'}</td>
-                                            <td class="px-2.5 py-2 text-right">${avg.pb ?? 'NA'}</td>
-                                            <td class="px-2.5 py-2 text-right">${avg.roe !== null && avg.roe !== undefined ? avg.roe.toFixed(1) + '%' : 'NA'}</td>
-                                            <td class="px-2.5 py-2 text-right">${avg.divYield !== null && avg.divYield !== undefined ? avg.divYield.toFixed(2) + '%' : 'NA'}</td>
-                                            <td class="px-2.5 py-2 text-right">${avg.holdingsCount ?? 'NA'}</td>
-                                            <td class="px-2.5 py-2 text-right">${avg.turnover !== null && avg.turnover !== undefined ? avg.turnover.toFixed(0) + '%' : 'NA'}</td>
-                                            ${hasDebtMetrics ? `<td class="px-2.5 py-2 text-right">${avg.ytm !== null && avg.ytm !== undefined ? avg.ytm.toFixed(2) + '%' : 'NA'}</td>` : ''}
+                                            <td class="px-3 py-2 text-right">${avg.pe ?? 'NA'}</td>
+                                            <td class="px-3 py-2 text-right">${avg.pb ?? 'NA'}</td>
+                                            <td class="px-3 py-2 text-right">${avg.roe !== null && avg.roe !== undefined ? avg.roe.toFixed(1) + '%' : 'NA'}</td>
+                                            <td class="px-3 py-2 text-right">${avg.divYield !== null && avg.divYield !== undefined ? avg.divYield.toFixed(2) + '%' : 'NA'}</td>
+                                            <td class="px-3 py-2 text-right">${avg.holdingsCount ?? 'NA'}</td>
+                                            <td class="px-3 py-2 text-right">${avg.turnover !== null && avg.turnover !== undefined ? avg.turnover.toFixed(0) + '%' : 'NA'}</td>
+                                            ${hasDebtMetrics ? `<td class="px-3 py-2 text-right">${avg.ytm !== null && avg.ytm !== undefined ? avg.ytm.toFixed(2) + '%' : 'NA'}</td>` : ''}
                                         `}
-                                        <td class="px-2.5 py-2 text-right">—</td>
-                                        <td class="px-2.5 py-2">—</td>
+                                        <td class="px-3 py-2 text-right">—</td>
+                                        <td class="px-3.5 py-2">—</td>
                                     </tr>
                                 `).join('')}
                             </tbody>
@@ -4250,6 +4331,7 @@
                 });
                 portfolioPieCharts.push(chart);
             });
+            renderCorrelationMatrix();
         }
 
         function openCompareModal() {
@@ -4449,7 +4531,7 @@
             gid('chart-loading').classList.add('hidden');
             gid('chart-loading').classList.remove('flex');
 
-            const jobs = [applyRoll, applyCal, applyDd, applyDeep];
+            const jobs = [applyRoll, applyCal, applyDd, renderCorrelationMatrix];
             const runNext = () => {
                 if (version !== processVersion || !jobs.length) return;
                 jobs.shift()();
@@ -4710,24 +4792,52 @@
                 </div>`;
             }).join('');
 
-            // Build vertical manager join markers inside the plotted window
+            // Build vertical manager join markers inside the plotted window + track managers leading since before chart start
             const markersInRange = [];
+            const preWindowMgrs = [];
             validMgrs.forEach(({ fund, mgr }) => {
                 const jMs = mgr.dateObj.getTime();
+                const shortMgr = mgr.name.split(/\s+/).slice(0, 2).join(' ');
+                const mDateShort = mgr.dateObj.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
+                const mDateFull = mgr.dateObj.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
                 if (jMs > times[0] + 15 * 86400000 && jMs < times.at(-1) - 5 * 86400000) {
                     const idx = times.findIndex(t => t >= jMs);
                     if (idx > 0) {
-                        const shortMgr = mgr.name.split(/\s+/).slice(0, 2).join(' ');
-                        const mDate = mgr.dateObj.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
-                        const lbl = selected.length > 1 ? `${shortMgr} (${mDate})` : `${mgr.name} joined · ${mDate}`;
-                        markersInRange.push({ idx, label: lbl, color: fund.color || '#0D9488' });
+                        const lbl = selected.length > 1 ? `${shortMgr} (${mDateShort})` : `${mgr.name} joined · ${mDateShort}`;
+                        markersInRange.push({ idx, label: lbl, color: fund.color || '#0D9488', showDot: selected.length > 1 });
                     }
+                } else if (jMs <= times[0] + 15 * 86400000) {
+                    preWindowMgrs.push({ fund, mgr, sinceLabel: mDateFull });
                 }
             });
+            const hasAnyMgrMarkerInfo = markersInRange.length > 0 || preWindowMgrs.length > 0;
             const mkWrap = gid('mgr-markers-toggle-wrap');
             if (mkWrap) {
-                mkWrap.classList.toggle('hidden', markersInRange.length === 0);
-                mkWrap.classList.toggle('inline-flex', markersInRange.length > 0);
+                mkWrap.classList.toggle('hidden', !hasAnyMgrMarkerInfo);
+                mkWrap.classList.toggle('inline-flex', hasAnyMgrMarkerInfo);
+            }
+            const preStrip = gid('mgr-prewindow-strip');
+            if (preStrip) {
+                if (showManagerMarkers && preWindowMgrs.length > 0) {
+                    preStrip.innerHTML = `
+                        <span class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Managing entire chart period:</span>
+                        ${preWindowMgrs.map(({ fund, mgr, sinceLabel }) => `
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-white/95 dark:bg-[#121B2E] border border-zinc-200 dark:border-white/10 text-[11.5px] font-medium text-zinc-700 dark:text-zinc-200">
+                                <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${fund.color || '#0D9488'}"></span>
+                                <strong class="font-semibold text-zinc-900 dark:text-white">${getShortName(fund.name)}</strong>
+                                <span class="text-zinc-400">·</span>
+                                <span>${mgr.name}</span>
+                                <span class="text-zinc-400 tabular-nums">(since ${sinceLabel})</span>
+                            </span>
+                        `).join('')}
+                    `;
+                    preStrip.classList.remove('hidden');
+                    preStrip.classList.add('flex');
+                } else {
+                    preStrip.innerHTML = '';
+                    preStrip.classList.add('hidden');
+                    preStrip.classList.remove('flex');
+                }
             }
 
             // Single-fund Before vs. Under Current Manager split strip (when manager joined after earliest NAV by 30+ days)
@@ -5684,7 +5794,18 @@
 
             if (gid('roll-mobile-cards')) gid('roll-mobile-cards').innerHTML = mobileRollCards.join('');
             gid('roll-body').innerHTML = rowsR.join(''); reSort('roll-body');
-            cRoll = drawLineChart('rollingChart', cRoll, idxs.map(i => globalData.labs[i.e]), ds, `${rollP}Y Rolling Annualized Return (%)`, ctx => `${getShortName(ctx.dataset.label)}: ${ctx.parsed.y.toFixed(2)}%`);
+            cRoll = drawLineChart(
+                'rollingChart',
+                cRoll,
+                idxs.map(i => globalData.labs[i.e]),
+                ds,
+                `${rollP}Y Rolling Annualized Return (%)`,
+                ctx => `${getShortName(ctx.dataset.label)}: ${ctx.parsed.y.toFixed(2)}%`,
+                false,
+                [],
+                { beginAtZero: true, yZeroLine: true, yTickSuffix: '%' }
+            );
+            renderMarketCapture();
         }
 
         function applyCal() {
@@ -5750,10 +5871,27 @@
                     if (d.yr[y] === null) return '<td class="px-2 py-2.5 text-center text-zinc-400">-</td>';
                     const a = Math.min(Math.abs(d.yr[y]) / (mx || 1) * 0.78, 0.78);
                     const bg = d.yr[y] >= 0 ? `rgba(13,148,136,${a})` : `rgba(225,29,72,${a})`;
-                    const pNote = d.yrPartial[y] ? ` title="Partial year starting ${d.yrPartial[y]} ${y}"` : '';
+                    const pNote = d.yrPartial[y] ? ` title="Partial year — calculated from ${d.yrPartial[y]} ${y} (not a full 12-month calendar year)"` : '';
                     return `<td class="px-2 py-2.5"><div class="rounded-lg px-2 py-1 text-center font-bold ${a > 0.5 ? 'text-white' : (d.yr[y] >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400')}" style="background:${bg}"${pNote}>${d.yr[y].toFixed(2)}%${d.yrPartial[y] ? '*' : ''}</div></td>`;
                 }).join('')}</tr>`;
             }).join('');
+
+            const partialNoteEl = gid('calendar-partial-note');
+            if (partialNoteEl) {
+                const partialEntries = [];
+                const seenP = new Set();
+                calData.forEach(d => Object.entries(d.yrPartial).forEach(([y, dt]) => {
+                    const k = `${dt} ${y}`;
+                    if (!seenP.has(k)) { seenP.add(k); partialEntries.push(k); }
+                }));
+                if (partialEntries.length) {
+                    partialNoteEl.textContent = `* Partial year — calculated from ${partialEntries.join(', ')} (not a full 12-month calendar year).`;
+                    partialNoteEl.classList.remove('hidden');
+                } else {
+                    partialNoteEl.textContent = '';
+                    partialNoteEl.classList.add('hidden');
+                }
+            }
 
             gid('calendar-dd-body').innerHTML = calData.map(d => {
                 if (!d.s.isBenchmark) {
@@ -5824,7 +5962,7 @@
                         </div>
                     </div>
                 `);
-                ds.push({ label: s.name, data: dds, borderColor: s.color, borderWidth: s.isBenchmark ? 1.5 : 2.25, fill: !s.isBenchmark, backgroundColor: s.isBenchmark ? 'transparent' : s.color + '15', pointRadius: 0, order: s.isBenchmark ? 99 : k, tension: 0 });
+                ds.push({ label: s.name, data: dds, borderColor: s.color, borderWidth: s.isBenchmark ? 1.5 : 1.9, fill: s.isBenchmark ? false : 'origin', pointRadius: 0, order: s.isBenchmark ? 99 : k, tension: 0 });
             });
 
             // Render Compact Top-Left Downside Protection Comparison Table (Active Funds ONLY!)
@@ -5913,10 +6051,20 @@
 
             if (gid('dd-mobile-cards')) gid('dd-mobile-cards').innerHTML = mobileDdCards.join('');
             gid('dd-body').innerHTML = rows.join(''); reSort('dd-body');
-            cDd = drawLineChart('drawdownChart', cDd, globalData.labs.slice(si, ei + 1), ds, 'Drawdown from Peak (%)', ctx => `${getShortName(ctx.dataset.label)}: ${ctx.parsed.y.toFixed(2)}%`);
+            cDd = drawLineChart(
+                'drawdownChart',
+                cDd,
+                globalData.labs.slice(si, ei + 1),
+                ds,
+                'Drawdown from Peak (%)',
+                ctx => `${getShortName(ctx.dataset.label)}: ${ctx.parsed.y.toFixed(2)}%`,
+                false,
+                [],
+                { yMax: 0, yZeroLine: true, yTickSuffix: '%' }
+            );
         }
 
-        function applyDeep() {
+        function renderMarketCapture() {
             if (!globalData) return;
             const emi = [];
             for (let i = 0; i < globalData.dObjs.length - 1; i++) {
@@ -5924,7 +6072,6 @@
             }
             emi.push(globalData.dObjs.length - 1);
 
-            // Always compute Market Capture against active/default benchmark even when Benchmark toggle is OFF
             const cb = globalData.captureBench;
             const benchLblEl = gid('capture-bench-label');
             if (benchLblEl) benchLblEl.textContent = cb ? `vs ${cb.label}` : '';
@@ -5947,6 +6094,9 @@
                 };
             }
 
+            const bodyEl = gid('capture-body');
+            if (!bodyEl) return;
+
             if (benchNavAt && emi.length > 2) {
                 const validPairs = [];
                 for (let k = 1; k < emi.length; k++) {
@@ -5968,69 +6118,48 @@
                         const dnCap = dbs !== 0 ? (dfs / dbs) * 100 : 0;
                         const upCls = upCap >= 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-700 dark:text-zinc-300';
                         const dnCls = dnCap <= 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
-                        rows.push(trRow([fundCell(s), `<span class="font-semibold ${upCls}">${upCap.toFixed(1)}%</span>`, `<span class="font-semibold ${dnCls}">${dnCap.toFixed(1)}%</span>`]));
+                        rows.push(`<tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors border-b border-zinc-100 dark:border-white/5 last:border-0"><td class="px-4 py-2.5 text-[13px]">${fundCell(s)}</td><td class="px-4 py-2.5 text-[13px] text-right"><span class="font-semibold ${upCls}">${upCap.toFixed(1)}%</span></td><td class="px-4 py-2.5 text-[13px] text-right"><span class="font-semibold ${dnCls}">${dnCap.toFixed(1)}%</span></td></tr>`);
                     });
-                    gid('capture-body').innerHTML = rows.join(''); reSort('capture-body');
+                    bodyEl.innerHTML = rows.join(''); reSort('capture-body');
                 } else {
-                    gid('capture-body').innerHTML = '<tr><td colspan="3" class="px-5 py-4 text-center text-zinc-500">Insufficient overlapping history for Market Capture.</td></tr>';
+                    bodyEl.innerHTML = '<tr><td colspan="3" class="px-4 py-3 text-center text-xs text-zinc-500">Insufficient overlapping history for Market Capture.</td></tr>';
                 }
             } else {
-                gid('capture-body').innerHTML = '<tr><td colspan="3" class="px-5 py-4 text-center text-zinc-500">Benchmark data unavailable for Market Capture.</td></tr>';
+                bodyEl.innerHTML = '<tr><td colspan="3" class="px-4 py-3 text-center text-xs text-zinc-500">Benchmark data unavailable for Market Capture.</td></tr>';
             }
+        }
 
+        function renderCorrelationMatrix() {
+            const wrap = gid('portfolio-corr-wrap');
+            if (!wrap) return;
+            if (!globalData || !globalData.series || globalData.series.length < 2) {
+                wrap.classList.remove('md:flex');
+                return;
+            }
             const dy = globalData.series.map(s => {
                 const r = []; for (let i = 1; i < s.navs.length; i++) r.push((s.navs[i] - s.navs[i - 1]) / s.navs[i - 1]); return r;
             });
-            gid('corr-head').innerHTML = `<tr><th class="px-3.5 py-2.5 bg-zinc-50/90 dark:bg-[#0E1525] text-left border-b border-zinc-200 dark:border-white/5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Fund</th>${globalData.series.map(s => `<th class="px-3 py-2.5 bg-zinc-50/90 dark:bg-[#0E1525] text-center truncate max-w-[100px] border-b border-zinc-200 dark:border-white/5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">${getShortName(s.name)}</th>`).join('')}</tr>`;
-            gid('corr-body').innerHTML = globalData.series.map((s1, i) => `<tr class="hover:bg-zinc-50 dark:hover:bg-[#18253F]/60 border-b border-zinc-100 dark:border-white/5 last:border-0"><td class="px-3.5 py-2.5 text-left">${fundCell(s1)}</td>${globalData.series.map((s2, j) => {
-                if (i === j) return '<td class="px-2 py-2 text-center text-zinc-400">-</td>';
+            if (!dy[0] || dy[0].length < 5) {
+                wrap.classList.remove('md:flex');
+                return;
+            }
+            wrap.classList.add('md:flex');
+            gid('corr-head').innerHTML = `<tr><th class="px-3.5 py-2.5 bg-zinc-50/90 dark:bg-[#0E1525] text-left border-b border-zinc-200 dark:border-white/5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Fund</th>${globalData.series.map(s => `<th class="px-3.5 py-2.5 bg-zinc-50/90 dark:bg-[#0E1525] text-center truncate max-w-[140px] border-b border-zinc-200 dark:border-white/5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">${getShortName(s.name)}</th>`).join('')}</tr>`;
+            gid('corr-body').innerHTML = globalData.series.map((s1, i) => `<tr class="hover:bg-zinc-50 dark:hover:bg-[#18253F]/60 border-b border-zinc-100 dark:border-white/5 last:border-0"><td class="px-3.5 py-2 text-left">${fundCell(s1)}</td>${globalData.series.map((s2, j) => {
+                if (i === j) return '<td class="px-3 py-2 text-center text-zinc-400">—</td>';
                 let sx = 0, sy = 0, sxy = 0, sx2 = 0, sy2 = 0, n = dy[0].length;
                 for (let k = 0; k < n; k++) { sx += dy[i][k]; sy += dy[j][k]; sxy += dy[i][k] * dy[j][k]; sx2 += dy[i][k] ** 2; sy2 += dy[j][k] ** 2; }
                 const denom = Math.sqrt((n * sx2 - sx * sx) * (n * sy2 - sy * sy));
                 const r = denom > 0 ? ((n * sxy) - (sx * sy)) / denom : 0;
                 const a = Math.max(0, r);
-                return `<td class="px-2 py-2"><div class="rounded-lg px-2 py-1 text-center font-bold ${a > 0.6 ? 'text-white' : 'text-zinc-800 dark:text-zinc-200'}" style="background:rgba(13,148,136,${a * 0.78})">${r.toFixed(2)}</div></td>`;
+                return `<td class="px-2.5 py-2"><div class="rounded-lg px-2.5 py-1 text-center font-bold ${a > 0.6 ? 'text-white' : 'text-zinc-800 dark:text-zinc-200'}" style="background:rgba(13,148,136,${a * 0.78})">${r.toFixed(2)}</div></td>`;
             }).join('')}</tr>`).join('');
-
-            const hLab = ['<-10%', '-10 to -5%', '-5 to 0%', '0 to 5%', '5 to 10%', '>10%'];
-            const ds = globalData.series.map((s, i) => {
-                const bins = [0, 0, 0, 0, 0, 0];
-                for (let k = 1; k < emi.length; k++) {
-                    const r = ((s.navs[emi[k]] - s.navs[emi[k - 1]]) / s.navs[emi[k - 1]]) * 100;
-                    if (r < -10) bins[0]++; else if (r < -5) bins[1]++; else if (r < 0) bins[2]++; else if (r < 5) bins[3]++; else if (r < 10) bins[4]++; else bins[5]++;
-                }
-                return { label: getShortName(s.name), data: bins, backgroundColor: s.isBenchmark ? '#71717a' : s.color, borderRadius: 6, borderSkipped: false, order: s.isBenchmark ? 99 : i };
-            });
-            if (cHist) cHist.destroy();
-            const dark = isDarkMode(), tc = dark ? '#8BA0C0' : '#596E88', gc = dark ? 'rgba(148,179,224,0.10)' : 'rgba(16,32,51,0.06)';
-            const chartFont = "'Geist', -apple-system, BlinkMacSystemFont, sans-serif";
-            cHist = new Chart(gid('histogramChart').getContext('2d'), {
-                type: 'bar',
-                data: { labels: hLab, datasets: ds },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: {
-                        legend: { labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8, padding: 16, color: dark ? '#EEF3FA' : '#102033', font: { family: chartFont, size: 12, weight: '600' } } },
-                        tooltip: {
-                            backgroundColor: dark ? 'rgba(16,24,41,0.96)' : 'rgba(255,255,255,0.97)',
-                            titleColor: dark ? '#EEF3FA' : '#102033', bodyColor: dark ? '#A9B9D4' : '#41566E',
-                            borderColor: dark ? 'rgba(56,189,248,0.18)' : 'rgba(16,32,51,0.10)', borderWidth: 1, padding: 10,
-                            bodyFont: { family: chartFont, size: 12 }, titleFont: { family: chartFont, size: 13, weight: 'bold' },
-                            callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} Months` }
-                        }
-                    },
-                    scales: {
-                        x: { grid: { display: false }, ticks: { color: tc, font: { family: chartFont, size: 11 } } },
-                        y: { title: { display: true, text: 'Number of Months', color: tc, font: { family: chartFont, weight: '600', size: 11 } }, border: { display: false }, grid: { color: gc }, ticks: { color: tc, stepSize: 1, font: { family: chartFont, size: 11 } } }
-                    }
-                }
-            });
         }
 
         async function exportToExcel() {
             if (!selected.length) return showToast('No funds selected for export.', true);
             try { await ensureXlsx(); } catch { return showToast('Could not load Excel exporter.', true); }
-            applyRoll(); applyCal(); applyDd(); applyDeep();
+            applyRoll(); applyCal(); applyDd();
             const wb = XLSX.utils.book_new();
             if (expData.ov.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.ov), 'Lumpsum Overview');
             if (expData.sip.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.sip), 'SIP Performance');
