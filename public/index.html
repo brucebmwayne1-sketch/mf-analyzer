@@ -1351,7 +1351,7 @@
                     else if (tab === 'rolling') applyRoll();
                     else if (tab === 'drawdown') applyDd();
                 }
-                if (currentWorkspace === 'xray' && xrayItems.length) {
+                if (activeWorkspace === 'xray' && xrayItems.length) {
                     renderXrayWorkspace();
                 }
             };
@@ -5533,14 +5533,8 @@
                             </filter>
                         </defs>
                         <!-- Fund titles -->
-                        <g>
-                            <circle cx="48" cy="22" r="4.5" fill="${c0}"></circle>
-                            <text x="58" y="26" fill="${labelCol}" font-size="12.5" font-weight="700">${escAttr(truncSvgLabel(f0.name, 22))}</text>
-                        </g>
-                        <g>
-                            <circle cx="432" cy="22" r="4.5" fill="${c1}"></circle>
-                            <text x="422" y="26" text-anchor="end" fill="${labelCol}" font-size="12.5" font-weight="700">${escAttr(truncSvgLabel(f1.name, 22))}</text>
-                        </g>
+                        <text x="42" y="26" fill="${labelCol}" font-size="12.5" font-weight="700"><tspan fill="${c0}">● </tspan>${escAttr(truncSvgLabel(f0.name, 22))}</text>
+                        <text x="438" y="26" text-anchor="end" fill="${labelCol}" font-size="12.5" font-weight="700"><tspan fill="${c1}">● </tspan>${escAttr(truncSvgLabel(f1.name, 22))}</text>
                         <!-- Circles -->
                         <circle cx="174" cy="156" r="104" fill="${c0}" fill-opacity="${fillOp}" stroke="${c0}" stroke-width="2.2"></circle>
                         <circle cx="306" cy="156" r="104" fill="${c1}" fill-opacity="${fillOp}" stroke="${c1}" stroke-width="2.2"></circle>
@@ -5603,14 +5597,8 @@
                     </defs>
 
                     <!-- Top fund labels (A left, B right) -->
-                    <g>
-                        <circle cx="28" cy="20" r="4.5" fill="${c0}"></circle>
-                        <text x="38" y="24" fill="${labelCol}" font-size="12.5" font-weight="700">${escAttr(truncSvgLabel(f0.name, 22))}</text>
-                    </g>
-                    <g>
-                        <circle cx="472" cy="20" r="4.5" fill="${c1}"></circle>
-                        <text x="462" y="24" text-anchor="end" fill="${labelCol}" font-size="12.5" font-weight="700">${escAttr(truncSvgLabel(f1.name, 22))}</text>
-                    </g>
+                    <text x="24" y="24" fill="${labelCol}" font-size="12.5" font-weight="700"><tspan fill="${c0}">● </tspan>${escAttr(truncSvgLabel(f0.name, 22))}</text>
+                    <text x="476" y="24" text-anchor="end" fill="${labelCol}" font-size="12.5" font-weight="700"><tspan fill="${c1}">● </tspan>${escAttr(truncSvgLabel(f1.name, 22))}</text>
 
                     <!-- Three Equilateral Circles -->
                     <circle cx="186" cy="154" r="112" fill="${c0}" fill-opacity="${fillOp}" stroke="${c0}" stroke-width="2.2"></circle>
