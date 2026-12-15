@@ -37,7 +37,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261214d">
+    <link rel="stylesheet" href="assets/styles.css?v=20261215a">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -87,7 +87,7 @@
 
     <!-- Glass Header (Slim single-row app bar on mobile; full nav on desktop) -->
     <header class="sticky top-0 z-40 backdrop-blur-xl bg-cardLight/90 dark:bg-[#0E1627]/90 border-b border-zinc-200 dark:border-white/10">
-        <div class="max-w-[1520px] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+        <div class="max-w-[1260px] mx-auto px-3.5 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-3">
             <!-- Brand -->
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <a href="./" onclick="return handleSpaLink(event, () => goHome())" class="w-8 h-8 rounded-lg bg-brand-600 dark:bg-zinc-800 dark:ring-1 dark:ring-zinc-700 flex items-center justify-center shadow-sm hover:scale-105 transition-transform shrink-0 focus:outline-none" aria-label="FundPulse Home">
@@ -141,18 +141,18 @@
         </div>
     </header>
 
-    <main class="flex-grow flex flex-col max-w-[1520px] w-full mx-auto px-3 sm:px-6 pt-3.5 pb-24 md:py-6 gap-5 sm:gap-6">
+    <main class="flex-grow flex flex-col max-w-[1260px] w-full mx-auto px-3 sm:px-6 pt-3 pb-24 md:py-4 gap-3.5 sm:gap-4">
 
         <!-- ========================================================= -->
         <!-- WORKSPACE 1: HOMEPAGE + CATEGORY SCREENER                 -->
         <!-- ========================================================= -->
-        <section id="workspace-screener" class="flex flex-col gap-6 flex-grow">
+        <section id="workspace-screener" class="flex flex-col gap-4 flex-grow">
 
             <!-- HOME VIEW: CLEAN SEARCH-FIRST HEADER + CATEGORY DISCOVERY -->
-            <div id="home-discovery" class="flex flex-col gap-6 sm:gap-8">
+            <div id="home-discovery" class="flex flex-col gap-5 sm:gap-6">
                 <!-- Minimal Search-First Top Band (zero SaaS clutter, categories immediately above the fold) -->
-                <div class="relative z-30 pt-2 sm:pt-4 pb-1 flex flex-col items-start gap-3.5 sm:gap-4 max-w-2xl">
-                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white leading-tight">
+                <div class="relative z-30 pt-1 sm:pt-2 pb-0.5 flex flex-col items-start gap-3 sm:gap-3.5 max-w-2xl">
+                    <h2 class="text-2xl sm:text-[34px] font-extrabold tracking-tight text-zinc-900 dark:text-white leading-tight">
                         Compare Indian mutual funds
                     </h2>
 
@@ -247,7 +247,7 @@
                 <!-- Category Heading + 5Y Beat Stat (Desktop only — mobile already shows category in top dropdown) -->
                 <div class="hidden md:flex flex-col md:flex-row md:items-end justify-between gap-2 px-1">
                     <div>
-                        <h2 id="screener-title" class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Category</h2>
+                        <h2 id="screener-title" class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-zinc-900 dark:text-white leading-tight">Category</h2>
                         <p id="screener-subtext" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5"></p>
                     </div>
                     <div id="screener-beat-pill" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-brand-500/10 dark:bg-brand-400/15 border border-brand-500/20 dark:border-brand-400/35 text-xs font-semibold text-brand-700 dark:text-brand-300 w-fit tabular-nums"></div>
@@ -294,7 +294,7 @@
                 <!-- DESKTOP SCREENER TABLE (>= 768px): Full Multi-Column Power Terminal -->
                 <div class="hidden md:block bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 shadow-fintech dark:shadow-fintech-dark overflow-hidden">
                     <div class="overflow-x-auto max-h-[72vh]">
-                        <table id="screener-table" class="w-full whitespace-nowrap text-sm tabular-nums">
+                        <table id="screener-table" class="w-full whitespace-nowrap text-sm md:text-[14.5px] tabular-nums">
                             <thead id="screener-thead"></thead>
                             <tbody id="screener-pinned-benchmarks" class="divide-y divide-brand-500/15 border-b-2 border-brand-500/25"></tbody>
                             <tbody id="screener-tbody" class="divide-y divide-zinc-100 dark:divide-white/5"></tbody>
@@ -308,10 +308,10 @@
         <!-- ========================================================= -->
         <!-- WORKSPACE 2: DEEP-DIVE & COMPARE TERMINAL                 -->
         <!-- ========================================================= -->
-        <section id="workspace-analyzer" class="hidden flex-col gap-6 flex-grow">
+        <section id="workspace-analyzer" class="hidden flex-col gap-3 flex-grow">
 
-            <!-- Active Analyzer Top Bar (Clean minimal mobile bar; full action bar on desktop) -->
-            <div id="analyzer-active-bar" class="hidden flex-col gap-2.5 md:flex-row md:items-center justify-between bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 px-3 py-2.5 sm:px-4 sm:py-3 shadow-sm">
+            <!-- Active Analyzer Top Bar (Clean compact bar on desktop & mobile) -->
+            <div id="analyzer-active-bar" class="hidden flex-col gap-2 md:flex-row md:items-center justify-between bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 px-3 py-2 sm:px-4 sm:py-2.5 shadow-sm">
                 <div class="flex items-center justify-between md:justify-start gap-2 md:gap-3 min-w-0 w-full md:w-auto">
                     <button onclick="switchWorkspace('screener')" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/10 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors shrink-0">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
@@ -387,7 +387,7 @@
             </div>
 
             <!-- Main Deep Analyzer Dashboard -->
-            <div id="dashboard" class="hidden flex-col bg-cardLight dark:bg-cardDark rounded-2xl md:rounded-[2rem] shadow-fintech dark:shadow-fintech-dark ring-1 ring-zinc-200 dark:ring-white/10 overflow-hidden flex-grow relative min-h-[540px]">
+            <div id="dashboard" class="hidden flex-col bg-cardLight dark:bg-cardDark rounded-2xl md:rounded-3xl shadow-fintech dark:shadow-fintech-dark ring-1 ring-zinc-200 dark:ring-white/10 overflow-hidden flex-grow relative min-h-[520px]">
 
                 <!-- Loading Overlay -->
                 <div id="chart-loading" class="absolute inset-0 bg-white/70 dark:bg-cardDark/75 z-20 hidden items-center justify-center backdrop-blur-sm">
@@ -397,25 +397,25 @@
                     </div>
                 </div>
 
-                <!-- Segmented Tabs (3 clean tabs on mobile; full 7 tabs + Benchmark controls on desktop) -->
-                <div class="flex flex-col gap-2.5 md:gap-3 px-3 py-2.5 sm:px-6 sm:py-4 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/50 dark:bg-[#101829]">
-                    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 sm:gap-3">
-                        <div class="grid grid-cols-3 md:flex p-1 bg-zinc-200/60 dark:bg-black/40 rounded-xl md:overflow-x-auto scrollbar-hide ring-1 ring-zinc-900/5 dark:ring-white/5">
-                            <button id="btn-tab-performance" onclick="switchTab('performance')" class="justify-center px-3 md:px-4 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-xs md:text-sm transition-all whitespace-nowrap">Overview</button>
-                            <button id="btn-tab-portfolio" onclick="switchTab('portfolio')" class="justify-center px-3 md:px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-xs md:text-sm transition-all whitespace-nowrap"><span class="md:hidden">Portfolio</span><span class="hidden md:inline">Portfolio &amp; Overlap</span></button>
-                            <button id="btn-tab-style" onclick="switchTab('style')" class="hidden md:inline-flex px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Style Matrix</button>
-                            <button id="btn-tab-rolling" onclick="switchTab('rolling')" class="justify-center px-3 md:px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-xs md:text-sm transition-all whitespace-nowrap"><span class="md:hidden">Rolling</span><span class="hidden md:inline">Rolling Returns</span></button>
-                            <button id="btn-tab-calendar" onclick="switchTab('calendar')" class="hidden md:inline-flex px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Yearly</button>
-                            <button id="btn-tab-drawdown" onclick="switchTab('drawdown')" class="hidden md:inline-flex px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">Falls &amp; Crashes</button>
-                            <button id="btn-tab-deepdive" onclick="switchTab('deepdive')" class="hidden md:inline-flex px-4 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-all whitespace-nowrap">More Insights</button>
+                <!-- Segmented Tabs (Compact top chrome; 3 clean tabs on mobile, 7 tabs + Benchmark on desktop) -->
+                <div class="flex flex-col gap-2 px-3 py-2.5 sm:px-5 sm:py-3 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/50 dark:bg-[#0E1627]">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+                        <div class="grid grid-cols-3 md:flex p-1 bg-zinc-200/60 dark:bg-black/35 rounded-xl md:overflow-x-auto scrollbar-hide ring-1 ring-zinc-900/5 dark:ring-white/5">
+                            <button id="btn-tab-performance" onclick="switchTab('performance')" class="justify-center px-3 md:px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-xs md:text-sm transition-colors whitespace-nowrap">Overview</button>
+                            <button id="btn-tab-portfolio" onclick="switchTab('portfolio')" class="justify-center px-3 md:px-3.5 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-xs md:text-sm transition-colors whitespace-nowrap"><span class="md:hidden">Portfolio</span><span class="hidden md:inline">Portfolio &amp; Overlap</span></button>
+                            <button id="btn-tab-style" onclick="switchTab('style')" class="hidden md:inline-flex px-3.5 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors whitespace-nowrap">Style Matrix</button>
+                            <button id="btn-tab-rolling" onclick="switchTab('rolling')" class="justify-center px-3 md:px-3.5 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-xs md:text-sm transition-colors whitespace-nowrap"><span class="md:hidden">Rolling</span><span class="hidden md:inline">Rolling Returns</span></button>
+                            <button id="btn-tab-calendar" onclick="switchTab('calendar')" class="hidden md:inline-flex px-3.5 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors whitespace-nowrap">Yearly</button>
+                            <button id="btn-tab-drawdown" onclick="switchTab('drawdown')" class="hidden md:inline-flex px-3.5 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors whitespace-nowrap">Falls &amp; Crashes</button>
+                            <button id="btn-tab-deepdive" onclick="switchTab('deepdive')" class="hidden md:inline-flex px-3.5 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium text-sm transition-colors whitespace-nowrap">More Insights</button>
                         </div>
 
                         <div class="hidden md:flex flex-row items-center gap-2 shrink-0">
-                            <label class="flex items-center justify-center gap-2 cursor-pointer text-xs font-semibold bg-white dark:bg-zinc-900 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 shadow-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+                            <label class="flex items-center justify-center gap-1.5 cursor-pointer text-xs font-semibold bg-white dark:bg-zinc-900 px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 shadow-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
                                 <input type="checkbox" id="nifty-toggle" class="rounded w-3.5 h-3.5 accent-brand-600 dark:accent-brand-400 cursor-pointer">
                                 <span>Benchmark</span>
                             </label>
-                            <select id="benchmark-select" disabled aria-label="Benchmark Index Fund" class="min-w-[195px] px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 disabled:opacity-45 disabled:cursor-not-allowed"></select>
+                            <select id="benchmark-select" disabled aria-label="Benchmark Index Fund" class="min-w-[155px] px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 disabled:opacity-45 disabled:cursor-not-allowed"></select>
                         </div>
                     </div>
 
@@ -423,16 +423,16 @@
 
                     <!-- Dynamic Tab Toolbars -->
                     <div id="tools-performance" class="flex flex-col gap-2">
-                        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2">
-                            <p id="stat-date-range" class="hidden md:inline-flex text-xs font-semibold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900/70 px-3 py-1.5 rounded-lg w-fit tabular-nums">-</p>
-                            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+                            <p id="stat-date-range" class="hidden md:inline-flex text-xs font-semibold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900/80 px-2.5 py-1 rounded-lg w-fit tabular-nums">-</p>
+                            <div class="flex flex-wrap items-center justify-center md:justify-end gap-1.5">
                                 <div id="period-selectors" class="flex flex-wrap justify-center md:justify-start gap-1 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5 w-full md:w-auto"></div>
                                 <div class="hidden md:inline-flex items-center gap-1 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5">
-                                    <button id="btn-pt-manager" type="button" onclick="applyPt('MANAGER')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700">Current Manager</button>
+                                    <button id="btn-pt-manager" type="button" onclick="applyPt('MANAGER')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700">Current Manager</button>
                                     <span class="info-tooltip inline-flex items-center px-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="Starts performance from when the longest-serving current fund manager took charge (or the latest of those join dates when comparing multiple funds). Note: some funds have separate co-managers for Debt, Gold, or Overseas — check the full Managers list in the Portfolio & Overlap tab.">
                                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     </span>
-                                    <button id="btn-pt-custom" type="button" onclick="applyPt('CUSTOM')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700">Custom</button>
+                                    <button id="btn-pt-custom" type="button" onclick="applyPt('CUSTOM')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700">Custom</button>
                                 </div>
                             </div>
                         </div>
@@ -473,65 +473,66 @@
                     <div id="tools-deepdive" class="hidden"><p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">How funds behave in up vs. down markets, whether two funds move identically, and monthly return spread</p></div>
                 </div>
 
-                <!-- Tab 1: Compact Above-the-Fold Overview + Self-Contained SIP/Lumpsum Calculator -->
-                <div id="view-performance" class="flex flex-col flex-grow">
-                    <!-- Unified Compact Return + FundPulse Scorecard Strip -->
-                    <div class="px-3.5 py-3 sm:px-6 border-b border-zinc-200 dark:border-white/5 bg-zinc-50/30 dark:bg-[#0F172A]/60">
-                        <div id="stats-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
-                    </div>
+                <!-- Tab 1: Compact Above-the-Fold Overview + Side-by-Side Chart & SIP/Lumpsum Card -->
+                <div id="view-performance" class="flex flex-col flex-grow p-3 sm:p-5 gap-3.5 sm:gap-4">
+                    <!-- Unified Full-Width Return + Larger FundPulse Scorecard Strip -->
+                    <div id="stats-grid" class="grid grid-cols-1 gap-3"></div>
 
-                    <div class="flex-grow px-3 py-3 sm:px-6 sm:py-4 w-full flex flex-col">
-                        <!-- Chart Control Row: Desktop only (keeps mobile chart clean & immediate) -->
-                        <div class="hidden md:flex flex-wrap items-center justify-between gap-2 mb-2">
-                            <div id="manager-tenure-strip" class="hidden flex-1 min-w-0"></div>
-                            <div class="flex items-center gap-2 ml-auto shrink-0">
-                                <label id="mgr-markers-toggle-wrap" class="hidden inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/10 select-none hover:border-zinc-300 dark:hover:border-white/20 transition-colors">
-                                    <input type="checkbox" id="mgr-markers-toggle" onchange="toggleManagerMarkers(this.checked)" class="w-3.5 h-3.5 rounded accent-brand-600 dark:accent-brand-400 cursor-pointer">
-                                    <span>Manager Markers</span>
-                                </label>
-                                <a href="methodology.html" target="_blank" rel="noopener" class="text-[11px] font-semibold text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Score formulas ↗</a>
+                    <!-- Main Above-the-Fold Grid: Chart (left 8 cols) + Live SIP/Lumpsum Card (right 4 cols) for 1-2 funds; full-width for 3+ -->
+                    <div id="overview-main-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 items-stretch flex-grow">
+                        <!-- Chart Panel -->
+                        <div id="overview-chart-col" class="lg:col-span-8 rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50/40 dark:bg-[#0E1627]/70 p-3.5 sm:p-4 flex flex-col justify-between">
+                            <!-- Chart Control Row (Desktop only — keeps mobile chart clean & immediate) -->
+                            <div class="hidden md:flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <div id="manager-tenure-strip" class="hidden flex-1 min-w-0"></div>
+                                <div class="flex items-center gap-2 ml-auto shrink-0">
+                                    <label id="mgr-markers-toggle-wrap" class="hidden inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-zinc-600 dark:text-zinc-300 bg-white dark:bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/10 select-none hover:border-zinc-300 dark:hover:border-white/20 transition-colors">
+                                        <input type="checkbox" id="mgr-markers-toggle" onchange="toggleManagerMarkers(this.checked)" class="w-3.5 h-3.5 rounded accent-brand-600 dark:accent-brand-400 cursor-pointer">
+                                        <span>Manager Markers</span>
+                                    </label>
+                                    <a href="methodology.html" target="_blank" rel="noopener" class="text-xs font-semibold text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Score formulas ↗</a>
+                                </div>
+                            </div>
+
+                            <div class="relative w-full h-[230px] md:h-[345px]">
+                                <canvas id="equityChart"></canvas>
                             </div>
                         </div>
 
-                        <div class="relative w-full h-[220px] md:h-[360px]">
-                            <canvas id="equityChart"></canvas>
-                        </div>
-
-                        <!-- Clean Self-Contained SIP | Lumpsum Returns Calculator -->
-                        <div class="mt-8 pt-6 border-t border-zinc-200 dark:border-white/5">
-                            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 mb-4">
-                                <div class="flex flex-wrap items-center gap-3">
+                        <!-- Interactive SIP | Lumpsum Card (Side-by-side on desktop for 1-2 funds; full-width table below for 3+ funds) -->
+                        <div id="overview-calc-col" class="lg:col-span-4 rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50/40 dark:bg-[#0E1627]/70 p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+                            <div class="flex flex-col gap-3">
+                                <!-- Top Controls: SIP | Lumpsum + Amount -->
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
                                     <div class="inline-flex p-1 bg-zinc-200/70 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10">
-                                        <button id="calc-mode-sip" type="button" onclick="setCalcMode('sip')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition-all">SIP</button>
-                                        <button id="calc-mode-lumpsum" type="button" onclick="setCalcMode('lumpsum')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Lumpsum</button>
+                                        <button id="calc-mode-sip" type="button" onclick="setCalcMode('sip')" class="px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition-colors">SIP</button>
+                                        <button id="calc-mode-lumpsum" type="button" onclick="setCalcMode('lumpsum')" class="px-3 py-1 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors">Lumpsum</button>
                                     </div>
-                                    <p id="sip-meta-note" class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums"></p>
+                                    <div id="calc-sip-input-wrap" class="flex items-center gap-1.5 bg-white dark:bg-zinc-900 px-2 py-1 rounded-xl ring-1 ring-zinc-200 dark:ring-white/10">
+                                        <span class="text-zinc-400 font-semibold text-xs">₹</span>
+                                        <input type="number" id="sip-input" value="10000" min="500" step="500" aria-label="Monthly SIP Amount" class="w-20 bg-transparent border-none text-zinc-900 dark:text-white font-bold focus:outline-none text-xs sm:text-sm tabular-nums">
+                                        <span class="text-[11px] font-medium text-zinc-400">/mo</span>
+                                    </div>
+                                    <div id="calc-lumpsum-input-wrap" class="hidden items-center gap-1.5 bg-white dark:bg-zinc-900 px-2 py-1 rounded-xl ring-1 ring-zinc-200 dark:ring-white/10">
+                                        <span class="text-zinc-400 font-semibold text-xs">₹</span>
+                                        <input type="number" id="lumpsum-input" value="1000000" min="1000" step="50000" aria-label="Lumpsum Investment Amount" class="w-24 bg-transparent border-none text-zinc-900 dark:text-white font-bold focus:outline-none text-xs sm:text-sm tabular-nums">
+                                    </div>
                                 </div>
 
-                                <div class="flex flex-wrap items-center gap-2.5">
-                                    <!-- Independent Calculator Period Toggle -->
+                                <!-- Independent Calculator Period Toggle -->
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
                                     <div id="calc-period-pills" class="flex flex-wrap gap-1 bg-zinc-100/80 dark:bg-black/30 p-1 rounded-xl ring-1 ring-zinc-200/60 dark:ring-white/5"></div>
-                                    <!-- Amount Input (switches between Monthly SIP & Lumpsum) -->
-                                    <div id="calc-sip-input-wrap" class="flex items-center gap-2 bg-zinc-50 dark:bg-zinc-900/70 p-1.5 rounded-xl ring-1 ring-zinc-200 dark:ring-white/10">
-                                        <label for="sip-input" class="text-[11px] font-semibold text-zinc-500 pl-2">Monthly SIP</label>
-                                        <div class="relative">
-                                            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 font-medium text-xs">₹</span>
-                                            <input type="number" id="sip-input" value="10000" min="500" step="500" class="w-24 pl-6 pr-2 py-1 rounded-lg border-none bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white font-bold focus:ring-2 focus:ring-brand-500/50 focus:outline-none text-xs tabular-nums">
-                                        </div>
-                                    </div>
-                                    <div id="calc-lumpsum-input-wrap" class="hidden items-center gap-2 bg-zinc-50 dark:bg-zinc-900/70 p-1.5 rounded-xl ring-1 ring-zinc-200 dark:ring-white/10">
-                                        <label for="lumpsum-input" class="text-[11px] font-semibold text-zinc-500 pl-2">Investment</label>
-                                        <div class="relative">
-                                            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 font-medium text-xs">₹</span>
-                                            <input type="number" id="lumpsum-input" value="1000000" min="1000" step="50000" class="w-28 pl-6 pr-2 py-1 rounded-lg border-none bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white font-bold focus:ring-2 focus:ring-brand-500/50 focus:outline-none text-xs tabular-nums">
-                                        </div>
-                                    </div>
+                                    <p id="sip-meta-note" class="text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums"></p>
                                 </div>
                             </div>
-                            <div id="sip-mobile-cards" class="md:hidden flex flex-col gap-2.5"></div>
-                            <div class="hidden md:block overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
+
+                            <!-- Compact Spotlight Card View (1-2 funds on desktop + all funds on mobile) -->
+                            <div id="sip-spotlight-wrap" class="flex flex-col gap-3 flex-grow justify-center"></div>
+
+                            <!-- Full Multi-Fund Table (Shown automatically when comparing 3+ funds on desktop) -->
+                            <div id="sip-table-wrap" class="hidden overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10">
                                 <table class="w-full text-left text-sm whitespace-nowrap tabular-nums">
-                                    <thead id="sip-head" class="bg-zinc-50/80 dark:bg-[#101829]"></thead>
+                                    <thead id="sip-head" class="bg-zinc-50/80 dark:bg-[#0E1525]"></thead>
                                     <tbody id="sip-body"></tbody>
                                 </table>
                             </div>
@@ -1672,10 +1673,17 @@
             await addMultipleFundsByIsin(items);
         }
 
-        function renderDiscoverScoreRing(score, label, tipText) {
+        function renderDiscoverScoreRing(score, label, tipText, size = 'sm') {
             const valid = score !== null && score !== undefined && Number.isFinite(score);
             const val = valid ? Math.max(0, Math.min(100, Math.round(score))) : 0;
-            const r = 16;
+            const isLg = size === 'lg';
+            const r = isLg ? 22 : 17;
+            const vb = isLg ? 54 : 44;
+            const cx = vb / 2;
+            const sw = isLg ? 4.2 : 3.8;
+            const boxCls = isLg ? 'w-[54px] h-[54px]' : 'w-11 h-11';
+            const numCls = isLg ? 'text-[15px]' : 'text-xs';
+            const lblCls = isLg ? 'text-[11px] mt-1' : 'text-[10px] mt-0.5';
             const circ = 2 * Math.PI * r;
             const offset = circ * (1 - val / 100);
             const strokeCls = !valid
@@ -1692,15 +1700,15 @@
                 ? 'methodology.html#return-score'
                 : (label === 'Safety' ? 'methodology.html#safety-score' : (label === 'Manager' ? 'methodology.html#fm-score' : ''));
             return `
-                <div class="info-tooltip flex flex-col items-center gap-0.5 shrink-0 cursor-help" data-tooltip="${tipText}"${formulaLink ? ` data-tip-link="${formulaLink}"` : ''}>
-                    <div class="relative w-10 h-10 flex items-center justify-center">
-                        <svg class="w-10 h-10 -rotate-90" viewBox="0 0 40 40">
-                            <circle cx="20" cy="20" r="${r}" fill="none" stroke="currentColor" stroke-width="3.6" class="text-zinc-200/80 dark:text-zinc-700/70"></circle>
-                            ${valid ? `<circle cx="20" cy="20" r="${r}" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" class="${strokeCls}"></circle>` : ''}
+                <div class="info-tooltip flex flex-col items-center shrink-0 cursor-help" data-tooltip="${tipText}"${formulaLink ? ` data-tip-link="${formulaLink}"` : ''}>
+                    <div class="relative ${boxCls} flex items-center justify-center">
+                        <svg class="${boxCls} -rotate-90" viewBox="0 0 ${vb} ${vb}">
+                            <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="currentColor" stroke-width="${sw}" class="text-zinc-200/80 dark:text-zinc-700/70"></circle>
+                            ${valid ? `<circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" class="${strokeCls}"></circle>` : ''}
                         </svg>
-                        <span class="absolute text-[11px] font-extrabold tabular-nums leading-none ${txtCls}">${valid ? val : 'NA'}</span>
+                        <span class="absolute ${numCls} font-extrabold tabular-nums leading-none ${txtCls}">${valid ? val : 'NA'}</span>
                     </div>
-                    <span class="text-[9.5px] font-semibold tracking-tight text-zinc-500 dark:text-zinc-400 leading-none">${label}</span>
+                    <span class="${lblCls} font-semibold tracking-tight text-zinc-500 dark:text-zinc-400 leading-none">${label}</span>
                 </div>
             `;
         }
@@ -1963,11 +1971,11 @@
                             </div>
                             <div class="mt-3 md:mt-4 flex items-baseline justify-between gap-2 md:gap-4">
                                 <div>
-                                    <div class="text-xl md:text-2xl font-extrabold tracking-tight tabular-nums ${mainVal === null || mainVal === undefined ? 'text-zinc-400' : (mainVal >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400')}">${mainStr}</div>
-                                    <div class="text-[10px] md:text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">${mainLbl}</div>
+                                    <div class="text-xl md:text-[26px] font-extrabold tracking-tight tabular-nums leading-tight ${mainVal === null || mainVal === undefined ? 'text-zinc-400' : (mainVal >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400')}">${mainStr}</div>
+                                    <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">${mainLbl}</div>
                                 </div>
                                 <div class="hidden md:block text-right">
-                                    <div class="text-sm font-bold tabular-nums text-zinc-700 dark:text-zinc-300">${secStr}</div>
+                                    <div class="text-[15px] font-bold tabular-nums text-zinc-700 dark:text-zinc-300">${secStr}</div>
                                     <div class="text-[11px] font-medium text-zinc-400 mt-0.5">${secLbl}</div>
                                 </div>
                             </div>
@@ -2759,7 +2767,7 @@
                 nameWrap.className = 'truncate min-w-0 flex-1';
                 const btn = document.createElement('a');
                 btn.href = buildFundHref(fund.isin, fund.benchmarkIsin || currentCategoryPayload?.benchmarkIsin);
-                btn.className = 'text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100 hover:text-brand-600 dark:hover:text-brand-400 transition-colors text-left truncate max-w-full block';
+                btn.className = 'text-xs sm:text-[14.5px] font-semibold text-zinc-900 dark:text-zinc-100 hover:text-brand-600 dark:hover:text-brand-400 transition-colors text-left truncate max-w-full block';
                 btn.textContent = fund.name;
                 btn.title = `${fund.name} — Click for Deep Analyzer (Ctrl/Cmd+Click for new tab)`;
                 btn.addEventListener('click', e => handleSpaLink(e, () => openFundInAnalyzer(fund)));
@@ -4575,10 +4583,22 @@
             gid('stat-date-range').innerText = mgrRangeNote ? `${mgrRangeNote} · ${rangeStr}` : rangeStr;
 
             const statsGridEl = gid('stats-grid');
-            statsGridEl.className = series.length === 1
-                ? 'grid grid-cols-1 max-w-3xl gap-3'
-                : (series.length === 2 ? 'grid grid-cols-1 md:grid-cols-2 gap-3' : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3');
+            const isSingle = series.length === 1;
+            const isPair = series.length === 2;
+            statsGridEl.className = isSingle
+                ? 'grid grid-cols-1 gap-3'
+                : (isPair ? 'grid grid-cols-1 md:grid-cols-2 gap-3.5' : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3');
 
+            // Adjust side-by-side Overview grid: Chart (8 cols) + Live SIP/Lumpsum card (4 cols) for 1-2 funds; full-width for 3+
+            const chartCol = gid('overview-chart-col');
+            const calcCol = gid('overview-calc-col');
+            if (chartCol && calcCol) {
+                const sideBySide = series.length <= 2;
+                chartCol.className = `${sideBySide ? 'lg:col-span-8' : 'lg:col-span-12'} rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50/40 dark:bg-[#0E1627]/70 p-3.5 sm:p-4 flex flex-col justify-between`;
+                calcCol.className = `${sideBySide ? 'lg:col-span-4' : 'lg:col-span-12'} rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50/40 dark:bg-[#0E1627]/70 p-4 sm:p-5 flex flex-col justify-between gap-3.5`;
+            }
+
+            const ringSize = series.length <= 2 ? 'lg' : 'sm';
             statsGridEl.innerHTML = series.map(s => {
                 const c = getCAGR(s.pNavs[0], s.pNavs.at(-1), s.dObjs[0], s.dObjs.at(-1));
                 const cn = getCAGR(s.pNavs[0], s.pNavs.at(-1), s.dObjs[0], s.dObjs.at(-1), true);
@@ -4587,25 +4607,40 @@
                 const sc = pf?.scores || {};
                 const isReg = Boolean(pf?.isRegular || regularToDirectMap[s.isin]);
                 const hasScores = !s.isBenchmark && !isReg && (sc.return !== null && sc.return !== undefined || sc.safety !== null && sc.safety !== undefined || sc.manager !== null && sc.manager !== undefined);
+                const idxHit = !s.isBenchmark ? globalFundIndex.find(f => f.isin === s.isin) : null;
+                const terVal = pf?.expenseRatio ?? idxHit?.expenseRatio ?? null;
+                const aumVal = pf?.aumCr ?? idxHit?.aumCr ?? null;
+                const catVal = idxHit?.category || '';
 
-                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-3 rounded-2xl bg-white dark:bg-[#0E1627] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
+                const titleCls = isSingle ? 'text-base sm:text-lg' : (isPair ? 'text-sm sm:text-[15.5px]' : 'text-sm');
+                const kpiCls = isSingle ? 'text-3xl sm:text-[36px]' : (isPair ? 'text-2xl sm:text-[32px]' : 'text-2xl sm:text-[26px]');
+                const quickFactsHtml = isSingle && !s.isBenchmark && (terVal !== null || aumVal !== null || catVal)
+                    ? `<div class="hidden lg:flex items-center gap-5 px-5 border-x border-zinc-200/80 dark:border-white/10 shrink-0 tabular-nums">
+                           ${catVal ? `<div><div class="text-[11px] font-medium text-zinc-400">Category</div><div class="text-sm font-semibold text-zinc-800 dark:text-zinc-200 mt-0.5">${catVal}</div></div>` : ''}
+                           ${aumVal !== null ? `<div><div class="text-[11px] font-medium text-zinc-400">Fund Size</div><div class="text-sm font-semibold text-zinc-800 dark:text-zinc-200 mt-0.5">${formatAum(aumVal)}</div></div>` : ''}
+                           ${!isReg && terVal !== null ? `<div><div class="text-[11px] font-medium text-zinc-400">Exp. Ratio</div><div class="text-sm font-semibold text-zinc-800 dark:text-zinc-200 mt-0.5">${Number(terVal).toFixed(2)}%</div></div>` : ''}
+                       </div>`
+                    : '';
+
+                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl bg-white dark:bg-[#0E1627] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-full h-1" style="background-color:${s.color}"></div>
                     <div class="min-w-0">
-                        <div class="flex items-start sm:items-center gap-1.5 min-w-0">
-                            <span class="text-xs sm:text-xs text-zinc-700 dark:text-zinc-200 font-bold leading-snug md:truncate" title="${s.name}"><span class="md:hidden">${s.name}</span><span class="hidden md:inline">${getShortName(s.name)}</span></span>
-                            ${isReg ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">Regular</span>' : ''}
-                            ${s.isBenchmark ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-white/10 text-zinc-500 shrink-0">Benchmark</span>' : ''}
+                        <div class="flex items-start sm:items-center gap-2 min-w-0">
+                            <span class="${titleCls} text-zinc-900 dark:text-white font-bold leading-snug md:truncate" title="${s.name}"><span class="md:hidden">${s.name}</span><span class="hidden md:inline">${getShortName(s.name)}</span></span>
+                            ${isReg ? '<span class="text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">Regular</span>' : ''}
+                            ${s.isBenchmark ? '<span class="text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-white/10 text-zinc-500 dark:text-zinc-400 shrink-0">Benchmark</span>' : ''}
                         </div>
-                        <div class="flex items-baseline gap-2 mt-1">
-                            <span class="text-2xl tracking-tight font-extrabold tabular-nums leading-none ${cn >= 0 ? 'text-zinc-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}">${c}</span>
-                            <span class="text-[11px] text-zinc-400 tabular-nums">${s.dObjs[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} – ${s.dObjs.at(-1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
+                        <div class="flex items-baseline gap-2.5 mt-1.5">
+                            <span class="${kpiCls} tracking-tight font-extrabold tabular-nums leading-none ${cn >= 0 ? 'text-zinc-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}">${c}</span>
+                            <span class="text-xs text-zinc-400 tabular-nums">${s.dObjs[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} – ${s.dObjs.at(-1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
                         </div>
                     </div>
+                    ${quickFactsHtml}
                     ${hasScores ? `
-                        <div class="flex items-center justify-around sm:justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-0 border-zinc-100 dark:border-white/5 shrink-0">
-                            ${renderDiscoverScoreRing(sc.return, 'Return', 'Return Score (/100): Past returns & consistency in beating the benchmark.')}
-                            ${renderDiscoverScoreRing(sc.safety, 'Safety', 'Safety Score (/100): Smaller falls in crashes & faster recoveries.')}
-                            ${renderDiscoverScoreRing(sc.manager, 'Manager', 'Manager Score (/100): Tenure of the current fund manager.')}
+                        <div class="flex items-center justify-around sm:justify-end gap-3 sm:gap-4 pt-2.5 sm:pt-0 border-t sm:border-0 border-zinc-100 dark:border-white/5 shrink-0">
+                            ${renderDiscoverScoreRing(sc.return, 'Return', 'Return Score (/100): Past returns & consistency in beating the benchmark.', ringSize)}
+                            ${renderDiscoverScoreRing(sc.safety, 'Safety', 'Safety Score (/100): Smaller falls in crashes & faster recoveries.', ringSize)}
+                            ${renderDiscoverScoreRing(sc.manager, 'Manager', 'Manager Score (/100): Tenure of the current fund manager.', ringSize)}
                         </div>
                     ` : ''}
                 </div>`;
@@ -4724,8 +4759,8 @@
 
         function setCalcMode(mode) {
             calcMode = mode === 'lumpsum' ? 'lumpsum' : 'sip';
-            const onCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition-all';
-            const offCls = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all';
+            const onCls = 'px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition-colors';
+            const offCls = 'px-3 py-1 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors';
             gid('calc-mode-sip').className = calcMode === 'sip' ? onCls : offCls;
             gid('calc-mode-lumpsum').className = calcMode === 'lumpsum' ? onCls : offCls;
             gid('calc-sip-input-wrap').classList.toggle('hidden', calcMode !== 'sip');
@@ -4755,7 +4790,7 @@
                 pillsEl.innerHTML = CALC_PERIODS.map(p => {
                     const dis = p.id !== 'MAX' && getStart(latest, p.id) < earliest;
                     const active = calcPeriod === p.id;
-                    return `<button type="button" onclick="setCalcPeriod('${p.id}')" ${dis ? 'disabled' : ''} class="${p.id === '7Y' ? 'hidden md:inline-flex' : 'inline-flex'} px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${dis ? 'opacity-30 cursor-not-allowed text-zinc-400' : (active ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-sm font-bold' : 'text-zinc-600 dark:text-zinc-300 hover:bg-white/70 dark:hover:bg-zinc-800')}">${p.l}</button>`;
+                    return `<button type="button" onclick="setCalcPeriod('${p.id}')" ${dis ? 'disabled' : ''} class="${p.id === '7Y' ? 'hidden xl:inline-flex' : 'inline-flex'} px-2 py-1 rounded-lg text-xs font-semibold transition-colors ${dis ? 'opacity-30 cursor-not-allowed text-zinc-400' : (active ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-sm font-bold' : 'text-zinc-600 dark:text-zinc-300 hover:bg-white/70 dark:hover:bg-zinc-800')}">${p.l}</button>`;
                 }).join('');
             }
 
@@ -4769,7 +4804,7 @@
             updateCalcTableHeader();
             expData.sip = [];
             const rows = [];
-            const mobileCalcCards = [];
+            const calcItems = [];
             let totalMonths = 0;
 
             series.forEach(s => {
@@ -4790,25 +4825,7 @@
                     const f = u * s.pNavs.at(-1), w = f - inv, x = getXIRR([...cfs, { d: dates.at(-1).getTime(), a: f }]);
                     if (!s.isBenchmark) expData.sip.push({ Fund: s.name, Period: calcPeriod, Invested: Math.round(inv), 'Current Value': Math.round(f), 'SIP Returns (XIRR)': x.toFixed(2) + '%' });
                     rows.push(trRow([fundCell(s), formatC(inv), formatC(f), moneyCell(w), valCell(x.toFixed(2))]));
-                    mobileCalcCards.push(`
-                        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829] p-3.5 tabular-nums">
-                            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-200/70 dark:border-white/5">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${s.color}"></span>
-                                    <span class="text-xs font-bold text-zinc-900 dark:text-white truncate">${getShortName(s.name)}</span>
-                                </div>
-                                <div class="text-right shrink-0">
-                                    <span class="text-base font-extrabold ${x >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${x.toFixed(2)}%</span>
-                                    <span class="block text-[10px] font-semibold text-zinc-400">SIP Returns (XIRR)</span>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-3 gap-2 pt-2.5 text-center">
-                                <div><div class="text-[10px] text-zinc-400 font-semibold">Invested</div><div class="text-xs font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">${formatC(inv)}</div></div>
-                                <div><div class="text-[10px] text-zinc-400 font-semibold">Value</div><div class="text-xs font-bold text-zinc-900 dark:text-white mt-0.5">${formatC(f)}</div></div>
-                                <div><div class="text-[10px] text-zinc-400 font-semibold">Profit</div><div class="text-xs font-bold mt-0.5 ${w >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${formatC(w)}</div></div>
-                            </div>
-                        </div>
-                    `);
+                    calcItems.push({ s, inv, f, w, rate: x });
                 } else {
                     const inv = lumpsumAmount;
                     const f = inv * (s.pNavs.at(-1) / s.pNavs[0]);
@@ -4816,25 +4833,7 @@
                     const cagrVal = getCAGR(s.pNavs[0], s.pNavs.at(-1), dates[0], dates.at(-1), true);
                     if (!s.isBenchmark) expData.sip.push({ Fund: s.name, Period: calcPeriod, Invested: Math.round(inv), 'Current Value': Math.round(f), CAGR: cagrVal.toFixed(2) + '%' });
                     rows.push(trRow([fundCell(s), formatC(inv), formatC(f), moneyCell(w), valCell(cagrVal.toFixed(2))]));
-                    mobileCalcCards.push(`
-                        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829] p-3.5 tabular-nums">
-                            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-200/70 dark:border-white/5">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${s.color}"></span>
-                                    <span class="text-xs font-bold text-zinc-900 dark:text-white truncate">${getShortName(s.name)}</span>
-                                </div>
-                                <div class="text-right shrink-0">
-                                    <span class="text-base font-extrabold ${cagrVal >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${cagrVal.toFixed(2)}%</span>
-                                    <span class="block text-[10px] font-semibold text-zinc-400">CAGR</span>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-3 gap-2 pt-2.5 text-center">
-                                <div><div class="text-[10px] text-zinc-400 font-semibold">Invested</div><div class="text-xs font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">${formatC(inv)}</div></div>
-                                <div><div class="text-[10px] text-zinc-400 font-semibold">Value</div><div class="text-xs font-bold text-zinc-900 dark:text-white mt-0.5">${formatC(f)}</div></div>
-                                <div><div class="text-[10px] text-zinc-400 font-semibold">Profit</div><div class="text-xs font-bold mt-0.5 ${w >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${formatC(w)}</div></div>
-                            </div>
-                        </div>
-                    `);
+                    calcItems.push({ s, inv, f, w, rate: cagrVal });
                 }
             });
 
@@ -4843,11 +4842,96 @@
                 const d0 = series[0].dObjs[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
                 const d1 = series[0].dObjs.at(-1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
                 noteEl.textContent = calcMode === 'sip'
-                    ? `${d0} – ${d1} · ${totalMonths} monthly installments`
-                    : `${d0} – ${d1} · One-time ${formatC(lumpsumAmount)} investment`;
+                    ? `${d0} – ${d1} (${totalMonths} mo)`
+                    : `${d0} – ${d1}`;
             }
 
-            if (gid('sip-mobile-cards')) gid('sip-mobile-cards').innerHTML = mobileCalcCards.join('');
+            const spotlightEl = gid('sip-spotlight-wrap');
+            const tableWrap = gid('sip-table-wrap');
+            const useSpotlightOnDesktop = calcItems.length <= 2;
+
+            if (spotlightEl) {
+                const rateLbl = calcMode === 'sip' ? 'SIP Returns' : 'Yearly return (CAGR)';
+                const rateTip = calcMode === 'sip'
+                    ? 'Annualized SIP return (XIRR). Accounts for the exact date of each monthly SIP installment.'
+                    : 'Compounded Annual Growth Rate earned on the one-time investment over this period.';
+                const rateInfoSvg = `<span role="button" tabindex="0" class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help ml-1" data-tooltip="${rateTip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>`;
+
+                if (useSpotlightOnDesktop) {
+                    const p0 = calcItems[0];
+                    const p1 = calcItems[1] || null;
+                    const diffVal = p1 ? p1.f - p0.f : 0;
+                    const diffStr = p1 ? `${diffVal >= 0 ? '+' : '-'}${formatC(Math.abs(diffVal))}` : '';
+                    const subLabel = calcMode === 'sip'
+                        ? `${formatC(sipAmount)} monthly SIP${calcItems.length > 1 ? ` · ${getShortName(p0.s.name)}` : ''}`
+                        : `${formatC(lumpsumAmount)} lumpsum${calcItems.length > 1 ? ` · ${getShortName(p0.s.name)}` : ''}`;
+
+                    spotlightEl.className = 'flex flex-col gap-3 flex-grow justify-between tabular-nums';
+                    spotlightEl.innerHTML = `
+                        <div class="pt-1">
+                            <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 truncate">${subLabel}</div>
+                            <div class="text-3xl sm:text-[34px] font-extrabold tracking-tight text-zinc-900 dark:text-white leading-tight mt-1">${formatC(p0.f)}</div>
+                        </div>
+                        <div class="flex flex-col gap-2.5 pt-3 border-t border-zinc-200/80 dark:border-white/10 text-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-zinc-500 dark:text-zinc-400">Invested</span>
+                                <span class="font-bold text-zinc-900 dark:text-zinc-100">${formatC(p0.inv)}</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-zinc-500 dark:text-zinc-400">Net profit</span>
+                                <span class="font-bold ${p0.w >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${p0.w >= 0 ? '+' : ''}${formatC(p0.w)}</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-zinc-500 dark:text-zinc-400 inline-flex items-center">${rateLbl}${rateInfoSvg}</span>
+                                <span class="font-extrabold ${p0.rate >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${p0.rate.toFixed(2)}%</span>
+                            </div>
+                        </div>
+                        ${p1 ? `
+                            <div class="pt-3 border-t border-zinc-200/80 dark:border-white/10 flex flex-col gap-1">
+                                <div class="flex items-center justify-between gap-2 text-xs">
+                                    <span class="inline-flex items-center gap-1.5 font-semibold text-zinc-700 dark:text-zinc-200 truncate">
+                                        <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${p1.s.color}"></span>
+                                        <span class="truncate">${getShortName(p1.s.name)}</span>
+                                    </span>
+                                    <span class="font-bold text-zinc-900 dark:text-white shrink-0">${formatC(p1.f)}</span>
+                                </div>
+                                <div class="flex items-center justify-between text-[11.5px]">
+                                    <span class="text-zinc-400">${p1.rate.toFixed(2)}% ${calcMode === 'sip' ? 'XIRR' : 'CAGR'}</span>
+                                    <span class="font-bold ${diffVal >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${diffStr} vs #1</span>
+                                </div>
+                            </div>
+                        ` : ''}
+                    `;
+                } else {
+                    // 3+ funds: mobile compact cards, desktop uses full-width table below
+                    spotlightEl.className = 'md:hidden flex flex-col gap-2.5 tabular-nums';
+                    spotlightEl.innerHTML = calcItems.map(({ s, inv, f, w, rate }) => `
+                        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0E1627] p-3.5">
+                            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-200/70 dark:border-white/5">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${s.color}"></span>
+                                    <span class="text-xs font-bold text-zinc-900 dark:text-white truncate">${getShortName(s.name)}</span>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <span class="text-base font-extrabold ${rate >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${rate.toFixed(2)}%</span>
+                                    <span class="block text-[10px] font-semibold text-zinc-400">${calcMode === 'sip' ? 'SIP Returns (XIRR)' : 'CAGR'}</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 pt-2.5 text-center">
+                                <div><div class="text-[10px] text-zinc-400 font-semibold">Invested</div><div class="text-xs font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">${formatC(inv)}</div></div>
+                                <div><div class="text-[10px] text-zinc-400 font-semibold">Value</div><div class="text-xs font-bold text-zinc-900 dark:text-white mt-0.5">${formatC(f)}</div></div>
+                                <div><div class="text-[10px] text-zinc-400 font-semibold">Profit</div><div class="text-xs font-bold mt-0.5 ${w >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${formatC(w)}</div></div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            if (tableWrap) {
+                tableWrap.className = useSpotlightOnDesktop
+                    ? 'hidden'
+                    : 'hidden md:block overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10';
+            }
             gid('sip-body').innerHTML = rows.join('');
             reSort('sip-body');
         }
