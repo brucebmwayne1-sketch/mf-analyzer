@@ -4477,15 +4477,28 @@
             }
             historySeries = active;
 
-            let minT = 0, maxT = Infinity;
+            let minT = 0, maxT = Infinity, fundsMinT = 0;
             active.forEach(s => {
                 if (s.dataParsed.length) {
-                    minT = Math.max(minT, s.dataParsed[0].dateObj.getTime());
-                    maxT = Math.min(maxT, s.dataParsed[s.dataParsed.length - 1].dateObj.getTime());
+                    const firstT = s.dataParsed[0].dateObj.getTime();
+                    const lastT = s.dataParsed[s.dataParsed.length - 1].dateObj.getTime();
+                    minT = Math.max(minT, firstT);
+                    maxT = Math.min(maxT, lastT);
+                    if (!s.isBenchmark) fundsMinT = Math.max(fundsMinT, firstT);
                 }
             });
             const dateLabel = t => new Date(t).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
-            gid('history-scope-note').textContent = `Overview starts when all selected funds have begun; Rolling, Calendar, Drawdowns, and Deepdive use the shared period: ${dateLabel(minT)} – ${dateLabel(maxT)}.`;
+            const scopeNoteEl = gid('history-scope-note');
+            if (scopeNoteEl) {
+                if (showNifty && captureBench && minT > fundsMinT + 30 * 86400000) {
+                    const altHint = captureBench.label !== 'Nifty 50' ? ' Switch benchmark to Nifty 50 (2006+) or turn Benchmark off for full fund history.' : ' Turn Benchmark off for full fund history.';
+                    scopeNoteEl.textContent = `Comparing from ${dateLabel(minT)} (earliest available data for ${captureBench.label}).${altHint}`;
+                    scopeNoteEl.classList.remove('hidden');
+                } else {
+                    scopeNoteEl.textContent = '';
+                    scopeNoteEl.classList.add('hidden');
+                }
+            }
 
             if (minT >= maxT) {
                 gid('dashboard').classList.add('hidden');
@@ -4630,7 +4643,7 @@
                 await Promise.all(missingPf.map(s => loadPortfolio(s.isin)));
             }
 
-            const earliest = new Date(Math.max(...selected.map(s => s.dataParsed[0].dateObj.getTime())));
+            const earliest = new Date(Math.max(...historySeries.map(s => s.dataParsed[0].dateObj.getTime())));
             const latest = new Date(Math.min(...historySeries.map(s => s.dataParsed.at(-1).dateObj.getTime())));
 
             // Gather longest-tenured current manager for each selected fund
@@ -4700,7 +4713,7 @@
                     const m = validMgrs[0].mgr;
                     const joinLbl = m.dateObj.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
                     mgrRangeNote = joinDate < earliest
-                        ? `Current manager ${m.name} since ${joinLbl} (NAV from ${earliest.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })})`
+                        ? `Current manager ${m.name} since ${joinLbl} (${showNifty ? 'common period' : 'NAV'} from ${earliest.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })})`
                         : `Under ${m.name} since ${joinLbl}`;
                 } else {
                     mgrRangeNote = `Common tenure window since ${ts.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}`;
@@ -4933,7 +4946,7 @@
 
         function renderCalculator() {
             if (!historySeries.length) return;
-            const earliest = new Date(Math.max(...selected.map(s => s.dataParsed[0].dateObj.getTime())));
+            const earliest = new Date(Math.max(...historySeries.map(s => s.dataParsed[0].dateObj.getTime())));
             const latest = new Date(Math.min(...historySeries.map(s => s.dataParsed.at(-1).dateObj.getTime())));
             if (calcPeriod !== 'MAX' && getStart(latest, calcPeriod) < earliest) {
                 calcPeriod = 'MAX';
