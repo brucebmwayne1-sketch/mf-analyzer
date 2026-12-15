@@ -37,7 +37,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261215j">
+    <link rel="stylesheet" href="assets/styles.css?v=20261215k">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -730,54 +730,43 @@
         <!-- ========================================================= -->
         <!-- WORKSPACE 4: PORTFOLIO X-RAY & OVERLAP CHECKER            -->
         <!-- ========================================================= -->
-        <section id="workspace-xray" class="hidden flex-col gap-4 md:gap-6 flex-grow">
+        <section id="workspace-xray" class="hidden flex-col gap-3.5 md:gap-4 flex-grow">
             <!-- Portfolio Builder Card (overflow-visible so search dropdown is never clipped) -->
-            <div class="relative z-30 rounded-2xl md:rounded-3xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-3.5 sm:p-7 shadow-fintech dark:shadow-fintech-dark flex flex-col gap-3.5 md:gap-5">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-3">
+            <div class="relative z-30 rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-3.5 sm:p-5 shadow-fintech dark:shadow-fintech-dark flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2.5">
                     <div>
-                        <h2 class="text-lg sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Portfolio X-Ray</h2>
-                        <p class="hidden sm:block text-sm text-zinc-500 dark:text-zinc-400 mt-1">Pick the funds you hold to see combined overlap, hidden stock concentration, market cap mix, and fees.</p>
+                        <h2 class="text-lg sm:text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Portfolio X-Ray</h2>
+                        <p class="hidden sm:block text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Add your funds to check stock overlap, expenses, scores, and market cap mix.</p>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 shrink-0">
-                        <button onclick="loadSampleXrayPortfolio()" class="px-3 py-1.5 sm:py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-brand-500 text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition-colors">
-                            Sample Portfolio
-                        </button>
-                        <button id="xray-load-wl-btn" onclick="openWatchlistInXray()" class="hidden px-3 py-1.5 sm:py-2 rounded-xl border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/15 text-xs font-semibold text-amber-700 dark:text-amber-300 transition-colors">
-                            ★ Load Watchlist
-                        </button>
-                    </div>
+                    <button id="xray-load-wl-btn" onclick="openWatchlistInXray()" class="hidden px-3 py-1.5 rounded-xl border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/15 text-xs font-semibold text-amber-700 dark:text-amber-300 transition-colors shrink-0">
+                        ★ Load Watchlist
+                    </button>
                 </div>
 
                 <!-- Search to Add Funds -->
-                <div class="flex flex-col lg:flex-row lg:items-center gap-2.5 sm:gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
                     <div class="relative flex-1 max-w-xl" id="xray-search-container">
                         <div class="relative flex items-center bg-white dark:bg-zinc-900 rounded-xl ring-1 ring-zinc-300 dark:ring-white/15 focus-within:ring-2 focus-within:ring-brand-500/60 transition-all">
                             <svg class="absolute left-3.5 w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                            <input id="xray-search-input" type="text" autocomplete="off" placeholder="Add a fund you hold (e.g. Parag Parikh, HDFC Mid)..." class="w-full pl-10 pr-4 py-2.5 bg-transparent border-0 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none">
+                            <input id="xray-search-input" type="text" autocomplete="off" placeholder="Add a fund you hold (e.g. Parag Parikh, HDFC Mid)..." class="w-full pl-10 pr-4 py-2 bg-transparent border-0 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none">
                         </div>
                         <div id="xray-suggestions" class="hidden absolute left-0 right-0 mt-2 bg-cardLight dark:bg-zinc-900 rounded-2xl shadow-2xl ring-1 ring-zinc-300 dark:ring-white/15 z-50 overflow-hidden"></div>
                     </div>
 
-                    <div id="xray-actions-bar" class="hidden flex-wrap items-center gap-2">
-                        <button onclick="equalizeXrayWeights()" class="px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-white/25 text-xs font-semibold text-zinc-600 dark:text-zinc-300 transition-colors">
-                            Equal Split
-                        </button>
+                    <div id="xray-actions-bar" class="hidden flex-wrap items-center gap-2 shrink-0">
                         <button onclick="copyXrayShareLink()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-brand-500 text-xs font-bold text-zinc-700 dark:text-zinc-200 transition-colors">
                             <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
                             Share X-Ray
-                        </button>
-                        <button onclick="openXrayInAnalyzer()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 dark:bg-brand-400 dark:hover:bg-[#0EA5E9] text-white dark:text-[#091322] text-xs font-bold shadow-sm transition-colors">
-                            Deep Analyze →
                         </button>
                     </div>
                 </div>
 
                 <!-- Added Funds Allocation Chips -->
-                <div id="xray-funds-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+                <div id="xray-funds-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
             </div>
 
             <!-- Live X-Ray Report Container -->
-            <div id="xray-report" class="flex flex-col gap-5"></div>
+            <div id="xray-report" class="flex flex-col gap-4"></div>
         </section>
 
         <!-- Statutory SEBI & Non-Advisory Disclaimer Footer -->
@@ -1191,6 +1180,9 @@
         const XRAY_KEY = 'fundpulse-xray-v1';
         let cPt = null, cRoll = null, cDd = null;
         let portfolioPieCharts = [];
+        let xrayPieCharts = [];
+        let xrayVennState = null;
+        let xrayRenderVersion = 0;
         const expandedHoldings = new Set();
         let expData = { ov:[], sip:[], roll:[], cal:[], calDd:[], dd:[] };
         let processVersion = 0;
@@ -1359,6 +1351,9 @@
                     else if (tab === 'rolling') applyRoll();
                     else if (tab === 'drawdown') applyDd();
                 }
+                if (currentWorkspace === 'xray' && xrayItems.length) {
+                    renderXrayWorkspace();
+                }
             };
         }
 
@@ -1370,7 +1365,7 @@
 
         function updateChartThemes() {
             const dark = isDarkMode(), tc = dark ? '#8BA0C0' : '#596E88', gc = dark ? 'rgba(148,179,224,0.10)' : 'rgba(16,32,51,0.06)';
-            [cPt, cRoll, cDd, ...portfolioPieCharts].forEach(c => {
+            [cPt, cRoll, cDd, ...portfolioPieCharts, ...xrayPieCharts].forEach(c => {
                 if (!c) return;
                 if (c.config?.type === 'pie' && c.data?.datasets?.[0]) {
                     c.data.datasets[0].borderColor = dark ? '#0E1627' : '#E5ECF4';
@@ -1743,19 +1738,21 @@
             const lblCls = isLg ? 'text-xs mt-1' : 'text-[10px] mt-0.5';
             const circ = 2 * Math.PI * r;
             const offset = circ * (1 - val / 100);
+            const lblKey = (label || '').toLowerCase();
+            const isRetLabel = lblKey.startsWith('return');
             const strokeCls = !valid
                 ? 'stroke-zinc-300 dark:stroke-zinc-700'
                 : (val >= 70
-                    ? (label === 'Return' ? 'stroke-brand-500 dark:stroke-brand-400' : 'stroke-emerald-600 dark:stroke-emerald-400')
+                    ? (isRetLabel ? 'stroke-brand-500 dark:stroke-brand-400' : 'stroke-emerald-600 dark:stroke-emerald-400')
                     : (val >= 40 ? 'stroke-amber-500 dark:stroke-amber-400' : 'stroke-rose-600 dark:stroke-rose-400'));
             const txtCls = !valid
                 ? 'text-zinc-400 dark:text-zinc-500'
                 : (val >= 70
-                    ? (label === 'Return' ? 'text-brand-600 dark:text-brand-400' : 'text-emerald-600 dark:text-emerald-400')
+                    ? (isRetLabel ? 'text-brand-600 dark:text-brand-400' : 'text-emerald-600 dark:text-emerald-400')
                     : (val >= 40 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'));
-            const formulaLink = label === 'Return'
+            const formulaLink = isRetLabel
                 ? 'methodology.html#return-score'
-                : (label === 'Safety' ? 'methodology.html#safety-score' : (label === 'Manager' ? 'methodology.html#fm-score' : ''));
+                : (lblKey.startsWith('safety') ? 'methodology.html#safety-score' : (lblKey.startsWith('manager') ? 'methodology.html#fm-score' : ''));
             return `
                 <div class="info-tooltip flex flex-col items-center shrink-0 cursor-help" data-tooltip="${tipText}"${formulaLink ? ` data-tip-link="${formulaLink}"` : ''}>
                     <div class="relative ${boxCls} flex items-center justify-center">
@@ -5486,25 +5483,191 @@
             if (rerender) renderXrayWorkspace();
         }
 
-        function loadSampleXrayPortfolio() {
-            const targets = ['parag parikh flexi cap', 'hdfc mid cap', 'nippon india small cap'];
-            const picked = targets.map(t => globalFundIndex.find(f => f.name.toLowerCase().includes(t))).filter(Boolean);
-            if (!picked.length) return;
-            xrayItems = [
-                { isin: picked[0].isin, name: picked[0].name, weight: 50 },
-                ...(picked[1] ? [{ isin: picked[1].isin, name: picked[1].name, weight: 30 }] : []),
-                ...(picked[2] ? [{ isin: picked[2].isin, name: picked[2].name, weight: 20 }] : [])
-            ];
-            saveXrayToStorage();
-            syncXrayUrl(true);
-            renderXrayWorkspace();
+        function buildEquityHoldingMap(p) {
+            const m = new Map();
+            (p?.holdings || []).forEach(h => {
+                if (!h.w || (h.cat && h.cat !== 'Equity')) return;
+                const k = h.isin || h.name.toLowerCase();
+                m.set(k, (m.get(k) || 0) + h.w);
+            });
+            return m;
         }
 
-        async function openXrayInAnalyzer() {
-            if (!xrayItems.length) return;
-            selected = [];
-            switchWorkspace('analyzer', { skipHistory: true });
-            await addMultipleFundsByIsin(xrayItems.slice(0, 7).map(x => ({ isin: x.isin, name: x.name })));
+        function escAttr(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function truncSvgLabel(name, maxLen = 22) {
+            const s = getShortName(name);
+            return s.length > maxLen ? s.slice(0, maxLen - 1).trimEnd() + '…' : s;
+        }
+
+        function renderXrayVennSvg(fundsSubset) {
+            if (!fundsSubset || fundsSubset.length < 2) {
+                return '<div class="text-xs text-zinc-400 py-10 text-center">Add at least 2 funds to view the overlap Venn diagram.</div>';
+            }
+            const dark = isDarkMode();
+            const fillOp = dark ? '0.22' : '0.15';
+            const pillBg = dark ? '#0F172A' : '#FFFFFF';
+            const pillBorder = dark ? 'rgba(148,179,224,0.22)' : 'rgba(15,23,42,0.12)';
+            const labelCol = dark ? '#EEF3FA' : '#0F172A';
+            const mutedCol = dark ? '#94A3B8' : '#64748B';
+            const pillColor = pct => pct >= 35
+                ? (dark ? '#FB7185' : '#E11D48')
+                : (pct >= 20 ? (dark ? '#FBBF24' : '#D97706') : (dark ? '#34D399' : '#059669'));
+
+            if (fundsSubset.length === 2) {
+                const [f0, f1] = fundsSubset;
+                const ov = computePairOverlap(f0.p, f1.p);
+                const u0 = Math.max(0, 100 - ov.pct);
+                const u1 = Math.max(0, 100 - ov.pct);
+                const c0 = f0.color, c1 = f1.color;
+                const pCol = pillColor(ov.pct);
+                const tip01 = escAttr(`${getShortName(f0.name)} ∩ ${getShortName(f1.name)}: ${ov.pct.toFixed(1)}% overlap (${ov.commonCount} common stocks)`);
+
+                return `
+                    <svg viewBox="0 0 480 284" class="w-full max-w-[470px] mx-auto h-auto select-none" role="img" aria-label="2-fund portfolio overlap Venn diagram">
+                        <defs>
+                            <filter id="venn-shadow-2" x="-20%" y="-20%" width="140%" height="140%">
+                                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="${dark ? '#000000' : '#0F172A'}" flood-opacity="${dark ? '0.45' : '0.12'}"/>
+                            </filter>
+                        </defs>
+                        <!-- Fund titles -->
+                        <g>
+                            <circle cx="48" cy="22" r="4.5" fill="${c0}"></circle>
+                            <text x="58" y="26" fill="${labelCol}" font-size="12.5" font-weight="700">${escAttr(truncSvgLabel(f0.name, 22))}</text>
+                        </g>
+                        <g>
+                            <circle cx="432" cy="22" r="4.5" fill="${c1}"></circle>
+                            <text x="422" y="26" text-anchor="end" fill="${labelCol}" font-size="12.5" font-weight="700">${escAttr(truncSvgLabel(f1.name, 22))}</text>
+                        </g>
+                        <!-- Circles -->
+                        <circle cx="174" cy="156" r="104" fill="${c0}" fill-opacity="${fillOp}" stroke="${c0}" stroke-width="2.2"></circle>
+                        <circle cx="306" cy="156" r="104" fill="${c1}" fill-opacity="${fillOp}" stroke="${c1}" stroke-width="2.2"></circle>
+                        <!-- Unique outer lobes -->
+                        <text x="118" y="152" text-anchor="middle" fill="${labelCol}" font-size="21" font-weight="800" class="tabular-nums">${Math.round(u0)}%</text>
+                        <text x="118" y="169" text-anchor="middle" fill="${mutedCol}" font-size="11" font-weight="600">unique</text>
+                        <text x="362" y="152" text-anchor="middle" fill="${labelCol}" font-size="21" font-weight="800" class="tabular-nums">${Math.round(u1)}%</text>
+                        <text x="362" y="169" text-anchor="middle" fill="${mutedCol}" font-size="11" font-weight="600">unique</text>
+                        <!-- Center overlap pill -->
+                        <g class="info-tooltip cursor-help" data-tooltip="${tip01}" filter="url(#venn-shadow-2)">
+                            <rect x="194" y="128" width="92" height="56" rx="16" fill="${pillBg}" stroke="${pCol}" stroke-width="1.8"></rect>
+                            <text x="240" y="154" text-anchor="middle" fill="${pCol}" font-size="20" font-weight="800" class="tabular-nums">${ov.pct.toFixed(0)}%</text>
+                            <text x="240" y="172" text-anchor="middle" fill="${mutedCol}" font-size="10.5" font-weight="600">${ov.commonCount} stocks</text>
+                        </g>
+                    </svg>
+                `;
+            }
+
+            // 3-Fund Equilateral Venn Diagram
+            const [f0, f1, f2] = fundsSubset.slice(0, 3);
+            const ov01 = computePairOverlap(f0.p, f1.p);
+            const ov02 = computePairOverlap(f0.p, f2.p);
+            const ov12 = computePairOverlap(f1.p, f2.p);
+
+            const m0 = buildEquityHoldingMap(f0.p);
+            const m1 = buildEquityHoldingMap(f1.p);
+            const m2 = buildEquityHoldingMap(f2.p);
+            const allKeys = new Set([...m0.keys(), ...m1.keys(), ...m2.keys()]);
+
+            let abcPct = 0, abcCount = 0;
+            let ovAny0 = 0, ovAny1 = 0, ovAny2 = 0;
+            for (const k of allKeys) {
+                const w0 = m0.get(k) || 0, w1 = m1.get(k) || 0, w2 = m2.get(k) || 0;
+                if (w0 > 0 && w1 > 0 && w2 > 0) {
+                    abcPct += Math.min(w0, w1, w2);
+                    abcCount++;
+                }
+                if (w0 > 0) ovAny0 += Math.min(w0, Math.max(w1, w2));
+                if (w1 > 0) ovAny1 += Math.min(w1, Math.max(w0, w2));
+                if (w2 > 0) ovAny2 += Math.min(w2, Math.max(w0, w1));
+            }
+            const u0 = Math.max(0, 100 - ovAny0);
+            const u1 = Math.max(0, 100 - ovAny1);
+            const u2 = Math.max(0, 100 - ovAny2);
+
+            const c0 = f0.color, c1 = f1.color, c2 = f2.color;
+            const col01 = pillColor(ov01.pct), col02 = pillColor(ov02.pct), col12 = pillColor(ov12.pct), colAbc = pillColor(abcPct);
+
+            const tip01 = escAttr(`${getShortName(f0.name)} ∩ ${getShortName(f1.name)}: ${ov01.pct.toFixed(1)}% (${ov01.commonCount} common stocks)`);
+            const tip02 = escAttr(`${getShortName(f0.name)} ∩ ${getShortName(f2.name)}: ${ov02.pct.toFixed(1)}% (${ov02.commonCount} common stocks)`);
+            const tip12 = escAttr(`${getShortName(f1.name)} ∩ ${getShortName(f2.name)}: ${ov12.pct.toFixed(1)}% (${ov12.commonCount} common stocks)`);
+            const tipAbc = escAttr(`Common across all 3 funds: ${abcPct.toFixed(1)}% (${abcCount} stocks held by all 3)`);
+
+            return `
+                <svg viewBox="0 0 500 412" class="w-full max-w-[490px] mx-auto h-auto select-none" role="img" aria-label="3-fund portfolio overlap Venn diagram">
+                    <defs>
+                        <filter id="venn-shadow-3" x="-25%" y="-25%" width="150%" height="150%">
+                            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="${dark ? '#000000' : '#0F172A'}" flood-opacity="${dark ? '0.48' : '0.13'}"/>
+                        </filter>
+                    </defs>
+
+                    <!-- Top fund labels (A left, B right) -->
+                    <g>
+                        <circle cx="28" cy="20" r="4.5" fill="${c0}"></circle>
+                        <text x="38" y="24" fill="${labelCol}" font-size="12.5" font-weight="700">${escAttr(truncSvgLabel(f0.name, 22))}</text>
+                    </g>
+                    <g>
+                        <circle cx="472" cy="20" r="4.5" fill="${c1}"></circle>
+                        <text x="462" y="24" text-anchor="end" fill="${labelCol}" font-size="12.5" font-weight="700">${escAttr(truncSvgLabel(f1.name, 22))}</text>
+                    </g>
+
+                    <!-- Three Equilateral Circles -->
+                    <circle cx="186" cy="154" r="112" fill="${c0}" fill-opacity="${fillOp}" stroke="${c0}" stroke-width="2.2"></circle>
+                    <circle cx="314" cy="154" r="112" fill="${c1}" fill-opacity="${fillOp}" stroke="${c1}" stroke-width="2.2"></circle>
+                    <circle cx="250" cy="262" r="112" fill="${c2}" fill-opacity="${fillOp}" stroke="${c2}" stroke-width="2.2"></circle>
+
+                    <!-- Outer Unique Percentages -->
+                    <text x="132" y="136" text-anchor="middle" fill="${labelCol}" font-size="19" font-weight="800" class="tabular-nums">${Math.round(u0)}%</text>
+                    <text x="132" y="151" text-anchor="middle" fill="${mutedCol}" font-size="10.5" font-weight="600">unique</text>
+
+                    <text x="368" y="136" text-anchor="middle" fill="${labelCol}" font-size="19" font-weight="800" class="tabular-nums">${Math.round(u1)}%</text>
+                    <text x="368" y="151" text-anchor="middle" fill="${mutedCol}" font-size="10.5" font-weight="600">unique</text>
+
+                    <text x="250" y="324" text-anchor="middle" fill="${labelCol}" font-size="19" font-weight="800" class="tabular-nums">${Math.round(u2)}%</text>
+                    <text x="250" y="339" text-anchor="middle" fill="${mutedCol}" font-size="10.5" font-weight="600">unique</text>
+
+                    <!-- Pairwise Intersection Pills -->
+                    <g class="info-tooltip cursor-help" data-tooltip="${tip01}" filter="url(#venn-shadow-3)">
+                        <rect x="223" y="100" width="54" height="28" rx="14" fill="${pillBg}" stroke="${pillBorder}" stroke-width="1.2"></rect>
+                        <text x="250" y="119" text-anchor="middle" fill="${col01}" font-size="13.5" font-weight="800" class="tabular-nums">${ov01.pct.toFixed(0)}%</text>
+                    </g>
+
+                    <g class="info-tooltip cursor-help" data-tooltip="${tip02}" filter="url(#venn-shadow-3)">
+                        <rect x="153" y="218" width="54" height="28" rx="14" fill="${pillBg}" stroke="${pillBorder}" stroke-width="1.2"></rect>
+                        <text x="180" y="237" text-anchor="middle" fill="${col02}" font-size="13.5" font-weight="800" class="tabular-nums">${ov02.pct.toFixed(0)}%</text>
+                    </g>
+
+                    <g class="info-tooltip cursor-help" data-tooltip="${tip12}" filter="url(#venn-shadow-3)">
+                        <rect x="293" y="218" width="54" height="28" rx="14" fill="${pillBg}" stroke="${pillBorder}" stroke-width="1.2"></rect>
+                        <text x="320" y="237" text-anchor="middle" fill="${col12}" font-size="13.5" font-weight="800" class="tabular-nums">${ov12.pct.toFixed(0)}%</text>
+                    </g>
+
+                    <!-- Center Triple Intersection Pill -->
+                    <g class="info-tooltip cursor-help" data-tooltip="${tipAbc}" filter="url(#venn-shadow-3)">
+                        <rect x="217" y="167" width="66" height="44" rx="14" fill="${pillBg}" stroke="${colAbc}" stroke-width="1.8"></rect>
+                        <text x="250" y="188" text-anchor="middle" fill="${colAbc}" font-size="16" font-weight="800" class="tabular-nums">${abcPct.toFixed(0)}%</text>
+                        <text x="250" y="203" text-anchor="middle" fill="${mutedCol}" font-size="9.5" font-weight="700" letter-spacing="0.4">ALL 3</text>
+                    </g>
+
+                    <!-- Bottom Fund Label (C) -->
+                    <text x="250" y="400" text-anchor="middle" fill="${labelCol}" font-size="12.5" font-weight="700"><tspan fill="${c2}">● </tspan>${escAttr(truncSvgLabel(f2.name, 28))}</text>
+                </svg>
+            `;
+        }
+
+        function updateXrayVennTrio() {
+            if (!xrayVennState || xrayVennState.funds.length < 3) return;
+            const i0 = parseInt(gid('xray-venn-sel-0')?.value, 10);
+            const i1 = parseInt(gid('xray-venn-sel-1')?.value, 10);
+            const i2 = parseInt(gid('xray-venn-sel-2')?.value, 10);
+            const picks = [i0, i1, i2].filter(i => Number.isFinite(i) && xrayVennState.funds[i]);
+            if (new Set(picks).size < 3) {
+                showToast('Pick 3 different funds for the Venn diagram', true);
+                return;
+            }
+            const host = gid('xray-venn-svg-host');
+            if (host) host.innerHTML = renderXrayVennSvg(picks.map(i => xrayVennState.funds[i]));
         }
 
         async function renderXrayWorkspace() {
@@ -5516,33 +5679,29 @@
             actionsEl.classList.toggle('flex', hasFunds);
 
             if (!hasFunds) {
+                xrayPieCharts.forEach(c => { try { c.destroy(); } catch {} });
+                xrayPieCharts = [];
+                xrayVennState = null;
                 listEl.innerHTML = '';
                 gid('xray-report').innerHTML = `
-                    <div class="rounded-3xl bg-cardLight dark:bg-cardDark border border-dashed border-zinc-300 dark:border-white/15 p-10 text-center flex flex-col items-center gap-3">
-                        <div class="text-base font-bold text-zinc-900 dark:text-white">Add 2 or more funds to X-Ray your portfolio</div>
-                        <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-md">Search your funds above — or click <strong>Load Sample Portfolio</strong> to see stock overlap, hidden concentration, market cap split, and weighted fees in one view.</p>
-                        <button onclick="loadSampleXrayPortfolio()" class="mt-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 dark:bg-brand-400 dark:hover:bg-[#0EA5E9] text-white dark:text-[#091322] text-xs font-bold shadow-sm transition-colors">Try Sample 3-Fund Portfolio →</button>
+                    <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-dashed border-zinc-300 dark:border-white/15 p-8 text-center flex flex-col items-center gap-1.5">
+                        <div class="text-sm font-bold text-zinc-900 dark:text-white">Add 2 or more funds above to X-Ray your portfolio</div>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400">See total stock overlap, weighted expense ratio, FundPulse scores, and market cap mix.</p>
                     </div>
                 `;
                 return;
             }
 
-            const totalRaw = xrayItems.reduce((s, x) => s + (Number(x.weight) || 0), 0) || 1;
             listEl.innerHTML = xrayItems.map((x, idx) => {
                 const col = CHART_COLORS[idx % CHART_COLORS.length];
-                const sharePct = ((Number(x.weight) || 0) / totalRaw) * 100;
-                const meta = globalFundIndex.find(f => f.isin === x.isin);
                 return `
-                    <div class="rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+                    <div class="rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-white/10 px-3 py-2 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0 flex-1">
                             <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${col}"></span>
-                            <div class="min-w-0">
-                                <div class="text-xs font-bold text-zinc-900 dark:text-white truncate" title="${x.name}">${getShortName(x.name)}</div>
-                                <div class="text-[10px] text-zinc-400 truncate">${meta?.category || ''} · ${sharePct.toFixed(0)}% weight</div>
-                            </div>
+                            <div class="text-xs sm:text-[13px] font-bold text-zinc-900 dark:text-white truncate" title="${escAttr(x.name)}">${getShortName(x.name)}</div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <input type="number" min="0" step="5" value="${x.weight}" onchange="setXrayWeight('${x.isin}', this.value)" aria-label="Allocation for ${x.name}" class="w-16 px-2 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-white/10 text-xs font-bold text-right text-zinc-900 dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/50">
+                            <input type="number" min="0" step="5" value="${x.weight}" onchange="setXrayWeight('${x.isin}', this.value)" aria-label="Allocation for ${escAttr(x.name)}" class="w-16 px-2 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-white/10 text-xs font-bold text-right text-zinc-900 dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/50">
                             <span class="text-[11px] font-semibold text-zinc-400">%</span>
                             <button onclick="removeXrayFund('${x.isin}')" class="p-1 rounded-md text-zinc-400 hover:text-rose-500 transition-colors" title="Remove">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -5558,22 +5717,30 @@
         async function renderXrayReport() {
             const box = gid('xray-report');
             if (!xrayItems.length) return;
-            box.innerHTML = `<div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-10 text-center text-xs font-semibold text-zinc-400">Analyzing holdings across ${xrayItems.length} funds...</div>`;
+            const myVer = ++xrayRenderVersion;
+            xrayPieCharts.forEach(c => { try { c.destroy(); } catch {} });
+            xrayPieCharts = [];
+            box.innerHTML = `<div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-8 text-center text-xs font-semibold text-zinc-400">Analyzing holdings across ${xrayItems.length} funds...</div>`;
 
-            const loaded = await Promise.all(xrayItems.map(async (x, idx) => ({
-                ...x,
-                color: CHART_COLORS[idx % CHART_COLORS.length],
-                p: await loadPortfolio(x.isin)
-            })));
+            const [loaded] = await Promise.all([
+                Promise.all(xrayItems.map(async (x, idx) => ({
+                    ...x,
+                    color: CHART_COLORS[idx % CHART_COLORS.length],
+                    p: await loadPortfolio(x.isin)
+                }))),
+                ensureChart()
+            ]);
+            if (myVer !== xrayRenderVersion) return;
 
             const totalW = loaded.reduce((s, x) => s + (Number(x.weight) || 0), 0) || loaded.length;
             const norm = loaded.map(x => ({ ...x, frac: (Number(x.weight) || 0) / totalW }));
 
-            // 1. Weighted Fees, Scores, Asset Split, Market Cap Split
+            // 1. Weighted Expense Ratio, FundPulse Scores (Return, Safety, Manager), Asset & Market Cap Split
             let wFee = 0, wFeeDen = 0;
             let wRet = 0, wRetDen = 0;
             let wSaf = 0, wSafDen = 0;
-            let eq = 0, db = 0, ca = 0, othA = 0, aDen = 0;
+            let wMgr = 0, wMgrDen = 0;
+            let db = 0, ca = 0, othA = 0, aDen = 0;
             let large = 0, mid = 0, small = 0, othCap = 0, cDen = 0;
             const sectorMap = new Map();
             const stockMap = new Map();
@@ -5585,9 +5752,9 @@
                 if (p.expenseRatio !== null && p.expenseRatio !== undefined) { wFee += p.expenseRatio * f; wFeeDen += f; }
                 if (p.scores?.return !== null && p.scores?.return !== undefined) { wRet += p.scores.return * f; wRetDen += f; }
                 if (p.scores?.safety !== null && p.scores?.safety !== undefined) { wSaf += p.scores.safety * f; wSafDen += f; }
+                if (p.scores?.manager !== null && p.scores?.manager !== undefined) { wMgr += p.scores.manager * f; wMgrDen += f; }
 
                 if (p.assetAllocation) {
-                    eq += (p.assetAllocation.equity || 0) * f;
                     db += (p.assetAllocation.debt || 0) * f;
                     ca += (p.assetAllocation.cash || 0) * f;
                     othA += (p.assetAllocation.other || 0) * f;
@@ -5621,131 +5788,159 @@
             const avgFee = wFeeDen > 0 ? (wFee / wFeeDen) : null;
             const avgRet = wRetDen > 0 ? Math.round(wRet / wRetDen) : null;
             const avgSaf = wSafDen > 0 ? Math.round(wSaf / wSafDen) : null;
+            const avgMgr = wMgrDen > 0 ? Math.round(wMgr / wMgrDen) : null;
 
             const allStocks = [...stockMap.values()].sort((a, b) => b.w - a.w);
-            const repeatedStocks = allStocks.filter(s => s.funds.length >= 2);
             const top10Stocks = allStocks.slice(0, 10);
             const topSectors = [...sectorMap.entries()].map(([name, w]) => ({ name, w })).sort((a, b) => b.w - a.w).slice(0, 6);
 
-            // Pairwise overlap matrix
-            const pairPcts = [];
-            const matrix = norm.map((a, i) => norm.map((b, j) => {
-                if (i === j) return 100;
-                const ov = computePairOverlap(a.p, b.p);
-                if (j > i) pairPcts.push(ov.pct);
-                return ov.pct;
-            }));
-            const avgOverlap = pairPcts.length ? (pairPcts.reduce((s, v) => s + v, 0) / pairPcts.length) : 0;
+            // 2. Total Portfolio Overlap (weighted % of portfolio overlapping with at least one other fund; reduces identically to pair overlap for 2 funds)
+            const eqMaps = norm.map(item => buildEquityHoldingMap(item.p));
+            const allEqKeys = new Set(eqMaps.flatMap(m => [...m.keys()]));
+            let totalOverlap = 0;
+            let allCommonPct = 0, allCommonCount = 0;
+            if (norm.length >= 2) {
+                norm.forEach((item, idx) => {
+                    let fundOv = 0;
+                    for (const [k, w] of eqMaps[idx].entries()) {
+                        let maxOther = 0;
+                        for (let j = 0; j < eqMaps.length; j++) {
+                            if (j !== idx) maxOther = Math.max(maxOther, eqMaps[j].get(k) || 0);
+                        }
+                        fundOv += Math.min(w, maxOther);
+                    }
+                    totalOverlap += item.frac * fundOv;
+                });
+                for (const k of allEqKeys) {
+                    const ws = eqMaps.map(m => m.get(k) || 0);
+                    const minW = Math.min(...ws);
+                    if (minW > 0) {
+                        allCommonPct += minW;
+                        allCommonCount++;
+                    }
+                }
+            }
+            totalOverlap = Math.min(100, Math.max(0, totalOverlap));
+
             const topFund = norm.reduce((best, cur) => (cur.frac > best.frac ? cur : best), norm[0]);
             const maxFundWeightPct = topFund ? topFund.frac * 100 : 0;
             const isSingleHeavy = norm.length >= 2 && maxFundWeightPct >= 65;
 
             const ovStatus = isSingleHeavy
                 ? { label: 'Single-Fund Heavy', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-400' }
-                : (avgOverlap >= 35
+                : (totalOverlap >= 35
                     ? { label: 'High Overlap', cls: 'bg-rose-500/15 text-rose-600 dark:text-rose-400' }
-                    : (avgOverlap >= 20
-                        ? { label: 'Moderate Overlap', cls: 'bg-amber-500/15 text-amber-600 dark:text-amber-400' }
+                    : (totalOverlap >= 20
+                        ? { label: 'Moderate', cls: 'bg-amber-500/15 text-amber-600 dark:text-amber-400' }
                         : { label: 'Low Overlap', cls: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' }));
 
             // Enforce >= 60% portfolio coverage before showing weighted FundPulse scores
             const retCovPct = Math.round(wRetDen * 100);
             const safCovPct = Math.round(wSafDen * 100);
+            const mgrCovPct = Math.round(wMgrDen * 100);
             const minCovPct = Math.min(retCovPct, safCovPct);
             const showRetScore = retCovPct >= 60 && avgRet !== null;
             const showSafScore = safCovPct >= 60 && avgSaf !== null;
-            const scoreSubText = minCovPct < 60
-                ? `<span class="text-amber-600 dark:text-amber-400 font-medium">Only ${minCovPct}% of portfolio has 3Y+ score history</span>`
-                : (minCovPct < 99
-                    ? `Covers ${minCovPct}% of portfolio weight (rest <3Y)`
-                    : 'Weighted Return &amp; Safety /100');
+            const showMgrScore = mgrCovPct >= 60 && avgMgr !== null;
 
-            const fmtPct = v => `${Math.max(0, v).toFixed(1)}%`;
-            const eqP = aDen > 0 ? eq / aDen : 0;
+            // 3. Unified Market Cap & Cash Pie Slices
             const dbP = aDen > 0 ? db / aDen : 0;
-            const cashOnlyP = aDen > 0 ? ca / aDen : 0;
             const othOnlyP = aDen > 0 ? othA / aDen : 0;
             const lP = cDen > 0 ? large / cDen : 0, mP = cDen > 0 ? mid / cDen : 0, sP = cDen > 0 ? small / cDen : 0, oP = cDen > 0 ? othCap / cDen : 0;
+            const showDebtSlice = dbP >= 3;
+            const showGoldSlice = othOnlyP >= 2;
+            const debtSliceVal = showDebtSlice ? Math.min(dbP, oP) : 0;
+            const goldSliceVal = showGoldSlice ? Math.min(othOnlyP, Math.max(0, oP - debtSliceVal)) : 0;
+            const cashSliceVal = Math.max(0, oP - debtSliceVal - goldSliceVal);
+
+            const pieSlices = [
+                { label: 'Large Cap', val: lP, color: '#0D9488', dotCls: 'bg-emerald-500' },
+                { label: 'Mid Cap', val: mP, color: '#3b82f6', dotCls: 'bg-blue-500' },
+                { label: 'Small Cap', val: sP, color: '#f59e0b', dotCls: 'bg-amber-500' },
+                ...(showDebtSlice ? [{ label: 'Debt', val: debtSliceVal, color: '#6366f1', dotCls: 'bg-indigo-500' }] : []),
+                ...(showGoldSlice ? [{ label: 'Gold / Other', val: goldSliceVal, color: '#eab308', dotCls: 'bg-yellow-500' }] : []),
+                { label: 'Cash / Other', val: cashSliceVal, color: '#71717a', dotCls: 'bg-zinc-400' }
+            ].filter(sl => sl.val >= 0.05);
+
+            // Default Venn funds (all 2 or 3; if 4+, top 3 by weight with pickers)
+            const sortedIdx = norm.map((_, i) => i).sort((a, b) => norm[b].frac - norm[a].frac);
+            const initialVennIdx = norm.length <= 3 ? norm.map((_, i) => i) : sortedIdx.slice(0, 3);
+            xrayVennState = { funds: norm };
+
+            const mkInfo = tip => `<span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="${escAttr(tip)}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>`;
+
+            const overlapSub = isSingleHeavy
+                ? `${Math.round(maxFundWeightPct)}% in ${getShortName(topFund.name)}`
+                : (norm.length >= 3
+                    ? `Common to all ${norm.length} funds: ${allCommonPct.toFixed(1)}% (${allCommonCount} stocks)`
+                    : (norm.length === 2
+                        ? `${allCommonCount} common equity stocks`
+                        : 'Add 1 more fund to check overlap'));
 
             box.innerHTML = `
-                <!-- 4-Card KPI Summary Strip -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 shadow-sm">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Avg Pairwise Overlap</div>
-                        <div class="flex items-center gap-2 mt-1.5 flex-wrap">
-                            <span class="text-2xl font-extrabold tabular-nums text-zinc-900 dark:text-white">${norm.length >= 2 ? avgOverlap.toFixed(1) + '%' : '—'}</span>
-                            ${norm.length >= 2 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ovStatus.cls}">${ovStatus.label}</span>` : ''}
+                <!-- Compact 3-Card KPI Strip -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+                    <div class="lg:col-span-4 rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 shadow-sm flex flex-col justify-center">
+                        <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                            <span>Total Portfolio Overlap</span>
+                            ${mkInfo('Weighted % of your equity portfolio that overlaps with at least one other fund you hold. Lower overlap means better diversification.')}
                         </div>
-                        <div class="text-[11px] text-zinc-400 mt-1">${isSingleHeavy ? `${Math.round(maxFundWeightPct)}% concentrated in ${getShortName(topFund.name)}` : (norm.length >= 2 ? `Across ${pairPcts.length} fund ${pairPcts.length === 1 ? 'pair' : 'pairs'}` : 'Add 2+ funds to check overlap')}</div>
-                    </div>
-
-                    <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 shadow-sm">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Unique Equity Stocks</div>
-                        <div class="text-2xl font-extrabold tabular-nums text-zinc-900 dark:text-white mt-1.5">${allStocks.length}</div>
-                        <div class="text-[11px] text-zinc-400 mt-1">${repeatedStocks.length} held in 2+ funds</div>
-                    </div>
-
-                    <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 shadow-sm">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Weighted Expense Ratio</div>
-                        <div class="text-2xl font-extrabold tabular-nums text-zinc-900 dark:text-white mt-1.5">${avgFee !== null ? avgFee.toFixed(2) + '%' : 'NA'}</div>
-                        <div class="text-[11px] text-zinc-400 mt-1">Direct Plan blended cost/yr</div>
-                    </div>
-
-                    <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 shadow-sm">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Portfolio FundPulse Scores</div>
-                        <div class="flex items-baseline gap-3 mt-1.5 tabular-nums">
-                            <div><span class="text-2xl font-extrabold ${!showRetScore ? 'text-zinc-400' : (avgRet >= 70 ? 'text-emerald-600 dark:text-emerald-400' : (avgRet >= 40 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'))}">${showRetScore ? avgRet : 'NA'}</span><span class="text-[11px] text-zinc-400 ml-1">Ret</span></div>
-                            <div class="text-zinc-300 dark:text-zinc-700">·</div>
-                            <div><span class="text-2xl font-extrabold ${!showSafScore ? 'text-zinc-400' : (avgSaf >= 70 ? 'text-emerald-600 dark:text-emerald-400' : (avgSaf >= 40 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'))}">${showSafScore ? avgSaf : 'NA'}</span><span class="text-[11px] text-zinc-400 ml-1">Saf</span></div>
+                        <div class="flex items-center gap-2.5 mt-1.5 flex-wrap">
+                            <span class="text-3xl font-extrabold tabular-nums text-zinc-900 dark:text-white leading-none">${norm.length >= 2 ? totalOverlap.toFixed(1) + '%' : '—'}</span>
+                            ${norm.length >= 2 ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${ovStatus.cls}">${ovStatus.label}</span>` : ''}
                         </div>
-                        <div class="text-[11px] text-zinc-400 mt-1">${scoreSubText}</div>
+                        <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-2">${overlapSub}</div>
+                    </div>
+
+                    <div class="lg:col-span-3 rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 shadow-sm flex flex-col justify-center">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Weighted Expense Ratio</div>
+                        <div class="text-3xl font-extrabold tabular-nums text-zinc-900 dark:text-white leading-none mt-1.5">${avgFee !== null ? avgFee.toFixed(2) + '%' : 'NA'}</div>
+                        <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-2">Direct Plan blended cost/yr</div>
+                    </div>
+
+                    <div class="lg:col-span-5 rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 px-4 py-3.5 shadow-sm flex flex-col justify-center">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Portfolio FundPulse Scores</span>
+                            ${minCovPct < 60
+                                ? `<span class="text-[10px] font-semibold text-amber-600 dark:text-amber-400">Only ${minCovPct}% has 3Y+ history</span>`
+                                : (minCovPct < 99 ? `<span class="text-[10px] text-zinc-400">Covers ${minCovPct}% weight</span>` : '')}
+                        </div>
+                        <div class="flex items-center justify-around sm:justify-start sm:gap-7">
+                            ${renderDiscoverScoreRing(showRetScore ? avgRet : null, 'Return Score', 'Weighted portfolio Return Score (0–100) based on consistency and category-relative returns.', 'lg')}
+                            ${renderDiscoverScoreRing(showSafScore ? avgSaf : null, 'Safety Score', 'Weighted portfolio Safety Score (0–100) measuring downside protection and crash resilience.', 'lg')}
+                            ${renderDiscoverScoreRing(showMgrScore ? avgMgr : null, 'Manager Score', 'Weighted Fund Manager tenure & stability score (0–100) across your selected funds.', 'lg')}
+                        </div>
+                        <a href="methodology.html#return-score" target="_blank" rel="noopener" class="hidden md:inline-block mt-1.5 text-[9.5px] font-medium text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors self-start">Score formulas ↗</a>
                     </div>
                 </div>
 
-                <!-- Row 1: Combined Market Cap & Asset Mix + Top 6 Sectors -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-5 flex flex-col gap-5 shadow-sm">
-                        <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Combined Asset &amp; Market Cap Split</h3>
-
-                        <!-- Market Cap Stacked Bar -->
-                        <div>
-                            <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-2">Market Cap Exposure</div>
-                            <div class="h-3 w-full rounded-full overflow-hidden flex bg-zinc-200 dark:bg-white/10">
-                                <div class="bg-emerald-500 h-full" style="width:${lP}%" title="Large Cap ${fmtPct(lP)}"></div>
-                                <div class="bg-sky-500 h-full" style="width:${mP}%" title="Mid Cap ${fmtPct(mP)}"></div>
-                                <div class="bg-amber-500 h-full" style="width:${sP}%" title="Small Cap ${fmtPct(sP)}"></div>
-                                <div class="bg-zinc-400 dark:bg-zinc-600 h-full" style="width:${oP}%" title="Cash / Debt / Intl ${fmtPct(oP)}"></div>
-                            </div>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-xs tabular-nums">
-                                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span><span class="text-zinc-500">Large</span><strong class="text-zinc-900 dark:text-white ml-auto">${fmtPct(lP)}</strong></div>
-                                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span><span class="text-zinc-500">Mid</span><strong class="text-zinc-900 dark:text-white ml-auto">${fmtPct(mP)}</strong></div>
-                                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span><span class="text-zinc-500">Small</span><strong class="text-zinc-900 dark:text-white ml-auto">${fmtPct(sP)}</strong></div>
-                                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-zinc-400 dark:bg-zinc-600 shrink-0"></span><span class="text-zinc-500">Other</span><strong class="text-zinc-900 dark:text-white ml-auto">${fmtPct(oP)}</strong></div>
-                            </div>
+                <!-- Unified Market Cap & Cash Pie + Top Combined Sectors (1 Compact Card) -->
+                <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 sm:p-5 shadow-sm">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                        <div class="lg:col-span-6 rounded-xl bg-[#E5ECF4] dark:bg-[#0E1627]/90 border border-zinc-200/80 dark:border-white/5 p-4">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">Market Cap &amp; Cash Mix</h3>
+                            ${pieSlices.length ? `
+                                <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                                    <div class="relative w-[144px] h-[144px] shrink-0">
+                                        <canvas id="xray-mc-pie"></canvas>
+                                    </div>
+                                    <div class="flex-1 w-full flex flex-col gap-2 text-xs sm:text-[13px] tabular-nums min-w-0">
+                                        ${pieSlices.map(sl => `
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="inline-flex items-center gap-2 whitespace-nowrap text-zinc-700 dark:text-zinc-300 font-medium">
+                                                    <span class="w-2.5 h-2.5 rounded-full ${sl.dotCls} shrink-0"></span>
+                                                    ${sl.label}
+                                                </span>
+                                                <span class="font-bold text-zinc-900 dark:text-white">${sl.val.toFixed(1)}%</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : '<div class="text-xs text-zinc-400 py-6 text-center">No market cap breakdown available.</div>'}
                         </div>
 
-                        <!-- Asset Mix Stacked Bar -->
-                        <div class="pt-4 border-t border-zinc-100 dark:border-white/5">
-                            <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-2">Asset Allocation</div>
-                            <div class="h-2.5 w-full rounded-full overflow-hidden flex bg-zinc-200 dark:bg-white/10">
-                                <div class="bg-brand-500 h-full" style="width:${eqP}%"></div>
-                                <div class="bg-blue-400 h-full" style="width:${dbP}%"></div>
-                                ${othOnlyP >= 0.5 ? `<div class="bg-amber-400 h-full" style="width:${othOnlyP}%"></div>` : ''}
-                                <div class="bg-zinc-400 dark:bg-zinc-600 h-full" style="width:${othOnlyP >= 0.5 ? cashOnlyP : (cashOnlyP + othOnlyP)}%"></div>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-4 mt-2.5 text-xs tabular-nums">
-                                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-brand-500"></span><span class="text-zinc-500">Equity</span> <strong class="text-zinc-900 dark:text-white">${fmtPct(eqP)}</strong></span>
-                                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-400"></span><span class="text-zinc-500">Debt</span> <strong class="text-zinc-900 dark:text-white">${fmtPct(dbP)}</strong></span>
-                                ${othOnlyP >= 0.5 ? `<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span><span class="text-zinc-500">Gold / Commodities / Other</span> <strong class="text-zinc-900 dark:text-white">${fmtPct(othOnlyP)}</strong></span>` : ''}
-                                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-zinc-400 dark:bg-zinc-600"></span><span class="text-zinc-500">${othOnlyP >= 0.5 ? 'Cash' : 'Cash/Other'}</span> <strong class="text-zinc-900 dark:text-white">${fmtPct(othOnlyP >= 0.5 ? cashOnlyP : (cashOnlyP + othOnlyP))}</strong></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Top 6 Combined Sectors -->
-                    <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-5 flex flex-col gap-3.5 shadow-sm">
-                        <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Top Combined Sectors</h3>
-                        <div class="flex flex-col gap-3">
+                        <div class="lg:col-span-6 flex flex-col gap-2.5">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-0.5">Top Combined Sectors</h3>
                             ${topSectors.length ? topSectors.map(s => `
                                 <div>
                                     <div class="flex items-center justify-between text-xs mb-1">
@@ -5756,51 +5951,41 @@
                                         <div class="h-full rounded-full bg-brand-500" style="width:${Math.min(100, s.w * 2.5)}%"></div>
                                     </div>
                                 </div>
-                            `).join('') : '<div class="text-xs text-zinc-400 py-4">No equity sector breakdown available for these funds.</div>'}
+                            `).join('') : '<div class="text-xs text-zinc-400 py-4">No equity sector breakdown available.</div>'}
                         </div>
                     </div>
                 </div>
 
-                <!-- Row 2: Overlap Matrix + Top 10 Hidden Concentrated Stocks -->
-                <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-                    <!-- Overlap Matrix -->
-                    <div class="xl:col-span-5 rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-5 flex flex-col gap-3.5 shadow-sm">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Fund-to-Fund Overlap</h3>
-                            <span class="text-[11px] text-zinc-400">Common stock weight %</span>
-                        </div>
-                        ${norm.length >= 2 ? `
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-xs tabular-nums border-collapse">
-                                    <thead>
-                                        <tr>
-                                            <th class="p-2 text-left text-zinc-400 font-semibold"></th>
-                                            ${norm.map((f, i) => `<th class="p-2 text-center font-bold text-zinc-700 dark:text-zinc-200 max-w-[90px] truncate" title="${f.name}"><span class="inline-block w-2 h-2 rounded-full mr-1" style="background-color:${f.color}"></span>F${i + 1}</th>`).join('')}
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-zinc-100 dark:divide-white/5">
-                                        ${norm.map((rowF, i) => `
-                                            <tr>
-                                                <td class="p-2 font-semibold text-zinc-800 dark:text-zinc-200 max-w-[150px] truncate" title="${rowF.name}"><span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background-color:${rowF.color}"></span>F${i + 1} · ${getShortName(rowF.name)}</td>
-                                                ${norm.map((_, j) => {
-                                                    if (i === j) return '<td class="p-2 text-center text-zinc-400 font-semibold">—</td>';
-                                                    const p = matrix[i][j];
-                                                    const cls = p >= 35 ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 font-extrabold' : (p >= 20 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold');
-                                                    return `<td class="p-1.5 text-center"><span class="inline-block px-2 py-1 rounded-lg ${cls}">${p.toFixed(0)}%</span></td>`;
-                                                }).join('')}
-                                            </tr>
-                                        `).join('')}
-                                    </tbody>
-                                </table>
+                <!-- Large Overlap Venn Diagram + Top 10 Combined Stocks -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+                    <div class="xl:col-span-6 rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 sm:p-5 flex flex-col gap-3 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div class="flex items-center gap-1.5">
+                                <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Fund-to-Fund Overlap</h3>
+                                ${mkInfo('Pair badges show direct stock overlap between each pair of funds. The center badge shows stocks common to all 3 funds.')}
                             </div>
-                        ` : '<div class="text-xs text-zinc-400 py-6 text-center">Add at least 2 funds to compare stock overlap.</div>'}
+                            <span class="text-[11px] text-zinc-400">${norm.length >= 3 ? 'Hover badges for stock counts' : 'Common stock weight %'}</span>
+                        </div>
+                        ${norm.length >= 4 ? `
+                            <div class="grid grid-cols-3 gap-2">
+                                ${[0, 1, 2].map(slot => `
+                                    <select id="xray-venn-sel-${slot}" onchange="updateXrayVennTrio()" class="w-full px-2 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-brand-500/40">
+                                        ${norm.map((f, idx) => `<option value="${idx}" ${initialVennIdx[slot] === idx ? 'selected' : ''}>${escAttr(getShortName(f.name))}</option>`).join('')}
+                                    </select>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                        <div id="xray-venn-svg-host" class="flex-1 flex items-center justify-center rounded-xl bg-[#E5ECF4]/75 dark:bg-[#0E1627]/85 border border-zinc-200/70 dark:border-white/5 p-2.5 sm:p-3">
+                            ${renderXrayVennSvg(initialVennIdx.map(i => norm[i]))}
+                        </div>
+                        ${norm.length >= 3 ? `<div class="text-[11px] text-zinc-400 text-center">Outer % = unique to each fund · Pills = pair overlap · Center = common to all 3${norm.length > 3 ? ` (showing 3 of ${norm.length} funds)` : ''}</div>` : ''}
                     </div>
 
                     <!-- Top 10 Combined Stocks -->
-                    <div class="xl:col-span-7 rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 sm:p-5 flex flex-col gap-3.5 shadow-sm">
+                    <div class="xl:col-span-6 rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 sm:p-5 flex flex-col gap-3 shadow-sm">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Top 10 Combined Stocks</h3>
-                            <span class="text-[11px] text-zinc-400">Your true portfolio weight across all funds</span>
+                            <span class="text-[11px] text-zinc-400">Your true portfolio weight</span>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs tabular-nums">
@@ -5815,15 +6000,15 @@
                                 <tbody class="divide-y divide-zinc-100 dark:divide-white/5">
                                     ${top10Stocks.length ? top10Stocks.map(st => `
                                         <tr>
-                                            <td class="py-2.5 pr-2 sm:pr-3 font-semibold text-zinc-900 dark:text-zinc-100">
+                                            <td class="py-2 pr-2 sm:pr-3 font-semibold text-zinc-900 dark:text-zinc-100">
                                                 <div class="leading-snug">${st.name}</div>
                                                 <div class="sm:hidden text-[10px] font-normal text-zinc-400 mt-0.5">${st.sector || '—'}</div>
                                             </td>
-                                            <td class="hidden sm:table-cell py-2.5 px-2 text-zinc-500 dark:text-zinc-400 whitespace-nowrap">${st.sector || '—'}</td>
-                                            <td class="py-2.5 px-1.5 sm:px-2 text-center whitespace-nowrap">
+                                            <td class="hidden sm:table-cell py-2 px-2 text-zinc-500 dark:text-zinc-400 whitespace-nowrap">${st.sector || '—'}</td>
+                                            <td class="py-2 px-1.5 sm:px-2 text-center whitespace-nowrap">
                                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.funds.length >= 2 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-zinc-100 dark:bg-white/5 text-zinc-500'}">${st.funds.length}/${norm.length}</span>
                                             </td>
-                                            <td class="py-2.5 pl-1.5 sm:pl-2 text-right font-extrabold text-zinc-900 dark:text-white whitespace-nowrap">${st.w.toFixed(2)}%</td>
+                                            <td class="py-2 pl-1.5 sm:pl-2 text-right font-extrabold text-zinc-900 dark:text-white whitespace-nowrap">${st.w.toFixed(2)}%</td>
                                         </tr>
                                     `).join('') : '<tr><td colspan="4" class="py-6 text-center text-zinc-400">No equity stock holdings found.</td></tr>'}
                                 </tbody>
@@ -5832,6 +6017,42 @@
                     </div>
                 </div>
             `;
+
+            // Render unified Market Cap & Cash Pie Chart
+            const pieCanvas = gid('xray-mc-pie');
+            if (pieCanvas && pieSlices.length && window.Chart) {
+                const dark = isDarkMode();
+                const chart = new Chart(pieCanvas.getContext('2d'), {
+                    type: 'pie',
+                    data: {
+                        labels: pieSlices.map(s => s.label),
+                        datasets: [{
+                            data: pieSlices.map(s => s.val),
+                            backgroundColor: pieSlices.map(s => s.color),
+                            borderColor: dark ? '#0E1627' : '#E5ECF4',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        animation: false,
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: dark ? 'rgba(16,24,41,0.96)' : 'rgba(255,255,255,0.96)',
+                                titleColor: dark ? '#EEF3FA' : '#102033',
+                                bodyColor: dark ? '#A9B9D4' : '#41566E',
+                                borderColor: dark ? 'rgba(56,189,248,0.18)' : 'rgba(16,32,51,0.10)',
+                                borderWidth: 1,
+                                padding: 10,
+                                callbacks: { label: ctx => `${ctx.label}: ${ctx.parsed.toFixed(1)}%` }
+                            }
+                        }
+                    }
+                });
+                xrayPieCharts.push(chart);
+            }
         }
 
         function applyRoll(p = rollP) {
