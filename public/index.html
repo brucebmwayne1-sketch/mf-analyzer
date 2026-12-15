@@ -37,7 +37,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261215d">
+    <link rel="stylesheet" href="assets/styles.css?v=20261215e">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -4037,7 +4037,7 @@
                                         ? `${p.debt.aaaSovPct.toFixed(0)}% AAA/Sov${p.debt.creditQuality ? ` (${p.debt.creditQuality})` : ''}`
                                         : (p.debt?.creditQuality || 'NA');
                                     return `<tr class="hover:bg-zinc-50 dark:hover:bg-[#18253F]/60">
-                                        <td class="px-3.5 py-2.5 max-w-[215px]"${exitTip}>${fundCell(fund)}</td>
+                                        <td class="px-3.5 py-2.5 max-w-[250px]"${exitTip}>${fundCell(fund)}</td>
                                         <td class="px-3 py-2.5 text-right font-semibold">${p.expenseRatio !== null && p.expenseRatio !== undefined ? p.expenseRatio.toFixed(2) + '%' : 'NA'}</td>
                                         <td class="px-3 py-2.5 text-right font-semibold">${formatAum(p.aumCr)}</td>
                                         ${pureDebtMode ? `
@@ -6144,7 +6144,7 @@
                 return;
             }
             wrap.classList.add('md:flex');
-            gid('corr-head').innerHTML = `<tr><th class="px-3.5 py-2.5 bg-zinc-50/90 dark:bg-[#0E1525] text-left border-b border-zinc-200 dark:border-white/5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Fund</th>${globalData.series.map(s => `<th class="px-3.5 py-2.5 bg-zinc-50/90 dark:bg-[#0E1525] text-center truncate max-w-[140px] border-b border-zinc-200 dark:border-white/5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">${getShortName(s.name)}</th>`).join('')}</tr>`;
+            gid('corr-head').innerHTML = `<tr><th class="px-3.5 py-2.5 bg-zinc-50/90 dark:bg-[#0E1525] text-left border-b border-zinc-200 dark:border-white/5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Fund</th>${globalData.series.map(s => `<th class="px-3.5 py-2.5 bg-zinc-50/90 dark:bg-[#0E1525] text-center truncate max-w-[200px] border-b border-zinc-200 dark:border-white/5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">${getShortName(s.name)}</th>`).join('')}</tr>`;
             gid('corr-body').innerHTML = globalData.series.map((s1, i) => `<tr class="hover:bg-zinc-50 dark:hover:bg-[#18253F]/60 border-b border-zinc-100 dark:border-white/5 last:border-0"><td class="px-3.5 py-2 text-left">${fundCell(s1)}</td>${globalData.series.map((s2, j) => {
                 if (i === j) return '<td class="px-3 py-2 text-center text-zinc-400">—</td>';
                 let sx = 0, sy = 0, sxy = 0, sx2 = 0, sy2 = 0, n = dy[0].length;
