@@ -37,7 +37,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261215f">
+    <link rel="stylesheet" href="assets/styles.css?v=20261215g">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -313,13 +313,17 @@
             <!-- Active Analyzer Top Bar (Clean compact bar on desktop & mobile) -->
             <div id="analyzer-active-bar" class="hidden flex-col gap-2 md:flex-row md:items-center justify-between bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 px-3 py-2 sm:px-4 sm:py-2.5 shadow-sm">
                 <div class="flex items-center justify-between md:justify-start gap-2 md:gap-3 min-w-0 w-full md:w-auto">
-                    <button onclick="switchWorkspace('screener')" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/10 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors shrink-0">
+                    <button onclick="goBackFromAnalyzer()" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/10 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors shrink-0">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                         <span>Back</span>
                     </button>
                     <div class="h-4 w-px bg-zinc-200 dark:bg-white/10 hidden md:block"></div>
-                    <!-- Mobile Right Actions (Share + Compare) -->
+                    <!-- Mobile Right Actions (Plan Switcher + Share + Compare) -->
                     <div class="flex md:hidden items-center gap-1.5 shrink-0">
+                        <select id="analyzer-plan-select-mobile" onchange="switchAnalyzerPlan(this.value)" aria-label="Plan Type" class="hidden px-2 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none">
+                            <option value="direct">Direct</option>
+                            <option value="regular">Regular</option>
+                        </select>
                         <button onclick="copyAnalyzerShareLink()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-xs font-bold" title="Copy shareable link">
                             <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
                             <span>Share</span>
@@ -336,9 +340,10 @@
                 <div id="selected-funds-tags" class="flex flex-wrap items-center gap-1.5 md:gap-2 flex-1 min-w-0"></div>
                 <!-- Desktop Right Actions -->
                 <div class="hidden md:flex items-center gap-2 shrink-0 flex-wrap">
-                    <button id="btn-compare-regular" onclick="compareRegularPlan()" class="hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-white/25 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white text-xs font-semibold transition-colors" title="Add Regular Plan equivalent(s) to compare commission impact">
-                        <span>+ Regular Plan</span>
-                    </button>
+                    <select id="analyzer-plan-select" onchange="switchAnalyzerPlan(this.value)" aria-label="Plan Type" title="Switch all selected funds between Direct Plan and Regular Plan" class="hidden px-2.5 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-white/25 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/40 cursor-pointer transition-colors">
+                        <option value="direct">Direct Plan</option>
+                        <option value="regular">Regular Plan</option>
+                    </select>
                     <button onclick="copyAnalyzerShareLink()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-brand-500 text-zinc-700 dark:text-zinc-200 text-xs font-bold transition-colors" title="Copy shareable comparison link">
                         <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
                         <span>Share</span>
@@ -1128,8 +1133,11 @@
         let calcPeriod = '5Y'; // '1Y' | '3Y' | '5Y' | '7Y' | '10Y' | 'MAX'
         const CALC_PERIODS = [{ id: '1Y', l: '1Y' }, { id: '3Y', l: '3Y' }, { id: '5Y', l: '5Y' }, { id: '7Y', l: '7Y' }, { id: '10Y', l: '10Y' }, { id: 'MAX', l: 'MAX' }];
         let screenerPlan = 'direct'; // 'direct' | 'regular'
+        let analyzerPlan = 'direct'; // 'direct' | 'regular'
+        let previousWorkspace = 'screener';
         let regularMap = {}; // directIsin -> { isin, code, name }
         let regularToDirectMap = {}; // regIsin -> directIsin
+        const getDirectIsin = isin => regularToDirectMap[isin] || isin;
         const regularCategoryDataCache = new Map();
         let watchlistIsins = [];
         const WATCHLIST_KEY = 'fundpulse-watchlist-v1';
@@ -1153,8 +1161,8 @@
         function getShortName(n) {
             if (!n) return '';
             if (n.includes('TER')) return n.substring(0, 26);
-            const isReg = /\(Regular\)|\bRegular Plan\b/i.test(n);
-            const cleaned = n.replace(/[★⭐]\s*/g, '').replace(/\b(Direct|Regular|Plan|Option|Growth|Gr|Fund|Mutual)\b/gi, '').replace(/[-_()]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+            const isReg = /\(Reg(?:ular)?\)|\bRegular Plan\b/i.test(n);
+            const cleaned = n.replace(/[★⭐]\s*/g, '').replace(/\((?:Reg|Regular)\)/gi, '').replace(/\b(Direct|Regular|Plan|Option|Growth|Gr|Fund|Mutual)\b/gi, '').replace(/[-_()]/g, ' ').replace(/\s{2,}/g, ' ').trim();
             return isReg ? `${cleaned.substring(0, 26)} (Reg)` : cleaned.substring(0, 28);
         }
 
@@ -1372,8 +1380,13 @@
             if (selected.length) {
                 params.funds = selected.map(s => s.isin).join(',');
                 if (analyzerBenchIsin) params.bench = analyzerBenchIsin;
+                if (showNifty) params.showBench = '1';
             }
             pushRoute(params, replace);
+        }
+
+        function goBackFromAnalyzer() {
+            switchWorkspace(previousWorkspace && previousWorkspace !== 'analyzer' ? previousWorkspace : 'screener');
         }
 
         async function syncAppFromUrl() {
@@ -1385,6 +1398,7 @@
                 const cat = params.get('category');
                 const fundsParam = params.get('funds');
                 const benchParam = params.get('bench');
+                const showBenchParam = params.get('showBench');
                 const pfParam = params.get('pf');
 
                 if (view === 'discover') {
@@ -1406,6 +1420,13 @@
                 } else if (view === 'analyzer') {
                     switchWorkspace('analyzer', { skipHistory: true });
                     if (benchParam) setAnalyzerBenchmark(benchParam);
+                    const wantBench = showBenchParam === '1';
+                    if (wantBench !== showNifty) {
+                        showNifty = wantBench;
+                        const nt = gid('nifty-toggle'), bs = gid('benchmark-select');
+                        if (nt) nt.checked = showNifty;
+                        if (bs) bs.disabled = !showNifty;
+                    }
                     const targetIsins = fundsParam ? fundsParam.split(',').filter(Boolean).slice(0, 7) : [];
                     const currKey = selected.map(s => s.isin).join(',');
                     const nextKey = targetIsins.join(',');
@@ -1451,6 +1472,9 @@
         }
 
         function switchWorkspace(ws, opts = {}) {
+            if (ws === 'analyzer' && activeWorkspace && activeWorkspace !== 'analyzer') {
+                previousWorkspace = activeWorkspace;
+            }
             const wsChanged = activeWorkspace !== ws;
             activeWorkspace = ws;
             fpTrack('workspace_view', { workspace: ws });
@@ -3536,7 +3560,7 @@
             const matrixCardsHtml = available.map(({ fund, p }) => {
                 const sb = p.styleBox;
                 const color = fund.color || '#0D9488';
-                const idxEntry = globalFundIndex.find(f => f.isin === fund.isin);
+                const idxEntry = globalFundIndex.find(f => f.isin === getDirectIsin(fund.isin));
                 const catName = idxEntry?.category || '';
 
                 if (sb.type === 'debt') {
@@ -3928,7 +3952,7 @@
             const catAvgRows = [];
             const seenCatSlugs = new Set();
             available.forEach(({ fund }) => {
-                const idxEntry = globalFundIndex.find(f => f.isin === fund.isin);
+                const idxEntry = globalFundIndex.find(f => f.isin === getDirectIsin(fund.isin));
                 if (!idxEntry?.slug || seenCatSlugs.has(idxEntry.slug)) return;
                 const catMeta = manifestData?.categories?.find(c => c.slug === idxEntry.slug);
                 if (catMeta?.averages) {
@@ -4333,10 +4357,11 @@
             const modal = gid('compare-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            gid('compare-modal-sub').textContent = `Currently comparing ${selected.length} of 7 funds — click any fund to add it`;
+            const planLbl = analyzerPlan === 'regular' ? 'Regular Plan' : 'Direct Plan';
+            gid('compare-modal-sub').textContent = `Currently comparing ${selected.length} of 7 funds (${planLbl}) — click any fund to add it`;
             const inp = gid('compare-modal-input');
             inp.value = '';
-            gid('compare-modal-results').innerHTML = '<div class="p-6 text-center text-xs text-zinc-400">Type at least 2 characters to search Direct Plan funds.</div>';
+            gid('compare-modal-results').innerHTML = `<div class="p-6 text-center text-xs text-zinc-400">Type at least 2 characters to search ${planLbl} funds.</div>`;
             requestAnimationFrame(() => inp.focus());
         }
 
@@ -4348,7 +4373,11 @@
 
         async function addFundFromCompareModal(isin, name) {
             closeCompareModal();
-            await addFundByIsin(isin, name);
+            if (analyzerPlan === 'regular' && regularMap[isin]) {
+                await addFundByIsin(regularMap[isin].isin, regularMap[isin].name);
+            } else {
+                await addFundByIsin(isin, name);
+            }
         }
 
         async function addFundByIsin(isin, name, opts = {}) {
@@ -4413,31 +4442,98 @@
             const hasFunds = selected.length > 0;
             gid('analyzer-active-bar').classList.toggle('hidden', !hasFunds);
             gid('analyzer-active-bar').classList.toggle('flex', hasFunds);
-            updateCompareRegularBtn();
+            if (hasFunds) {
+                analyzerPlan = selected.some(s => Boolean(regularToDirectMap[s.isin])) ? 'regular' : 'direct';
+            } else {
+                analyzerPlan = 'direct';
+            }
+            syncAnalyzerPlanUI();
             updateAnalyzerNavBadge();
         }
 
-        function updateCompareRegularBtn() {
-            const btn = gid('btn-compare-regular');
-            if (!btn) return;
-            const addable = selected
-                .map(s => regularMap[s.isin])
-                .filter(r => r && !selected.some(s => s.isin === r.isin));
-            const show = addable.length > 0 && selected.length < 7;
-            btn.classList.toggle('hidden', !show);
-            btn.classList.toggle('inline-flex', show);
-            if (show) {
-                btn.querySelector('span').textContent = addable.length === 1 ? '+ Compare Regular' : `+ Compare Regular (${addable.length})`;
+        function syncAnalyzerPlanUI() {
+            const canSwitch = selected.some(s => Boolean(regularMap[getDirectIsin(s.isin)]));
+            const deskSel = gid('analyzer-plan-select');
+            const mobSel = gid('analyzer-plan-select-mobile');
+            const isReg = analyzerPlan === 'regular';
+            const deskCls = isReg
+                ? 'px-2.5 py-2 rounded-xl border border-amber-500/45 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500/40 cursor-pointer transition-colors'
+                : 'px-2.5 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-white/25 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/40 cursor-pointer transition-colors';
+            const mobCls = isReg
+                ? 'px-2 py-1.5 rounded-xl border border-amber-500/45 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold focus:outline-none'
+                : 'px-2 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none';
+            if (deskSel) {
+                deskSel.value = analyzerPlan;
+                deskSel.className = canSwitch ? deskCls : 'hidden';
+            }
+            if (mobSel) {
+                mobSel.value = analyzerPlan;
+                mobSel.className = canSwitch ? mobCls : 'hidden';
             }
         }
 
-        async function compareRegularPlan() {
-            const addable = selected
-                .map(s => regularMap[s.isin])
-                .filter(r => r && !selected.some(s => s.isin === r.isin))
-                .slice(0, Math.max(0, 7 - selected.length));
-            if (!addable.length) return showToast('Regular plan already added or unavailable.');
-            await addMultipleFundsByIsin(addable.map(r => ({ isin: r.isin, name: r.name })));
+        async function switchAnalyzerPlan(targetPlan) {
+            const next = targetPlan === 'regular' ? 'regular' : 'direct';
+            if (!selected.length) {
+                analyzerPlan = next;
+                syncAnalyzerPlanUI();
+                return;
+            }
+            const loadingEl = gid('chart-loading');
+            const loadingLbl = gid('chart-loading-label');
+            if (loadingLbl) loadingLbl.textContent = next === 'regular' ? 'Switching to Regular Plan' : 'Switching to Direct Plan';
+            if (loadingEl) { loadingEl.classList.remove('hidden'); loadingEl.classList.add('flex'); }
+
+            try {
+                const skipped = [];
+                const swapped = await Promise.all(selected.map(async f => {
+                    const dirIsin = getDirectIsin(f.isin);
+                    if (next === 'regular') {
+                        if (regularToDirectMap[f.isin]) return f;
+                        const reg = regularMap[dirIsin];
+                        if (!reg) { skipped.push(getShortName(f.name)); return f; }
+                        try {
+                            const dataParsed = await loadNavParsed(reg.isin);
+                            if (dataParsed.length >= 2) {
+                                return { isin: reg.isin, name: reg.name, color: f.color, dataParsed };
+                            }
+                        } catch {}
+                        skipped.push(getShortName(f.name));
+                        return f;
+                    } else {
+                        if (!regularToDirectMap[f.isin]) return f;
+                        const hit = globalFundIndex.find(x => x.isin === dirIsin);
+                        const dirName = hit?.name || f.name.replace(/\s*\(Regular\)\s*/i, '').trim();
+                        try {
+                            const dataParsed = await loadNavParsed(dirIsin);
+                            if (dataParsed.length >= 2) {
+                                return { isin: dirIsin, name: dirName, color: f.color, dataParsed };
+                            }
+                        } catch {}
+                        return f;
+                    }
+                }));
+
+                const seen = new Set();
+                selected = swapped.filter(f => {
+                    if (seen.has(f.isin)) return false;
+                    seen.add(f.isin);
+                    return true;
+                });
+                analyzerPlan = next;
+                renderTags();
+                syncAnalyzerUrl(true);
+                await processAnalyzer();
+                if (skipped.length) {
+                    showToast(`No Regular Plan found for ${skipped.join(', ')} (kept Direct).`);
+                }
+            } catch (err) {
+                showToast(err.message || 'Could not switch plan.', true);
+                syncAnalyzerPlanUI();
+            } finally {
+                if (loadingLbl) loadingLbl.textContent = 'Loading NAV History';
+                if (loadingEl) { loadingEl.classList.add('hidden'); loadingEl.classList.remove('flex'); }
+            }
         }
 
         function removeAnalyzerFund(isin) {
@@ -4769,7 +4865,7 @@
                 const isReg = Boolean(pf?.isRegular || regularToDirectMap[s.isin]);
                 const hasScores = scoredFlags[sIdx];
                 const showFormulaLink = hasScores && (isSingle || sIdx === lastScoredIdx);
-                const idxHit = !s.isBenchmark ? globalFundIndex.find(f => f.isin === s.isin) : null;
+                const idxHit = !s.isBenchmark ? globalFundIndex.find(f => f.isin === getDirectIsin(s.isin)) : null;
                 const terVal = pf?.expenseRatio ?? idxHit?.expenseRatio ?? null;
                 const aumVal = pf?.aumCr ?? idxHit?.aumCr ?? null;
                 const catVal = idxHit?.category || '';
@@ -4887,7 +4983,7 @@
                     while (j + 1 < s.dObjs.length && s.dObjs[j + 1].getTime() <= t) j++;
                     return (s.pNavs[j] / s.pNavs[0]) * 100;
                 });
-                return { label: s.name, data, borderColor: s.color, borderWidth: s.isBenchmark ? 1.75 : 2, fill: false, pointRadius: 0, order: s.isBenchmark ? 99 : i, tension: 0, spanGaps: false };
+                return { label: getShortName(s.name), data, borderColor: s.color, borderWidth: s.isBenchmark ? 1.75 : 2, fill: false, pointRadius: 0, order: s.isBenchmark ? 99 : i, tension: 0, spanGaps: false };
             });
 
             const tooltipCb = ctx => {
@@ -4899,7 +4995,7 @@
                     const cg = (Math.pow(val / 100, 1 / y) - 1) * 100;
                     str = `${cg > 0 ? '+' : ''}${cg.toFixed(2)}% CAGR`;
                 }
-                return `${getShortName(ctx.dataset.label)}: ₹${val.toFixed(2)} (${str})`;
+                return `${ctx.dataset.label}: ₹${val.toFixed(2)} (${str})`;
             };
             cPt = drawLineChart('equityChart', cPt, latestPtDataCache.labs, ds, 'Value of ₹100 Invested (Log)', tooltipCb, true, showManagerMarkers ? markersInRange : []);
             renderCalculator();
@@ -5087,7 +5183,7 @@
             try {
                 const raw = safeStorage.getItem(WATCHLIST_KEY);
                 const parsed = raw ? JSON.parse(raw) : [];
-                watchlistIsins = Array.isArray(parsed) ? [...new Set(parsed.filter(Boolean))] : [];
+                watchlistIsins = Array.isArray(parsed) ? [...new Set(parsed.filter(Boolean).map(getDirectIsin))] : [];
             } catch {
                 watchlistIsins = [];
             }
@@ -5100,7 +5196,7 @@
         }
 
         function isWatchlisted(isin) {
-            return watchlistIsins.includes(isin);
+            return watchlistIsins.includes(getDirectIsin(isin));
         }
 
         function updateWatchlistBadge() {
@@ -5115,13 +5211,14 @@
         }
 
         function toggleWatchlist(isin, name = '') {
-            const exists = watchlistIsins.includes(isin);
+            const dirIsin = getDirectIsin(isin);
+            const exists = watchlistIsins.includes(dirIsin);
             if (exists) {
-                watchlistIsins = watchlistIsins.filter(x => x !== isin);
-                showToast(`Removed ${getShortName(name || isin)} from Watchlist`);
+                watchlistIsins = watchlistIsins.filter(x => x !== dirIsin);
+                showToast(`Removed ${getShortName(name || dirIsin)} from Watchlist`);
             } else {
-                watchlistIsins.unshift(isin);
-                showToast(`Saved ${getShortName(name || isin)} to Watchlist ★`);
+                watchlistIsins.unshift(dirIsin);
+                showToast(`Saved ${getShortName(name || dirIsin)} to Watchlist ★`);
             }
             saveWatchlist();
             if (currentCategoryPayload && activeWorkspace === 'screener') renderScreenerTable();
@@ -5207,6 +5304,7 @@
             url.searchParams.set('view', 'analyzer');
             url.searchParams.set('funds', selected.map(s => s.isin).join(','));
             if (analyzerBenchIsin) url.searchParams.set('bench', analyzerBenchIsin);
+            if (showNifty) url.searchParams.set('showBench', '1');
             copyShareUrl(url.toString(), 'Comparison link');
         }
 
@@ -5705,7 +5803,7 @@
                         </div>
                     </div>
                 `);
-                ds.push({ label: s.name, data: cr, borderColor: s.color, borderWidth: s.isBenchmark ? 1.75 : 2, fill: false, pointRadius: 0, order: s.isBenchmark ? 99 : k, tension: 0 });
+                ds.push({ label: getShortName(s.name), data: cr, borderColor: s.color, borderWidth: s.isBenchmark ? 1.75 : 2, fill: false, pointRadius: 0, order: s.isBenchmark ? 99 : k, tension: 0 });
             });
 
             // Render Compact Top-Left Head-to-Head Win Rate Table (Active Funds ONLY — never Benchmark!)
@@ -5794,7 +5892,7 @@
                 idxs.map(i => globalData.labs[i.e]),
                 ds,
                 `${rollP}Y Rolling Annualized Return (%)`,
-                ctx => `${getShortName(ctx.dataset.label)}: ${ctx.parsed.y.toFixed(2)}%`,
+                ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}%`,
                 false,
                 [],
                 { beginAtZero: true, yZeroLine: true, yTickSuffix: '%' }
@@ -5956,7 +6054,7 @@
                         </div>
                     </div>
                 `);
-                ds.push({ label: s.name, data: dds, borderColor: s.color, borderWidth: s.isBenchmark ? 1.5 : 1.9, fill: s.isBenchmark ? false : 'origin', pointRadius: 0, order: s.isBenchmark ? 99 : k, tension: 0 });
+                ds.push({ label: getShortName(s.name), data: dds, borderColor: s.color, borderWidth: s.isBenchmark ? 1.5 : 1.9, fill: s.isBenchmark ? false : 'origin', pointRadius: 0, order: s.isBenchmark ? 99 : k, tension: 0 });
             });
 
             // Render Compact Top-Left Downside Protection Comparison Table (Active Funds ONLY!)
@@ -6051,7 +6149,7 @@
                 globalData.labs.slice(si, ei + 1),
                 ds,
                 'Drawdown from Peak (%)',
-                ctx => `${getShortName(ctx.dataset.label)}: ${ctx.parsed.y.toFixed(2)}%`,
+                ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}%`,
                 false,
                 [],
                 { yMax: 0, yZeroLine: true, yTickSuffix: '%' }
@@ -6348,11 +6446,11 @@
                 gid('nifty-toggle').addEventListener('change', async e => {
                     showNifty = e.target.checked;
                     gid('benchmark-select').disabled = !showNifty;
-                    if (selected.length) await processAnalyzer();
+                    if (selected.length) { syncAnalyzerUrl(true); await processAnalyzer(); }
                 });
                 gid('benchmark-select').addEventListener('change', async e => {
                     analyzerBenchIsin = e.target.value;
-                    if (showNifty && selected.length) await processAnalyzer();
+                    if (showNifty && selected.length) { syncAnalyzerUrl(true); await processAnalyzer(); }
                 });
                 gid('sip-input').addEventListener('input', e => {
                     const v = parseInt(e.target.value, 10);
@@ -6404,7 +6502,8 @@
                     const q = e.target.value.toLowerCase().replace(/&/g, 'and').trim();
                     const box = gid('compare-modal-results');
                     if (q.length < 2) {
-                        box.innerHTML = '<div class="p-6 text-center text-xs text-zinc-400">Type at least 2 characters to search Direct Plan funds.</div>';
+                        const planLbl = analyzerPlan === 'regular' ? 'Regular Plan' : 'Direct Plan';
+                        box.innerHTML = `<div class="p-6 text-center text-xs text-zinc-400">Type at least 2 characters to search ${planLbl} funds.</div>`;
                         return;
                     }
                     compareModalTimeout = setTimeout(() => {
@@ -6412,16 +6511,17 @@
                         const matches = globalFundIndex.filter(f => words.every(w => f.searchStr.includes(w))).slice(0, 40);
                         box.innerHTML = matches.length
                             ? matches.map(m => {
-                                const already = selected.some(s => s.isin === m.isin);
+                                const already = selected.some(s => getDirectIsin(s.isin) === m.isin);
+                                const dispName = (analyzerPlan === 'regular' && regularMap[m.isin]) ? `${m.name} (Regular)` : m.name;
                                 return `<button ${already ? 'disabled' : `onclick="addFundFromCompareModal('${m.isin}','${m.name.replace(/'/g, "\\'")}')"`} class="w-full text-left px-5 py-3 flex items-center justify-between gap-3 transition-colors ${already ? 'opacity-45 cursor-not-allowed bg-zinc-50 dark:bg-zinc-900/40' : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/70 cursor-pointer'}">
                                     <div class="min-w-0">
-                                        <div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">${m.name}</div>
-                                        <div class="text-[11px] text-zinc-400 mt-0.5">${m.category}${m.expenseRatio !== null ? ` · Exp. ${m.expenseRatio}%` : ''}</div>
+                                        <div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">${dispName}</div>
+                                        <div class="text-[11px] text-zinc-400 mt-0.5">${m.category}${analyzerPlan !== 'regular' && m.expenseRatio !== null ? ` · Exp. ${m.expenseRatio}%` : ''}</div>
                                     </div>
                                     <span class="text-xs font-bold shrink-0 ${already ? 'text-zinc-400' : 'text-brand-600 dark:text-brand-400'}">${already ? 'Added' : '+ Add'}</span>
                                 </button>`;
                             }).join('')
-                            : '<div class="p-6 text-center text-sm text-zinc-500">No Direct Plan Growth funds matched.</div>';
+                            : '<div class="p-6 text-center text-sm text-zinc-500">No matching funds found.</div>';
                     }, 100);
                 });
 
