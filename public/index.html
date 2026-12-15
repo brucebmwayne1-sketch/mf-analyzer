@@ -37,7 +37,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261215i">
+    <link rel="stylesheet" href="assets/styles.css?v=20261215j">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -4043,7 +4043,7 @@
             const mkThTip = (label, tip, align = 'right') => {
                 const j = align === 'left' ? 'justify-start' : 'justify-end';
                 const a = align === 'left' ? 'text-left' : 'text-right';
-                return `<th class="px-3 py-2.5 ${a}"><div class="inline-flex items-center ${j} gap-1"><span>${label}</span><span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help normal-case tracking-normal font-normal" data-tooltip="${tip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span></div></th>`;
+                return `<th class="px-3.5 py-2.5 ${a}"><div class="inline-flex items-center ${j} gap-1"><span>${label}</span><span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help normal-case tracking-normal font-normal" data-tooltip="${tip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span></div></th>`;
             };
 
             let html = '';
@@ -4088,8 +4088,21 @@
                         </div>
                         <div class="pt-2 border-t border-zinc-100 dark:border-white/5 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
                             <span class="font-bold text-zinc-400 text-[10px] uppercase tracking-wider block mb-0.5">Fund Manager(s)</span>
-                            ${mgrObj.shortHtml}
+                            ${mgrObj.inlineHtml}
                         </div>
+                    </div>
+                `;
+            }).join('');
+
+            const managersRowsHtml = available.map(({ fund, p }) => {
+                const mgrObj = formatManagersDisplay(p);
+                return `
+                    <div class="py-2 flex items-baseline gap-4 text-[13px] leading-relaxed">
+                        <div class="w-[215px] shrink-0 flex items-center gap-2.5 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${fund.color || '#0D9488'}"></span>
+                            <span class="font-semibold text-zinc-900 dark:text-zinc-100 truncate" title="${fund.name}">${getShortName(fund.name)}</span>
+                        </div>
+                        <div class="flex-1 min-w-0 text-zinc-700 dark:text-zinc-200" title="${mgrObj.fullTitle.replace(/"/g, '&quot;')}">${mgrObj.inlineHtml}</div>
                     </div>
                 `;
             }).join('');
@@ -4099,10 +4112,10 @@
                     <h3 class="font-bold text-base sm:text-lg tracking-tight text-zinc-900 dark:text-white mb-2.5 sm:mb-3">Fund Basics</h3>
                     <div class="md:hidden flex flex-col gap-3">${mobileBasicsCardsHtml}</div>
                     <div class="hidden md:block w-fit max-w-full overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10 bg-cardLight dark:bg-[#121B2E]">
-                        <table class="w-auto text-left text-[13px] whitespace-nowrap tabular-nums">
-                            <thead class="bg-[#E5ECF4]/90 dark:bg-[#0E1525] text-[10.5px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-white/5">
+                        <table class="w-auto text-left text-[13.5px] whitespace-nowrap tabular-nums">
+                            <thead class="bg-[#E5ECF4]/90 dark:bg-[#0E1525] text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-white/5">
                                 <tr>
-                                    <th class="px-3.5 py-2.5">Fund</th>
+                                    <th class="px-4 py-2.5">Fund</th>
                                     ${mkThTip('Expense', 'Yearly Expense Ratio charged by the fund house (already deducted from returns). Lower means you keep more of your gains.')}
                                     ${mkThTip('AUM', 'Total money managed by this fund (Assets Under Management in ₹ Crores).')}
                                     ${pureDebtMode ? `
@@ -4120,63 +4133,72 @@
                                         ${hasDebtMetrics ? mkThTip('YTM', 'Yield to Maturity on the debt portion of the portfolio.') : ''}
                                     `}
                                     ${mkThTip('Rating', 'Independent Morningstar Star Rating (1 to 5 stars). More stars reflect stronger historical risk-adjusted performance in its category.')}
-                                    ${mkThTip('Managers', 'Active fund managers running this scheme. The years in brackets show how long each manager has run this fund.', 'left')}
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-zinc-100 dark:divide-white/5">
                                 ${available.map(({ fund, p }) => {
-                                    const mgrObj = formatManagersDisplay(p);
                                     const exitTip = p.exitLoad ? ` title="${p.exitLoad.replace(/"/g, '&quot;')}"` : '';
                                     const credStr = p.debt?.aaaSovPct !== null && p.debt?.aaaSovPct !== undefined
                                         ? `${p.debt.aaaSovPct.toFixed(0)}% AAA/Sov${p.debt.creditQuality ? ` (${p.debt.creditQuality})` : ''}`
                                         : (p.debt?.creditQuality || 'NA');
                                     return `<tr class="hover:bg-zinc-50 dark:hover:bg-[#18253F]/60">
-                                        <td class="px-3.5 py-2.5 max-w-[250px]"${exitTip}>${fundCell(fund)}</td>
-                                        <td class="px-3 py-2.5 text-right font-semibold">${p.expenseRatio !== null && p.expenseRatio !== undefined ? p.expenseRatio.toFixed(2) + '%' : 'NA'}</td>
-                                        <td class="px-3 py-2.5 text-right font-semibold">${formatAum(p.aumCr)}</td>
+                                        <td class="px-4 py-2.5 max-w-[260px]"${exitTip}>${fundCell(fund)}</td>
+                                        <td class="px-3.5 py-2.5 text-right font-semibold">${p.expenseRatio !== null && p.expenseRatio !== undefined ? p.expenseRatio.toFixed(2) + '%' : 'NA'}</td>
+                                        <td class="px-3.5 py-2.5 text-right font-semibold">${formatAum(p.aumCr)}</td>
                                         ${pureDebtMode ? `
-                                            <td class="px-3 py-2.5 text-right font-semibold text-emerald-600 dark:text-emerald-400">${p.debt?.ytm !== null && p.debt?.ytm !== undefined ? p.debt.ytm.toFixed(2) + '%' : 'NA'}</td>
-                                            <td class="px-3 py-2.5 text-right">${p.debt?.modDuration !== null && p.debt?.modDuration !== undefined ? p.debt.modDuration.toFixed(2) + 'y' : 'NA'}</td>
-                                            <td class="px-3 py-2.5 text-right font-medium">${credStr}</td>
-                                            <td class="px-3 py-2.5 text-right">${p.holdings?.length ?? p.concentration?.count ?? 'NA'}</td>
+                                            <td class="px-3.5 py-2.5 text-right font-semibold text-emerald-600 dark:text-emerald-400">${p.debt?.ytm !== null && p.debt?.ytm !== undefined ? p.debt.ytm.toFixed(2) + '%' : 'NA'}</td>
+                                            <td class="px-3.5 py-2.5 text-right">${p.debt?.modDuration !== null && p.debt?.modDuration !== undefined ? p.debt.modDuration.toFixed(2) + 'y' : 'NA'}</td>
+                                            <td class="px-3.5 py-2.5 text-right font-medium">${credStr}</td>
+                                            <td class="px-3.5 py-2.5 text-right">${p.holdings?.length ?? p.concentration?.count ?? 'NA'}</td>
                                         ` : `
-                                            <td class="px-3 py-2.5 text-right">${p.fundamentals?.pe ?? 'NA'}</td>
-                                            <td class="px-3 py-2.5 text-right">${p.fundamentals?.pb ?? 'NA'}</td>
-                                            <td class="px-3 py-2.5 text-right">${p.fundamentals?.roe !== null && p.fundamentals?.roe !== undefined ? p.fundamentals.roe.toFixed(1) + '%' : 'NA'}</td>
-                                            <td class="px-3 py-2.5 text-right">${p.fundamentals?.divYield !== null && p.fundamentals?.divYield !== undefined ? p.fundamentals.divYield.toFixed(2) + '%' : 'NA'}</td>
-                                            <td class="px-3 py-2.5 text-right" title="${p.hedgedArbitrageCount ? `True equity stocks (excludes ${p.hedgedArbitrageCount} hedged arbitrage positions)` : ''}">${p.equityHoldingsCount ?? p.concentration?.count ?? p.holdings?.length ?? 'NA'}</td>
-                                            <td class="px-3 py-2.5 text-right">${p.turnover !== null && p.turnover !== undefined ? p.turnover.toFixed(0) + '%' : 'NA'}</td>
-                                            ${hasDebtMetrics ? `<td class="px-3 py-2.5 text-right">${p.debt?.ytm !== null && p.debt?.ytm !== undefined ? p.debt.ytm.toFixed(2) + '%' : 'NA'}</td>` : ''}
+                                            <td class="px-3.5 py-2.5 text-right">${p.fundamentals?.pe ?? 'NA'}</td>
+                                            <td class="px-3.5 py-2.5 text-right">${p.fundamentals?.pb ?? 'NA'}</td>
+                                            <td class="px-3.5 py-2.5 text-right">${p.fundamentals?.roe !== null && p.fundamentals?.roe !== undefined ? p.fundamentals.roe.toFixed(1) + '%' : 'NA'}</td>
+                                            <td class="px-3.5 py-2.5 text-right">${p.fundamentals?.divYield !== null && p.fundamentals?.divYield !== undefined ? p.fundamentals.divYield.toFixed(2) + '%' : 'NA'}</td>
+                                            <td class="px-3.5 py-2.5 text-right" title="${p.hedgedArbitrageCount ? `True equity stocks (excludes ${p.hedgedArbitrageCount} hedged arbitrage positions)` : ''}">${p.equityHoldingsCount ?? p.concentration?.count ?? p.holdings?.length ?? 'NA'}</td>
+                                            <td class="px-3.5 py-2.5 text-right">${p.turnover !== null && p.turnover !== undefined ? p.turnover.toFixed(0) + '%' : 'NA'}</td>
+                                            ${hasDebtMetrics ? `<td class="px-3.5 py-2.5 text-right">${p.debt?.ytm !== null && p.debt?.ytm !== undefined ? p.debt.ytm.toFixed(2) + '%' : 'NA'}</td>` : ''}
                                         `}
-                                        <td class="px-3 py-2.5 text-right"><div class="flex justify-end">${renderStarsHtml(p.morningStarRating)}</div></td>
-                                        <td class="px-3.5 py-2.5 text-xs text-zinc-700 dark:text-zinc-200 max-w-[220px] whitespace-normal leading-snug" title="${mgrObj.fullTitle.replace(/"/g, '&quot;')}">${mgrObj.shortHtml}</td>
+                                        <td class="px-3.5 py-2.5 text-right"><div class="flex justify-end">${renderStarsHtml(p.morningStarRating)}</div></td>
                                     </tr>`;
                                 }).join('')}
                                 ${catAvgRows.map(({ label, avg }) => `
                                     <tr class="bg-zinc-50/80 dark:bg-white/[0.03] text-zinc-500 dark:text-zinc-400 border-t border-zinc-200 dark:border-white/10 text-xs">
-                                        <td class="px-3.5 py-2 font-bold text-[11px] uppercase tracking-wider text-zinc-600 dark:text-zinc-300">${label.replace(/^Category Average /i, 'Cat. Avg ')}</td>
-                                        <td class="px-3 py-2 text-right font-semibold">${avg.expenseRatio !== null && avg.expenseRatio !== undefined ? avg.expenseRatio.toFixed(2) + '%' : 'NA'}</td>
-                                        <td class="px-3 py-2 text-right font-semibold">${formatAum(avg.aumCr)}</td>
+                                        <td class="px-4 py-2 font-bold text-[11px] uppercase tracking-wider text-zinc-600 dark:text-zinc-300">${label.replace(/^Category Average /i, 'Cat. Avg ')}</td>
+                                        <td class="px-3.5 py-2 text-right font-semibold">${avg.expenseRatio !== null && avg.expenseRatio !== undefined ? avg.expenseRatio.toFixed(2) + '%' : 'NA'}</td>
+                                        <td class="px-3.5 py-2 text-right font-semibold">${formatAum(avg.aumCr)}</td>
                                         ${pureDebtMode ? `
-                                            <td class="px-3 py-2 text-right font-semibold">${avg.ytm !== null && avg.ytm !== undefined ? avg.ytm.toFixed(2) + '%' : 'NA'}</td>
-                                            <td class="px-3 py-2 text-right">${avg.modDuration !== null && avg.modDuration !== undefined ? avg.modDuration.toFixed(2) + 'y' : 'NA'}</td>
-                                            <td class="px-3 py-2 text-right">${avg.aaaSovPct !== null && avg.aaaSovPct !== undefined ? avg.aaaSovPct.toFixed(0) + '% AAA/Sov' : 'NA'}</td>
-                                            <td class="px-3 py-2 text-right">${avg.holdingsCount ?? 'NA'}</td>
+                                            <td class="px-3.5 py-2 text-right font-semibold">${avg.ytm !== null && avg.ytm !== undefined ? avg.ytm.toFixed(2) + '%' : 'NA'}</td>
+                                            <td class="px-3.5 py-2 text-right">${avg.modDuration !== null && avg.modDuration !== undefined ? avg.modDuration.toFixed(2) + 'y' : 'NA'}</td>
+                                            <td class="px-3.5 py-2 text-right">${avg.aaaSovPct !== null && avg.aaaSovPct !== undefined ? avg.aaaSovPct.toFixed(0) + '% AAA/Sov' : 'NA'}</td>
+                                            <td class="px-3.5 py-2 text-right">${avg.holdingsCount ?? 'NA'}</td>
                                         ` : `
-                                            <td class="px-3 py-2 text-right">${avg.pe ?? 'NA'}</td>
-                                            <td class="px-3 py-2 text-right">${avg.pb ?? 'NA'}</td>
-                                            <td class="px-3 py-2 text-right">${avg.roe !== null && avg.roe !== undefined ? avg.roe.toFixed(1) + '%' : 'NA'}</td>
-                                            <td class="px-3 py-2 text-right">${avg.divYield !== null && avg.divYield !== undefined ? avg.divYield.toFixed(2) + '%' : 'NA'}</td>
-                                            <td class="px-3 py-2 text-right">${avg.holdingsCount ?? 'NA'}</td>
-                                            <td class="px-3 py-2 text-right">${avg.turnover !== null && avg.turnover !== undefined ? avg.turnover.toFixed(0) + '%' : 'NA'}</td>
-                                            ${hasDebtMetrics ? `<td class="px-3 py-2 text-right">${avg.ytm !== null && avg.ytm !== undefined ? avg.ytm.toFixed(2) + '%' : 'NA'}</td>` : ''}
+                                            <td class="px-3.5 py-2 text-right">${avg.pe ?? 'NA'}</td>
+                                            <td class="px-3.5 py-2 text-right">${avg.pb ?? 'NA'}</td>
+                                            <td class="px-3.5 py-2 text-right">${avg.roe !== null && avg.roe !== undefined ? avg.roe.toFixed(1) + '%' : 'NA'}</td>
+                                            <td class="px-3.5 py-2 text-right">${avg.divYield !== null && avg.divYield !== undefined ? avg.divYield.toFixed(2) + '%' : 'NA'}</td>
+                                            <td class="px-3.5 py-2 text-right">${avg.holdingsCount ?? 'NA'}</td>
+                                            <td class="px-3.5 py-2 text-right">${avg.turnover !== null && avg.turnover !== undefined ? avg.turnover.toFixed(0) + '%' : 'NA'}</td>
+                                            ${hasDebtMetrics ? `<td class="px-3.5 py-2 text-right">${avg.ytm !== null && avg.ytm !== undefined ? avg.ytm.toFixed(2) + '%' : 'NA'}</td>` : ''}
                                         `}
-                                        <td class="px-3 py-2 text-right">—</td>
-                                        <td class="px-3.5 py-2">—</td>
+                                        <td class="px-3.5 py-2 text-right">—</td>
                                     </tr>
                                 `).join('')}
                             </tbody>
                         </table>
+                    </div>
+
+                    <!-- Separate Compact Horizontal Fund Managers Strip (Desktop — keeps Fund Basics rows slim & uniform) -->
+                    <div class="hidden md:block mt-3 rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 px-4 py-2.5">
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Fund Managers</span>
+                            <span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="Active fund managers running each scheme. The duration in brackets shows how long each manager has managed this fund.">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            </span>
+                        </div>
+                        <div class="divide-y divide-zinc-200/70 dark:divide-white/5">
+                            ${managersRowsHtml}
+                        </div>
                     </div>
                 </div>
             `;
