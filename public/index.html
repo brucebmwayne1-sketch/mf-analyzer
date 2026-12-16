@@ -37,11 +37,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261215k">
+    <link rel="stylesheet" href="assets/styles.css?v=20261215l">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
         .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        .info-tooltip { cursor: pointer; }
 
         .sort-indicator { display: inline-block; width: 14px; text-align: center; transition: opacity 0.15s; opacity: 0; }
         th:hover .sort-indicator, th[data-sort="asc"] .sort-indicator, th[data-sort="desc"] .sort-indicator { opacity: 1; }
@@ -135,10 +136,6 @@
                     <button id="export-csv-btn" onclick="exportScreenerCsv()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-white/10 hover:bg-zinc-200 dark:hover:bg-white/15 text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition-colors" title="Export CSV">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                         <span>CSV</span>
-                    </button>
-                    <button id="export-xlsx-btn" onclick="exportToExcel()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-white/10 hover:bg-zinc-200 dark:hover:bg-white/15 text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition-colors" title="Export Excel">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        <span>Excel</span>
                     </button>
                 </div>
                 <button id="theme-toggle" aria-label="Toggle Light/Dark Theme" class="p-1.5 sm:p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-600 dark:text-zinc-400 transition-colors"></button>
@@ -454,18 +451,18 @@
 
                     <!-- Dynamic Tab Toolbars -->
                     <div id="tools-performance" class="flex flex-col gap-2">
-                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
-                            <p id="stat-date-range" class="hidden md:inline-flex text-[13px] font-semibold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900/80 px-3 py-1.5 rounded-lg w-fit tabular-nums">-</p>
-                            <div class="flex flex-wrap items-center justify-center md:justify-end gap-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 w-full md:w-auto">
                                 <div id="period-selectors" class="flex flex-wrap justify-center md:justify-start gap-1.5 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5 w-full md:w-auto"></div>
                                 <div class="hidden md:inline-flex items-center gap-1.5 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5">
                                     <button id="btn-pt-manager" type="button" onclick="applyPt('MANAGER')" class="px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700">Current Manager</button>
-                                    <span class="info-tooltip inline-flex items-center px-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="Starts performance from when the longest-serving current fund manager took charge (or the latest of those join dates when comparing multiple funds). Note: some funds have separate co-managers for Debt, Gold, or Overseas — check the full Managers list in the Portfolio & Overlap tab.">
+                                    <span role="button" tabindex="0" class="info-tooltip inline-flex items-center px-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200" data-tooltip="Starts performance from when the longest-serving current fund manager took charge (or the latest join date when comparing multiple funds). Note: some funds have separate co-managers for Debt, Gold, or Overseas — check Managers in Portfolio &amp; Overlap.">
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     </span>
                                     <button id="btn-pt-custom" type="button" onclick="applyPt('CUSTOM')" class="px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ring-1 ring-inset bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 ring-zinc-200 dark:ring-white/10 hover:bg-zinc-50 dark:hover:bg-zinc-700">Custom</button>
                                 </div>
                             </div>
+                            <p id="stat-date-range" class="hidden text-xs font-semibold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900/80 px-3 py-1.5 rounded-lg w-fit tabular-nums"></p>
                         </div>
                         <!-- Custom Date Range Bar (shown only when Custom is active) -->
                         <div id="custom-date-bar" class="hidden flex-wrap items-center gap-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-white/10 rounded-xl px-3.5 py-2 w-fit">
@@ -476,21 +473,11 @@
                         </div>
                     </div>
 
-                    <div id="tools-portfolio" class="hidden"><p class="hidden md:block text-xs font-medium text-zinc-500 dark:text-zinc-400">Expense ratio, AUM, fund manager tenure, stock holdings, market cap split, sectors, and stock overlap</p></div>
-
-                    <div id="tools-style" class="hidden flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Mechanical 3&times;3 Size &amp; Valuation Style Box, Temperament, Quality, Trading Style, and Conviction compared against category peers</p>
-                        <a href="methodology.html#style-matrix" target="_blank" rel="noopener" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline whitespace-nowrap inline-flex items-center gap-1">How Style Matrix works <span aria-hidden="true">↗</span></a>
-                    </div>
-
-                    <div id="tools-rolling" class="hidden flex-col sm:flex-row sm:items-center justify-between gap-2.5 md:gap-3">
-                        <p class="hidden md:block text-xs font-medium text-zinc-500 dark:text-zinc-400">Rolling returns across every 1Y, 3Y, 5Y, 7Y, or 10Y period — see average, best, worst, and how often each fund beat the index</p>
+                    <div id="tools-rolling" class="hidden items-center justify-center md:justify-start">
                         <div id="rolling-period-selectors" class="flex flex-wrap justify-center md:justify-start gap-1.5 bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5"></div>
                     </div>
 
-                    <div id="tools-calendar" class="hidden"><p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Year-by-year returns and the biggest peak-to-fall drop within each calendar year</p></div>
-
-                    <div id="tools-drawdown" class="hidden flex-col gap-3 w-full">
+                    <div id="tools-drawdown" class="hidden flex-col gap-2.5 w-full">
                         <div class="flex items-center gap-3 flex-wrap">
                             <span class="text-xs font-semibold text-zinc-400 w-24 shrink-0">Timeframe</span>
                             <div id="drawdown-horizon-selectors" class="flex gap-1.5 flex-wrap bg-zinc-100/60 dark:bg-black/25 p-1 rounded-xl ring-1 ring-zinc-200/50 dark:ring-white/5"></div>
@@ -946,7 +933,7 @@
     </nav>
 
     <!-- Global Tooltip & Toast Container -->
-    <div id="global-tooltip" role="tooltip" class="fixed z-[100] p-3 bg-zinc-900 dark:bg-[#1B2A46] text-white dark:text-zinc-50 text-xs rounded-xl shadow-2xl font-medium pointer-events-none opacity-0 transition-opacity duration-150 border border-white/10 dark:border-brand-400/25 leading-relaxed" style="left:-9999px;top:-9999px;max-width:min(280px, calc(100vw - 24px));"></div>
+    <div id="global-tooltip" role="tooltip" class="fixed z-[100] p-3 bg-zinc-900 dark:bg-[#1B2A46] text-white dark:text-zinc-50 text-xs rounded-xl shadow-2xl font-medium pointer-events-none opacity-0 border border-white/10 dark:border-brand-400/25 leading-relaxed" style="left:-9999px;top:-9999px;max-width:min(280px, calc(100vw - 24px));"></div>
     <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 flex flex-col gap-2.5"></div>
 
     <script>
@@ -1230,30 +1217,20 @@
             const tt = gid('global-tooltip');
             if (!tt) return;
             let activeTrigger = null;
-            let hideTimer = null;
             let pinnedTrigger = null;
 
-            const isActionHost = el => !!(el.closest('button[onclick], a[href]'));
-            const clearHide = () => { if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; } };
+            const isHoverTip = el => el?.dataset?.tipHover === '1';
 
             const hideNow = () => {
-                clearHide();
                 activeTrigger = null;
                 pinnedTrigger = null;
                 tt.classList.add('opacity-0', 'pointer-events-none');
                 tt.classList.remove('pointer-events-auto');
-                tt.style.left = '-999px';
-                tt.style.top = '-999px';
-            };
-
-            const scheduleHide = () => {
-                if (pinnedTrigger) return;
-                clearHide();
-                hideTimer = setTimeout(hideNow, 220);
+                tt.style.left = '-9999px';
+                tt.style.top = '-9999px';
             };
 
             const renderAndPosition = (t) => {
-                clearHide();
                 activeTrigger = t;
                 const txt = t.dataset.tooltip || '';
                 const link = t.dataset.tipLink || '';
@@ -1283,32 +1260,28 @@
                 tt.classList.remove('opacity-0');
             };
 
+            // Hover ONLY for explicit non-(i) hint pills (e.g. Venn overlap badges & quick filter buttons), with 0ms instant dismiss
             document.addEventListener('mouseover', e => {
-                if (e.target.closest('#global-tooltip')) { clearHide(); return; }
-                const t = e.target.closest('.info-tooltip');
-                if (!t) return;
-                if (pinnedTrigger && pinnedTrigger !== t) pinnedTrigger = null;
+                const t = e.target.closest('.info-tooltip[data-tip-hover="1"]');
+                if (!t || pinnedTrigger) return;
                 renderAndPosition(t);
             });
 
             document.addEventListener('mouseout', e => {
-                if (!activeTrigger) return;
+                if (!activeTrigger || pinnedTrigger || !isHoverTip(activeTrigger)) return;
                 const to = e.relatedTarget;
-                if (to && (to.closest?.('#global-tooltip') || to.closest?.('.info-tooltip') === activeTrigger)) return;
-                scheduleHide();
+                if (to && to.closest?.('.info-tooltip[data-tip-hover="1"]') === activeTrigger) return;
+                hideNow();
             });
 
-            tt.addEventListener('mouseenter', clearHide);
-            tt.addEventListener('mouseleave', scheduleHide);
-
-            // Standalone (i) icons never navigate or trigger parent sort/label clicks (capture phase stops bubbling before th/label handlers)
+            // Click-to-open popovers for all (i) info icons — instant 0ms open/close, zero accidental popups while moving cursor
             document.addEventListener('click', e => {
                 if (e.target.closest('#global-tooltip')) {
                     if (e.target.closest('a[href]')) setTimeout(hideNow, 50);
                     return;
                 }
                 const t = e.target.closest('.info-tooltip');
-                if (t && !isActionHost(t)) {
+                if (t && !isHoverTip(t)) {
                     e.preventDefault();
                     e.stopPropagation();
                     if (pinnedTrigger === t) {
@@ -1323,7 +1296,12 @@
             }, true);
 
             document.addEventListener('keydown', e => {
-                if (e.key === 'Escape' && activeTrigger) hideNow();
+                if (e.key === 'Escape' && activeTrigger) { hideNow(); return; }
+                if ((e.key === 'Enter' || e.key === ' ') && e.target?.classList?.contains('info-tooltip') && !isHoverTip(e.target)) {
+                    e.preventDefault();
+                    if (pinnedTrigger === e.target) hideNow();
+                    else { pinnedTrigger = e.target; renderAndPosition(e.target); }
+                }
             });
             window.addEventListener('scroll', () => { if (activeTrigger) hideNow(); }, true);
         }
@@ -1551,10 +1529,6 @@
             gid('export-csv-btn').classList.toggle('hidden', !showCsv);
             gid('export-csv-btn').classList.toggle('inline-flex', showCsv);
 
-            const showXlsx = isAnalyzer && selected.length > 0;
-            gid('export-xlsx-btn').classList.toggle('hidden', !showXlsx);
-            gid('export-xlsx-btn').classList.toggle('inline-flex', showXlsx);
-
             if (!opts.skipHistory) {
                 if (isScreener) {
                     pushRoute(currentCategoryPayload ? { category: currentCategoryPayload.slug } : {});
@@ -1725,7 +1699,20 @@
             await addMultipleFundsByIsin(items);
         }
 
-        function renderDiscoverScoreRing(score, label, tipText, size = 'sm') {
+        const SCORES_SUMMARY_TIP = '<strong>FundPulse Scores (0–100)</strong><div class="mt-1.5 space-y-1"><div><strong>Return:</strong> Consistency beating peers &amp; index.</div><div><strong>Safety:</strong> Smaller falls &amp; faster crash recovery.</div><div><strong>Manager:</strong> Tenure &amp; stability of the current team.</div></div>';
+
+        function renderScoreFormulaFooter(showFormulaLink = true, extraCls = 'mt-1.5') {
+            return `
+                <div class="inline-flex items-center gap-1 ${extraCls} leading-none">
+                    <span role="button" tabindex="0" class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200" data-tooltip="${SCORES_SUMMARY_TIP.replace(/"/g, '&quot;')}" data-tip-link="methodology.html" aria-label="Explain Return, Safety, and Manager scores">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </span>
+                    ${showFormulaLink ? '<a href="methodology.html" target="_blank" rel="noopener" class="hidden md:inline-block text-[10px] font-medium tracking-tight text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Score formulas ↗</a>' : ''}
+                </div>
+            `;
+        }
+
+        function renderDiscoverScoreRing(score, label, tipText, size = 'sm', withTooltip = false) {
             const valid = score !== null && score !== undefined && Number.isFinite(score);
             const val = valid ? Math.max(0, Math.min(100, Math.round(score))) : 0;
             const isLg = size === 'lg';
@@ -1753,8 +1740,11 @@
             const formulaLink = isRetLabel
                 ? 'methodology.html#return-score'
                 : (lblKey.startsWith('safety') ? 'methodology.html#safety-score' : (lblKey.startsWith('manager') ? 'methodology.html#fm-score' : ''));
+            const tipAttrs = withTooltip && tipText
+                ? ` class="info-tooltip flex flex-col items-center shrink-0" data-tooltip="${tipText}"${formulaLink ? ` data-tip-link="${formulaLink}"` : ''}`
+                : ' class="flex flex-col items-center shrink-0"';
             return `
-                <div class="info-tooltip flex flex-col items-center shrink-0 cursor-help" data-tooltip="${tipText}"${formulaLink ? ` data-tip-link="${formulaLink}"` : ''}>
+                <div${tipAttrs}>
                     <div class="relative ${boxCls} flex items-center justify-center">
                         <svg class="${boxCls} -rotate-90" viewBox="0 0 ${vb} ${vb}">
                             <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="currentColor" stroke-width="${sw}" class="text-zinc-200/80 dark:text-zinc-700/70"></circle>
@@ -2139,7 +2129,7 @@
             const hasAny = getActiveFilterCount() > 0;
             wrap.innerHTML = presets.map(p => {
                 const on = activeQuickPresets.has(p.id);
-                return `<button type="button" onclick="toggleQuickPreset('${p.id}')" class="info-tooltip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border ${on ? 'bg-brand-600 dark:bg-brand-400 border-brand-600 dark:border-brand-400 text-white dark:text-[#091322] shadow-sm' : 'bg-emerald-50/60 dark:bg-emerald-950/25 border-emerald-300/60 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/45'}" data-tooltip="${p.tip}">${on ? '<span class="text-[10px] leading-none">✓</span>' : ''}${p.label}</button>`;
+                return `<button type="button" onclick="toggleQuickPreset('${p.id}')" class="info-tooltip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border ${on ? 'bg-brand-600 dark:bg-brand-400 border-brand-600 dark:border-brand-400 text-white dark:text-[#091322] shadow-sm' : 'bg-emerald-50/60 dark:bg-emerald-950/25 border-emerald-300/60 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/45'}" data-tip-hover="1" data-tooltip="${p.tip}">${on ? '<span class="text-[10px] leading-none">✓</span>' : ''}${p.label}</button>`;
             }).join('') + (hasAny ? `<button type="button" onclick="resetScreenerFilters()" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors">Clear filters ×</button>` : '');
         }
 
@@ -3116,10 +3106,6 @@
                 mBadge.classList.toggle('hidden', selected.length === 0);
                 mBadge.classList.toggle('flex', selected.length > 0);
             }
-            if (activeWorkspace === 'analyzer') {
-                gid('export-xlsx-btn').classList.toggle('hidden', selected.length === 0);
-                gid('export-xlsx-btn').classList.toggle('inline-flex', selected.length > 0);
-            }
         }
 
         function sortAnalyzerTable(th, tbodyId, idx) {
@@ -3576,27 +3562,32 @@
             return 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700';
         }
 
-        function renderStyleGridHtml(sb, accentColor) {
+        function renderStyleGridHtml(sb, accentColor, large = false) {
             const isDebt = sb?.type === 'debt';
             const rows = isDebt ? ['High Safety', 'Moderate Credit', 'Credit Tilt'] : ['Large', 'Mid', 'Small'];
             const cols = isDebt ? ['Short', 'Medium', 'Long'] : ['Value', 'Blend', 'Growth'];
             const activeRow = isDebt ? sb?.creditTier : sb?.size;
             const activeCol = isDebt ? sb?.durationTier : sb?.style;
             const shortRow = r => r === 'High Safety' ? 'AAA/Sov' : (r === 'Moderate Credit' ? 'Mod. Cr.' : (r === 'Credit Tilt' ? 'Cr. Tilt' : r));
+            const wrapW = large ? 'w-[248px] sm:w-[272px]' : 'w-[205px]';
+            const colGrid = large ? 'grid-cols-[50px_1fr_1fr_1fr] gap-1.5' : 'grid-cols-[44px_1fr_1fr_1fr] gap-1';
+            const cellH = large ? 'h-12 sm:h-[54px] rounded-xl' : 'h-9 sm:h-10 rounded-lg';
+            const lblSz = large ? 'text-[11px]' : 'text-[10px]';
+            const dotSz = large ? 'w-3.5 h-3.5' : 'w-2.5 h-2.5';
 
             return `
-                <div class="w-[205px] shrink-0">
-                    <div class="grid grid-cols-[44px_1fr_1fr_1fr] gap-1 items-center mb-1">
+                <div class="${wrapW} shrink-0">
+                    <div class="grid ${colGrid} items-center mb-1.5">
                         <div></div>
-                        ${cols.map(c => `<div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 text-center">${c}</div>`).join('')}
+                        ${cols.map(c => `<div class="${lblSz} font-bold uppercase tracking-wider text-zinc-400 text-center">${c}</div>`).join('')}
                     </div>
                     ${rows.map(r => `
-                        <div class="grid grid-cols-[44px_1fr_1fr_1fr] gap-1 items-center mb-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 text-right pr-1.5 leading-tight">${shortRow(r)}</div>
+                        <div class="grid ${colGrid} items-center mb-1.5">
+                            <div class="${lblSz} font-bold uppercase tracking-wider text-zinc-400 text-right pr-1.5 leading-tight">${shortRow(r)}</div>
                             ${cols.map(c => {
                                 const hit = activeRow === r && activeCol === c;
-                                return `<div class="h-9 sm:h-10 rounded-lg border flex items-center justify-center transition-colors ${hit ? 'border-transparent shadow-sm' : 'bg-cardLight dark:bg-zinc-900/70 border-zinc-200/90 dark:border-white/5'}" ${hit ? `style="background-color:${accentColor}"` : ''} title="${r} × ${c}">
-                                    ${hit ? '<span class="w-2.5 h-2.5 rounded-full bg-white shadow"></span>' : ''}
+                                return `<div class="${cellH} border flex items-center justify-center transition-colors ${hit ? 'border-transparent shadow-sm' : 'bg-cardLight dark:bg-zinc-900/70 border-zinc-200/90 dark:border-white/5'}" ${hit ? `style="background-color:${accentColor}"` : ''} title="${r} × ${c}">
+                                    ${hit ? `<span class="${dotSz} rounded-full bg-white shadow"></span>` : ''}
                                 </div>`;
                             }).join('')}
                         </div>
@@ -3617,10 +3608,11 @@
                 return;
             }
 
-            const mkInfo = (tip) => `<span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="${tip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>`;
+            const isSingle = available.length === 1;
+            const mkInfo = (tip) => `<span role="button" tabindex="0" class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200" data-tooltip="${tip}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>`;
 
-            // SECTION 1: Compact Side-by-Side 3x3 Fund Style Matrix Cards (grid + valuation cleanly side-by-side)
-            const gridCols = available.length === 1 ? 'grid-cols-1 max-w-xl' : (available.length === 2 ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1 lg:grid-cols-2 xl:grid-cols-3');
+            // SECTION 1: 3x3 Fund Style Matrix Cards (enlarged roomy layout when 1 fund, compact side-by-side grid when 2+)
+            const gridCols = isSingle ? 'grid-cols-1' : (available.length === 2 ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1 lg:grid-cols-2 xl:grid-cols-3');
             const matrixCardsHtml = available.map(({ fund, p }) => {
                 const sb = p.styleBox;
                 const color = fund.color || '#0D9488';
@@ -3629,16 +3621,16 @@
 
                 if (sb.type === 'debt') {
                     return `
-                        <div class="rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] border border-zinc-200 dark:border-white/10 p-4 sm:p-5 flex flex-col gap-3.5 relative overflow-hidden">
+                        <div class="rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] border border-zinc-200 dark:border-white/10 ${isSingle ? 'p-5 sm:p-6 gap-5 h-full' : 'p-4 sm:p-5 gap-3.5'} flex flex-col relative overflow-hidden">
                             <div class="absolute top-0 left-0 w-full h-1" style="background-color:${color}"></div>
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0">
-                                    <h4 class="font-bold text-zinc-900 dark:text-white text-sm sm:text-base truncate" title="${fund.name}">${getShortName(fund.name)}</h4>
+                                    <h4 class="font-bold text-zinc-900 dark:text-white ${isSingle ? 'text-base sm:text-lg' : 'text-sm sm:text-base'} truncate" title="${fund.name}">${getShortName(fund.name)}</h4>
                                     <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">${catName} · Debt Style</p>
                                 </div>
                                 <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-800 dark:text-zinc-200 shrink-0">${sb.creditTier || 'NA'} · ${sb.durationTier || 'NA'}</span>
                             </div>
-                            <div class="flex justify-center sm:justify-start">${renderStyleGridHtml(sb, color)}</div>
+                            <div class="flex justify-center sm:justify-start">${renderStyleGridHtml(sb, color, isSingle)}</div>
                         </div>
                     `;
                 }
@@ -3658,42 +3650,42 @@
                 ].filter(Boolean).join(' · ');
 
                 return `
-                    <div class="rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] border border-zinc-200 dark:border-white/10 p-4 sm:p-5 flex flex-col gap-3.5 relative overflow-hidden">
+                    <div class="rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] border border-zinc-200 dark:border-white/10 ${isSingle ? 'p-5 sm:p-6 gap-5 h-full justify-between' : 'p-4 sm:p-5 gap-3.5'} flex flex-col relative overflow-hidden">
                         <div class="absolute top-0 left-0 w-full h-1" style="background-color:${color}"></div>
-                        <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-zinc-200/70 dark:border-white/5">
+                        <div class="flex items-start justify-between gap-2 pb-3 border-b border-zinc-200/70 dark:border-white/5">
                             <div class="min-w-0">
-                                <h4 class="font-bold text-zinc-900 dark:text-white text-sm sm:text-base truncate" title="${fund.name}">${getShortName(fund.name)}</h4>
+                                <h4 class="font-bold text-zinc-900 dark:text-white ${isSingle ? 'text-base sm:text-lg' : 'text-sm sm:text-base'} truncate" title="${fund.name}">${getShortName(fund.name)}</h4>
                                 <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">${catName}</p>
                             </div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white shrink-0">${headlineTag}</span>
+                            <span class="${isSingle ? 'text-xs sm:text-[13px] px-3 py-1' : 'text-xs px-2.5 py-1'} font-bold rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white shrink-0">${headlineTag}</span>
                         </div>
 
-                        <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
-                            ${renderStyleGridHtml(sb, color)}
+                        <div class="flex flex-col sm:flex-row items-center ${isSingle ? 'gap-6 sm:gap-8' : 'gap-4 sm:gap-5'}">
+                            ${renderStyleGridHtml(sb, color, isSingle)}
 
-                            <div class="flex-1 w-full min-w-0 flex flex-col gap-3">
+                            <div class="flex-1 w-full min-w-0 flex flex-col ${isSingle ? 'gap-5' : 'gap-3'}">
                                 ${valBarPct !== null ? `
-                                    <div class="space-y-2">
+                                    <div class="${isSingle ? 'space-y-2.5' : 'space-y-2'}">
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-300">
+                                            <span class="inline-flex items-center gap-1 ${isSingle ? 'text-xs sm:text-[13px]' : 'text-xs'} font-semibold text-zinc-600 dark:text-zinc-300">
                                                 Valuation Style ${mkInfo(valInfoTip)}
                                             </span>
-                                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${valBadgeCls}">${valLabel}</span>
+                                            <span class="${isSingle ? 'text-xs px-2.5 py-0.5' : 'text-[11px] px-2 py-0.5'} font-bold rounded-md ${valBadgeCls}">${valLabel}</span>
                                         </div>
-                                        <div class="relative h-2 rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500">
-                                            <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white dark:bg-zinc-950 border-2 border-zinc-900 dark:border-white shadow-md" style="left:${valBarPct}%"></div>
+                                        <div class="relative ${isSingle ? 'h-2.5' : 'h-2'} rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500">
+                                            <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ${isSingle ? 'w-4 h-4' : 'w-3.5 h-3.5'} rounded-full bg-white dark:bg-zinc-950 border-2 border-zinc-900 dark:border-white shadow-md" style="left:${valBarPct}%"></div>
                                         </div>
-                                        <div class="flex justify-between text-[10px] font-medium text-zinc-400">
+                                        <div class="flex justify-between ${isSingle ? 'text-[11px]' : 'text-[10px]'} font-medium text-zinc-400">
                                             <span>Deep Value</span>
                                             <span>Blend</span>
                                             <span>High Growth</span>
                                         </div>
                                     </div>
                                 ` : ''}
-                                <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-zinc-200/70 dark:border-white/5 tabular-nums">
-                                    <div><div class="text-[10px] font-medium text-zinc-400 uppercase">P/E</div><div class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white mt-0.5">${p.fundamentals?.pe ? p.fundamentals.pe.toFixed(1) : 'NA'}</div></div>
-                                    <div><div class="text-[10px] font-medium text-zinc-400 uppercase">P/B</div><div class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white mt-0.5">${p.fundamentals?.pb ? p.fundamentals.pb.toFixed(2) : 'NA'}</div></div>
-                                    <div><div class="text-[10px] font-medium text-zinc-400 uppercase">ROE</div><div class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white mt-0.5">${p.fundamentals?.roe ? p.fundamentals.roe.toFixed(1) + '%' : 'NA'}</div></div>
+                                <div class="grid grid-cols-3 gap-3 ${isSingle ? 'pt-3.5' : 'pt-2.5'} border-t border-zinc-200/70 dark:border-white/5 tabular-nums">
+                                    <div><div class="${isSingle ? 'text-[11px]' : 'text-[10px]'} font-medium text-zinc-400 uppercase">P/E</div><div class="${isSingle ? 'text-base sm:text-lg' : 'text-xs sm:text-sm'} font-bold text-zinc-900 dark:text-white mt-0.5">${p.fundamentals?.pe ? p.fundamentals.pe.toFixed(1) : 'NA'}</div></div>
+                                    <div><div class="${isSingle ? 'text-[11px]' : 'text-[10px]'} font-medium text-zinc-400 uppercase">P/B</div><div class="${isSingle ? 'text-base sm:text-lg' : 'text-xs sm:text-sm'} font-bold text-zinc-900 dark:text-white mt-0.5">${p.fundamentals?.pb ? p.fundamentals.pb.toFixed(2) : 'NA'}</div></div>
+                                    <div><div class="${isSingle ? 'text-[11px]' : 'text-[10px]'} font-medium text-zinc-400 uppercase">ROE</div><div class="${isSingle ? 'text-base sm:text-lg' : 'text-xs sm:text-sm'} font-bold text-zinc-900 dark:text-white mt-0.5">${p.fundamentals?.roe ? p.fundamentals.roe.toFixed(1) + '%' : 'NA'}</div></div>
                                 </div>
                             </div>
                         </div>
@@ -3701,11 +3693,11 @@
                 `;
             }).join('');
 
-            // SECTION 2: Compact Metric-by-Metric Comparison Table (Temperament, Quality of Stocks, Trading Style, Diversification)
+            // SECTION 2: Fund Character Breakdown (Temperament, Quality of Stocks, Trading Style, Diversification)
             const allDebt = available.every(x => x.p.styleBox.type === 'debt');
             const normDiv = v => v === 'Focused' ? 'Concentrated' : (v === 'Diversified' ? 'Well Diversified' : v);
             const pill = (kind, label, sub = '') => label
-                ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold ${dnaBadgeCls(kind, label)}">${label}${sub ? `<span class="font-medium opacity-75">${sub}</span>` : ''}</span>`
+                ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${isSingle ? 'text-xs sm:text-[13px]' : 'text-xs'} font-bold ${dnaBadgeCls(kind, label)}">${label}${sub ? `<span class="font-medium opacity-75">${sub}</span>` : ''}</span>`
                 : '<span class="text-zinc-400 text-xs">NA</span>';
 
             const traitRows = allDebt ? [
@@ -3751,12 +3743,51 @@
                 }
             ];
 
+            if (isSingle) {
+                const singleItem = available[0];
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                        <!-- Left: Enlarged Single-Fund Style Matrix -->
+                        <div class="lg:col-span-7 flex flex-col gap-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white">Fund Style Matrix</h3>
+                                    ${mkInfo('Shows where this fund sits on Company Size (Large / Mid / Small) and Valuation (Value / Blend / Growth) compared to category peers.')}
+                                </div>
+                                <a href="methodology.html#style-matrix" target="_blank" rel="noopener" class="text-[11px] font-medium text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">How it works ↗</a>
+                            </div>
+                            <div class="flex-1">${matrixCardsHtml}</div>
+                        </div>
+
+                        <!-- Right: Full-Height Fund Character Breakdown -->
+                        <div class="lg:col-span-5 flex flex-col gap-3">
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white">Fund Character Breakdown</h3>
+                                ${mkInfo('Summarizes crash temperament, business quality (ROE), buying/selling pace, and portfolio diversification.')}
+                            </div>
+                            <div class="flex-1 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#141E32] p-5 flex flex-col justify-center divide-y divide-zinc-100 dark:divide-white/5">
+                                ${traitRows.map(r => `
+                                    <div class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                                        <span class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-zinc-700 dark:text-zinc-300">${r.label}${mkInfo(r.tip)}</span>
+                                        <div class="text-right shrink-0">${r.cell(singleItem)}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
             container.innerHTML = `
                 <!-- Section 1: Fund Style Matrix (3x3 Grids Side by Side) -->
                 <div class="space-y-4">
-                    <div class="flex items-center gap-2">
-                        <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white">Fund Style Matrix</h3>
-                        ${mkInfo('Shows where each fund sits on Company Size (Large / Mid / Small) and Valuation (Value / Blend / Growth) compared to peers in its category.')}
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-lg tracking-tight text-zinc-900 dark:text-white">Fund Style Matrix</h3>
+                            ${mkInfo('Shows where each fund sits on Company Size (Large / Mid / Small) and Valuation (Value / Blend / Growth) compared to peers in its category.')}
+                        </div>
+                        <a href="methodology.html#style-matrix" target="_blank" rel="noopener" class="text-[11px] font-medium text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">How it works ↗</a>
                     </div>
                     <div class="grid ${gridCols} gap-5">${matrixCardsHtml}</div>
                 </div>
@@ -4085,22 +4116,23 @@
             const managersRowsHtml = available.map(({ fund, p }) => {
                 const mgrObj = formatManagersDisplay(p);
                 return `
-                    <div class="py-2 flex items-baseline gap-4 text-[13px] leading-relaxed">
-                        <div class="w-[215px] shrink-0 flex items-center gap-2.5 min-w-0">
-                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${fund.color || '#0D9488'}"></span>
+                    <div class="py-1.5 flex items-baseline gap-3 text-xs leading-snug">
+                        <div class="w-[195px] shrink-0 flex items-center gap-2 min-w-0">
+                            <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${fund.color || '#0D9488'}"></span>
                             <span class="font-semibold text-zinc-900 dark:text-zinc-100 truncate" title="${fund.name}">${getShortName(fund.name)}</span>
                         </div>
                         <div class="flex-1 min-w-0 text-zinc-700 dark:text-zinc-200" title="${mgrObj.fullTitle.replace(/"/g, '&quot;')}">${mgrObj.inlineHtml}</div>
                     </div>
                 `;
             }).join('');
+            const singleMgrObj = available.length === 1 ? formatManagersDisplay(available[0].p) : null;
 
             html += `
                 <div>
                     <h3 class="font-bold text-base sm:text-lg tracking-tight text-zinc-900 dark:text-white mb-2.5 sm:mb-3">Fund Basics</h3>
                     <div class="md:hidden flex flex-col gap-3">${mobileBasicsCardsHtml}</div>
-                    <div class="hidden md:block w-fit max-w-full overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10 bg-cardLight dark:bg-[#121B2E]">
-                        <table class="w-auto text-left text-[13.5px] whitespace-nowrap tabular-nums">
+                    <div class="hidden md:block w-full overflow-x-auto rounded-2xl border border-zinc-200 dark:border-white/10 bg-cardLight dark:bg-[#121B2E]">
+                        <table class="w-full text-left text-[13.5px] whitespace-nowrap tabular-nums">
                             <thead class="bg-[#E5ECF4]/90 dark:bg-[#0E1525] text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold border-b border-zinc-200 dark:border-white/5">
                                 <tr>
                                     <th class="px-4 py-2.5">Fund</th>
@@ -4176,18 +4208,30 @@
                         </table>
                     </div>
 
-                    <!-- Separate Compact Horizontal Fund Managers Strip (Desktop — keeps Fund Basics rows slim & uniform) -->
-                    <div class="hidden md:block mt-3 rounded-2xl border border-zinc-200 dark:border-white/10 bg-[#E5ECF4] dark:bg-[#0E1627]/80 px-4 py-2.5">
-                        <div class="flex items-center gap-1.5 mb-1">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Fund Managers</span>
-                            <span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="Active fund managers running each scheme. The duration in brackets shows how long each manager has managed this fund.">
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <!-- Compact Proportionate Fund Managers Strip (Desktop) -->
+                    ${available.length === 1 ? `
+                        <div class="hidden md:flex mt-2 items-baseline gap-3 rounded-xl border border-zinc-200/80 dark:border-white/10 bg-[#E5ECF4]/70 dark:bg-[#0E1627]/70 px-4 py-2 text-xs leading-snug">
+                            <span class="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 shrink-0">
+                                <span>Managers</span>
+                                <span role="button" tabindex="0" class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 normal-case tracking-normal font-normal" data-tooltip="Active fund managers running this scheme. Duration in brackets shows tenure on this fund.">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                </span>
                             </span>
+                            <div class="flex-1 min-w-0 text-zinc-700 dark:text-zinc-200" title="${singleMgrObj.fullTitle.replace(/"/g, '&quot;')}">${singleMgrObj.inlineHtml}</div>
                         </div>
-                        <div class="divide-y divide-zinc-200/70 dark:divide-white/5">
-                            ${managersRowsHtml}
+                    ` : `
+                        <div class="hidden md:block mt-2 rounded-xl border border-zinc-200/80 dark:border-white/10 bg-[#E5ECF4]/70 dark:bg-[#0E1627]/70 px-4 py-2">
+                            <div class="flex items-center gap-1 mb-0.5">
+                                <span class="text-[10.5px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Managers</span>
+                                <span role="button" tabindex="0" class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200" data-tooltip="Active fund managers running each scheme. Duration in brackets shows tenure on each fund.">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                </span>
+                            </div>
+                            <div class="divide-y divide-zinc-200/60 dark:divide-white/5">
+                                ${managersRowsHtml}
+                            </div>
                         </div>
-                    </div>
+                    `}
                 </div>
             `;
 
@@ -4923,8 +4967,18 @@
             const dObjs = times.map(t => new Date(t));
             latestPtDataCache = { dObjs, labs: dObjs.map(d => d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })), series };
 
-            const rangeStr = `${dObjs[0].toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })} → ${dObjs.at(-1).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`;
-            gid('stat-date-range').innerText = mgrRangeNote ? `${mgrRangeNote} · ${rangeStr}` : rangeStr;
+            const rangeEl = gid('stat-date-range');
+            if (rangeEl) {
+                if (mgrRangeNote) {
+                    rangeEl.innerText = mgrRangeNote;
+                    rangeEl.classList.remove('hidden');
+                    rangeEl.classList.add('inline-flex');
+                } else {
+                    rangeEl.innerText = '';
+                    rangeEl.classList.add('hidden');
+                    rangeEl.classList.remove('inline-flex');
+                }
+            }
 
             const statsGridEl = gid('stats-grid');
             const isSingle = series.length === 1;
@@ -5007,11 +5061,11 @@
                     ${hasScores ? `
                         <div class="flex flex-col items-center pt-2.5 sm:pt-0 border-t sm:border-0 border-zinc-200/70 dark:border-white/5 shrink-0">
                             <div class="flex items-center justify-around sm:justify-end gap-3 sm:gap-3.5 w-full sm:w-auto">
-                                ${renderDiscoverScoreRing(sc.return, 'Return', 'Return Score (/100): Past returns & consistency in beating the benchmark.', ringSize)}
-                                ${renderDiscoverScoreRing(sc.safety, 'Safety', 'Safety Score (/100): Smaller falls in crashes & faster recoveries.', ringSize)}
-                                ${renderDiscoverScoreRing(sc.manager, 'Manager', 'Manager Score (/100): Tenure of the current fund manager.', ringSize)}
+                                ${renderDiscoverScoreRing(sc.return, 'Return', '', ringSize, false)}
+                                ${renderDiscoverScoreRing(sc.safety, 'Safety', '', ringSize, false)}
+                                ${renderDiscoverScoreRing(sc.manager, 'Manager', '', ringSize, false)}
                             </div>
-                            ${showFormulaLink ? '<a href="methodology.html" target="_blank" rel="noopener" class="hidden md:inline-block mt-1 text-[9.5px] font-medium tracking-tight text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors leading-none">Score formulas ↗</a>' : ''}
+                            ${showFormulaLink ? renderScoreFormulaFooter(true, 'mt-1') : ''}
                         </div>
                     ` : ''}
                 </div>`;
@@ -5544,7 +5598,7 @@
                         <text x="362" y="152" text-anchor="middle" fill="${labelCol}" font-size="21" font-weight="800" class="tabular-nums">${Math.round(u1)}%</text>
                         <text x="362" y="169" text-anchor="middle" fill="${mutedCol}" font-size="11" font-weight="600">unique</text>
                         <!-- Center overlap pill -->
-                        <g class="info-tooltip cursor-help" data-tooltip="${tip01}" filter="url(#venn-shadow-2)">
+                        <g class="info-tooltip cursor-help" data-tip-hover="1" data-tooltip="${tip01}" filter="url(#venn-shadow-2)">
                             <rect x="194" y="128" width="92" height="56" rx="16" fill="${pillBg}" stroke="${pCol}" stroke-width="1.8"></rect>
                             <text x="240" y="154" text-anchor="middle" fill="${pCol}" font-size="20" font-weight="800" class="tabular-nums">${ov.pct.toFixed(0)}%</text>
                             <text x="240" y="172" text-anchor="middle" fill="${mutedCol}" font-size="10.5" font-weight="600">${ov.commonCount} stocks</text>
@@ -5616,23 +5670,23 @@
                     <text x="250" y="339" text-anchor="middle" fill="${mutedCol}" font-size="10.5" font-weight="600">unique</text>
 
                     <!-- Pairwise Intersection Pills -->
-                    <g class="info-tooltip cursor-help" data-tooltip="${tip01}" filter="url(#venn-shadow-3)">
+                    <g class="info-tooltip cursor-help" data-tip-hover="1" data-tooltip="${tip01}" filter="url(#venn-shadow-3)">
                         <rect x="223" y="100" width="54" height="28" rx="14" fill="${pillBg}" stroke="${pillBorder}" stroke-width="1.2"></rect>
                         <text x="250" y="119" text-anchor="middle" fill="${col01}" font-size="13.5" font-weight="800" class="tabular-nums">${ov01.pct.toFixed(0)}%</text>
                     </g>
 
-                    <g class="info-tooltip cursor-help" data-tooltip="${tip02}" filter="url(#venn-shadow-3)">
+                    <g class="info-tooltip cursor-help" data-tip-hover="1" data-tooltip="${tip02}" filter="url(#venn-shadow-3)">
                         <rect x="153" y="218" width="54" height="28" rx="14" fill="${pillBg}" stroke="${pillBorder}" stroke-width="1.2"></rect>
                         <text x="180" y="237" text-anchor="middle" fill="${col02}" font-size="13.5" font-weight="800" class="tabular-nums">${ov02.pct.toFixed(0)}%</text>
                     </g>
 
-                    <g class="info-tooltip cursor-help" data-tooltip="${tip12}" filter="url(#venn-shadow-3)">
+                    <g class="info-tooltip cursor-help" data-tip-hover="1" data-tooltip="${tip12}" filter="url(#venn-shadow-3)">
                         <rect x="293" y="218" width="54" height="28" rx="14" fill="${pillBg}" stroke="${pillBorder}" stroke-width="1.2"></rect>
                         <text x="320" y="237" text-anchor="middle" fill="${col12}" font-size="13.5" font-weight="800" class="tabular-nums">${ov12.pct.toFixed(0)}%</text>
                     </g>
 
                     <!-- Center Triple Intersection Pill -->
-                    <g class="info-tooltip cursor-help" data-tooltip="${tipAbc}" filter="url(#venn-shadow-3)">
+                    <g class="info-tooltip cursor-help" data-tip-hover="1" data-tooltip="${tipAbc}" filter="url(#venn-shadow-3)">
                         <rect x="217" y="167" width="66" height="44" rx="14" fill="${pillBg}" stroke="${colAbc}" stroke-width="1.8"></rect>
                         <text x="250" y="188" text-anchor="middle" fill="${colAbc}" font-size="16" font-weight="800" class="tabular-nums">${abcPct.toFixed(0)}%</text>
                         <text x="250" y="203" text-anchor="middle" fill="${mutedCol}" font-size="9.5" font-weight="700" letter-spacing="0.4">ALL 3</text>
@@ -5894,11 +5948,11 @@
                                 : (minCovPct < 99 ? `<span class="text-[10px] text-zinc-400">Covers ${minCovPct}% weight</span>` : '')}
                         </div>
                         <div class="flex items-center justify-around sm:justify-start sm:gap-7">
-                            ${renderDiscoverScoreRing(showRetScore ? avgRet : null, 'Return Score', 'Weighted portfolio Return Score (0–100) based on consistency and category-relative returns.', 'lg')}
-                            ${renderDiscoverScoreRing(showSafScore ? avgSaf : null, 'Safety Score', 'Weighted portfolio Safety Score (0–100) measuring downside protection and crash resilience.', 'lg')}
-                            ${renderDiscoverScoreRing(showMgrScore ? avgMgr : null, 'Manager Score', 'Weighted Fund Manager tenure & stability score (0–100) across your selected funds.', 'lg')}
+                            ${renderDiscoverScoreRing(showRetScore ? avgRet : null, 'Return Score', '', 'lg', false)}
+                            ${renderDiscoverScoreRing(showSafScore ? avgSaf : null, 'Safety Score', '', 'lg', false)}
+                            ${renderDiscoverScoreRing(showMgrScore ? avgMgr : null, 'Manager Score', '', 'lg', false)}
                         </div>
-                        <a href="methodology.html#return-score" target="_blank" rel="noopener" class="hidden md:inline-block mt-1.5 text-[9.5px] font-medium text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors self-start">Score formulas ↗</a>
+                        ${renderScoreFormulaFooter(true, 'mt-1.5 self-start')}
                     </div>
                 </div>
 
