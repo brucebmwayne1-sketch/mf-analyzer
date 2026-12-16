@@ -37,7 +37,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261215m">
+    <link rel="stylesheet" href="assets/styles.css?v=20261215n">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -4407,47 +4407,90 @@
                                         ` : ''}
                                     </div>
                                 ` : `
-                                    <!-- Granular Asset & Market Cap Pie Chart + Top Sectors -->
-                                    <div class="flex flex-col sm:flex-row gap-5 sm:gap-6 items-start">
-                                        ${hasMc ? `
-                                            <div class="w-full ${allocInfo.isGranular ? 'sm:w-[198px]' : 'sm:w-[172px]'} shrink-0 flex flex-col">
-                                                <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">${allocInfo.isGranular ? 'Asset &amp; Cap Split' : 'Market Cap Split'}</h4>
-                                                <div class="flex sm:flex-col items-center gap-4 sm:gap-3">
-                                                    <div class="relative w-[124px] h-[124px] shrink-0">
-                                                        <canvas id="mc-pie-${fund.isin}"></canvas>
-                                                    </div>
-                                                    <div class="flex-1 sm:w-full flex flex-col gap-1.5 text-xs tabular-nums min-w-0">
-                                                        ${allocInfo.slices.map(sl => `
-                                                            <div class="flex items-center justify-between gap-2">
-                                                                <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-zinc-600 dark:text-zinc-300">
-                                                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${sl.color}"></span>
-                                                                    ${sl.label}
-                                                                </span>
-                                                                <span class="font-bold text-zinc-900 dark:text-white">${sl.val.toFixed(1)}%</span>
-                                                            </div>
-                                                        `).join('')}
+                                    <!-- Granular Asset & Market Cap Pie Chart + Top Sectors (Single-fund gets spacious 50/50 split with larger pie; 2+ funds stay compact) -->
+                                    ${available.length === 1 ? `
+                                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                                            ${hasMc ? `
+                                                <div class="lg:col-span-6 flex flex-col lg:pr-8 lg:border-r lg:border-zinc-200/80 lg:dark:border-white/10">
+                                                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3.5">${allocInfo.isGranular ? 'Asset &amp; Cap Split' : 'Market Cap Split'}</h4>
+                                                    <div class="flex flex-col sm:flex-row items-center gap-5 sm:gap-7">
+                                                        <div class="relative w-[176px] h-[176px] sm:w-[192px] sm:h-[192px] shrink-0">
+                                                            <canvas id="mc-pie-${fund.isin}"></canvas>
+                                                        </div>
+                                                        <div class="flex-1 w-full max-w-[260px] flex flex-col gap-2 text-[13px] tabular-nums min-w-0">
+                                                            ${allocInfo.slices.map(sl => `
+                                                                <div class="flex items-center justify-between gap-2.5">
+                                                                    <span class="inline-flex items-center gap-2 whitespace-nowrap text-zinc-700 dark:text-zinc-300 font-medium">
+                                                                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${sl.color}"></span>
+                                                                        ${sl.label}
+                                                                    </span>
+                                                                    <span class="font-bold text-zinc-900 dark:text-white">${sl.val.toFixed(1)}%</span>
+                                                                </div>
+                                                            `).join('')}
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        ` : ''}
+                                            ` : ''}
 
-                                        <div class="flex-1 w-full min-w-0">
-                                            <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">Top Sectors</h4>
-                                            <div class="flex flex-col gap-2.5">
-                                                ${topSectors.length ? topSectors.map(s => `
-                                                    <div>
-                                                        <div class="flex justify-between gap-2 text-xs mb-1">
-                                                            <span class="font-medium text-zinc-800 dark:text-zinc-200 truncate">${s.name}</span>
-                                                            <span class="font-bold tabular-nums text-zinc-900 dark:text-zinc-100 shrink-0">${s.w.toFixed(1)}%</span>
+                                            <div class="${hasMc ? 'lg:col-span-6' : 'lg:col-span-12'} w-full max-w-[500px] min-w-0">
+                                                <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3.5">Top Sectors</h4>
+                                                <div class="flex flex-col gap-2.5">
+                                                    ${topSectors.length ? topSectors.map(s => `
+                                                        <div>
+                                                            <div class="flex justify-between gap-2 text-xs sm:text-[13px] mb-1">
+                                                                <span class="font-medium text-zinc-800 dark:text-zinc-200 truncate">${s.name}</span>
+                                                                <span class="font-bold tabular-nums text-zinc-900 dark:text-zinc-100 shrink-0">${s.w.toFixed(1)}%</span>
+                                                            </div>
+                                                            <div class="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
+                                                                <div class="h-full rounded-full bg-brand-500" style="width:${Math.min(s.w * 2.2, 100)}%"></div>
+                                                            </div>
                                                         </div>
-                                                        <div class="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
-                                                            <div class="h-full rounded-full bg-brand-500" style="width:${Math.min(s.w * 2.2, 100)}%"></div>
-                                                        </div>
-                                                    </div>
-                                                `).join('') : '<div class="text-xs text-zinc-400">No sector data.</div>'}
+                                                    `).join('') : '<div class="text-xs text-zinc-400">No sector data.</div>'}
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    ` : `
+                                        <div class="flex flex-col sm:flex-row gap-5 sm:gap-6 items-start">
+                                            ${hasMc ? `
+                                                <div class="w-full ${allocInfo.isGranular ? 'sm:w-[198px]' : 'sm:w-[172px]'} shrink-0 flex flex-col">
+                                                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">${allocInfo.isGranular ? 'Asset &amp; Cap Split' : 'Market Cap Split'}</h4>
+                                                    <div class="flex sm:flex-col items-center gap-4 sm:gap-3">
+                                                        <div class="relative w-[124px] h-[124px] shrink-0">
+                                                            <canvas id="mc-pie-${fund.isin}"></canvas>
+                                                        </div>
+                                                        <div class="flex-1 sm:w-full flex flex-col gap-1.5 text-xs tabular-nums min-w-0">
+                                                            ${allocInfo.slices.map(sl => `
+                                                                <div class="flex items-center justify-between gap-2">
+                                                                    <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-zinc-600 dark:text-zinc-300">
+                                                                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${sl.color}"></span>
+                                                                        ${sl.label}
+                                                                    </span>
+                                                                    <span class="font-bold text-zinc-900 dark:text-white">${sl.val.toFixed(1)}%</span>
+                                                                </div>
+                                                            `).join('')}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ` : ''}
+
+                                            <div class="flex-1 w-full min-w-0">
+                                                <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">Top Sectors</h4>
+                                                <div class="flex flex-col gap-2.5">
+                                                    ${topSectors.length ? topSectors.map(s => `
+                                                        <div>
+                                                            <div class="flex justify-between gap-2 text-xs mb-1">
+                                                                <span class="font-medium text-zinc-800 dark:text-zinc-200 truncate">${s.name}</span>
+                                                                <span class="font-bold tabular-nums text-zinc-900 dark:text-zinc-100 shrink-0">${s.w.toFixed(1)}%</span>
+                                                            </div>
+                                                            <div class="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
+                                                                <div class="h-full rounded-full bg-brand-500" style="width:${Math.min(s.w * 2.2, 100)}%"></div>
+                                                            </div>
+                                                        </div>
+                                                    `).join('') : '<div class="text-xs text-zinc-400">No sector data.</div>'}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `}
                                 `}
 
                                 <!-- Spacious Clean Holdings List -->
