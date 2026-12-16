@@ -37,25 +37,26 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261215o">
+    <link rel="stylesheet" href="assets/styles.css?v=20261215p">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
         .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
         .info-tooltip { cursor: pointer; }
-        .fp-select {
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            appearance: none;
+        select.fp-select {
+            -webkit-appearance: none !important;
+            -moz-appearance: none !important;
+            appearance: none !important;
             background-repeat: no-repeat;
             background-position: right 0.6rem center;
             background-size: 0.875rem 0.875rem;
             padding-right: 1.9rem !important;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
         }
-        .dark .fp-select {
+        .dark select.fp-select {
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
         }
+        select.fp-select::picker-icon, select.appearance-none::picker-icon { display: none !important; }
 
         .sort-indicator { display: inline-block; width: 14px; text-align: center; transition: opacity 0.15s; opacity: 0; }
         th:hover .sort-indicator, th[data-sort="asc"] .sort-indicator, th[data-sort="desc"] .sort-indicator { opacity: 1; }
@@ -331,7 +332,7 @@
         <section id="workspace-analyzer" class="hidden flex-col gap-3 flex-grow">
 
             <!-- Active Analyzer Top Bar (Clean compact bar on desktop & mobile) -->
-            <div id="analyzer-active-bar" class="hidden flex-col gap-2 md:flex-row md:items-center justify-between bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 px-3 py-2 sm:px-4 sm:py-2.5 shadow-sm">
+            <div id="analyzer-active-bar" class="hidden relative z-30 flex-col gap-2 md:flex-row md:items-center justify-between bg-cardLight dark:bg-cardDark rounded-2xl border border-zinc-200 dark:border-white/10 px-3 py-2 sm:px-4 sm:py-2.5 shadow-sm">
                 <div class="flex items-center justify-between md:justify-start gap-2 md:gap-3 min-w-0 w-full md:w-auto">
                     <button onclick="goBackFromAnalyzer()" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/10 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors shrink-0">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
@@ -340,10 +341,22 @@
                     <div class="h-4 w-px bg-zinc-200 dark:bg-white/10 hidden md:block"></div>
                     <!-- Mobile Right Actions (Plan Switcher + Share + Compare) -->
                     <div class="flex md:hidden items-center gap-1.5 shrink-0">
-                        <select id="analyzer-plan-select-mobile" onchange="switchAnalyzerPlan(this.value)" aria-label="Plan Type" class="hidden fp-select pl-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none">
-                            <option value="direct">Direct</option>
-                            <option value="regular">Regular</option>
-                        </select>
+                        <div id="analyzer-plan-wrap-mobile" class="hidden relative">
+                            <button id="analyzer-plan-btn-mobile" type="button" onclick="toggleAnalyzerPlanMenu(event, true)" aria-haspopup="menu" aria-expanded="false" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-xs font-semibold whitespace-nowrap">
+                                <span id="analyzer-plan-label-mobile">Direct</span>
+                                <svg class="w-3 h-3 text-zinc-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div id="analyzer-plan-menu-mobile" role="menu" class="hidden absolute right-0 mt-1.5 w-36 rounded-xl bg-white dark:bg-[#141E32] border border-zinc-200 dark:border-white/10 shadow-xl py-1 z-50">
+                                <button type="button" role="menuitem" onclick="selectAnalyzerPlan('direct')" class="w-full px-3 py-2 text-left text-xs font-semibold flex items-center justify-between gap-2 hover:bg-zinc-100 dark:hover:bg-white/5 text-zinc-800 dark:text-zinc-100">
+                                    <span>Direct Plan</span>
+                                    <span id="plan-check-direct-mob" class="text-brand-600 dark:text-brand-400 font-bold">✓</span>
+                                </button>
+                                <button type="button" role="menuitem" onclick="selectAnalyzerPlan('regular')" class="w-full px-3 py-2 text-left text-xs font-semibold flex items-center justify-between gap-2 hover:bg-zinc-100 dark:hover:bg-white/5 text-zinc-800 dark:text-zinc-100">
+                                    <span>Regular Plan</span>
+                                    <span id="plan-check-regular-mob" class="hidden text-amber-600 dark:text-amber-400 font-bold">✓</span>
+                                </button>
+                            </div>
+                        </div>
                         <button onclick="copyAnalyzerShareLink()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-xs font-bold" title="Copy shareable link">
                             <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
                             <span>Share</span>
@@ -360,10 +373,22 @@
                 <div id="selected-funds-tags" class="flex flex-wrap items-center gap-1.5 md:gap-2 flex-1 min-w-0"></div>
                 <!-- Desktop Right Actions -->
                 <div class="hidden md:flex items-center gap-2 shrink-0 flex-wrap">
-                    <select id="analyzer-plan-select" onchange="switchAnalyzerPlan(this.value)" aria-label="Plan Type" title="Switch all selected funds between Direct Plan and Regular Plan" class="hidden fp-select pl-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-white/25 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/40 cursor-pointer transition-colors">
-                        <option value="direct">Direct Plan</option>
-                        <option value="regular">Regular Plan</option>
-                    </select>
+                    <div id="analyzer-plan-wrap" class="hidden relative">
+                        <button id="analyzer-plan-btn" type="button" onclick="toggleAnalyzerPlanMenu(event, false)" aria-haspopup="menu" aria-expanded="false" title="Switch all selected funds between Direct Plan and Regular Plan" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-white/25 text-zinc-700 dark:text-zinc-200 text-xs font-semibold transition-colors whitespace-nowrap">
+                            <span id="analyzer-plan-label">Direct Plan</span>
+                            <svg class="w-3.5 h-3.5 text-zinc-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="analyzer-plan-menu" role="menu" class="hidden absolute right-0 mt-1.5 w-40 rounded-xl bg-white dark:bg-[#141E32] border border-zinc-200 dark:border-white/10 shadow-xl py-1 z-50">
+                            <button type="button" role="menuitem" onclick="selectAnalyzerPlan('direct')" class="w-full px-3 py-2 text-left text-xs font-semibold flex items-center justify-between gap-2 hover:bg-zinc-100 dark:hover:bg-white/5 text-zinc-800 dark:text-zinc-100 transition-colors">
+                                <span>Direct Plan</span>
+                                <span id="plan-check-direct" class="text-brand-600 dark:text-brand-400 font-bold">✓</span>
+                            </button>
+                            <button type="button" role="menuitem" onclick="selectAnalyzerPlan('regular')" class="w-full px-3 py-2 text-left text-xs font-semibold flex items-center justify-between gap-2 hover:bg-zinc-100 dark:hover:bg-white/5 text-zinc-800 dark:text-zinc-100 transition-colors">
+                                <span>Regular Plan</span>
+                                <span id="plan-check-regular" class="hidden text-amber-600 dark:text-amber-400 font-bold">✓</span>
+                            </button>
+                        </div>
+                    </div>
                     <button onclick="copyAnalyzerShareLink()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-brand-500 text-zinc-700 dark:text-zinc-200 text-xs font-bold transition-colors" title="Copy shareable comparison link">
                         <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
                         <span>Share</span>
@@ -4688,25 +4713,71 @@
             updateAnalyzerNavBadge();
         }
 
+        function closeAnalyzerPlanMenus() {
+            gid('analyzer-plan-menu')?.classList.add('hidden');
+            gid('analyzer-plan-menu-mobile')?.classList.add('hidden');
+            gid('analyzer-plan-btn')?.setAttribute('aria-expanded', 'false');
+            gid('analyzer-plan-btn-mobile')?.setAttribute('aria-expanded', 'false');
+        }
+
+        function toggleAnalyzerPlanMenu(e, isMobile = false) {
+            e?.stopPropagation();
+            const menuId = isMobile ? 'analyzer-plan-menu-mobile' : 'analyzer-plan-menu';
+            const btnId = isMobile ? 'analyzer-plan-btn-mobile' : 'analyzer-plan-btn';
+            const menu = gid(menuId);
+            if (!menu) return;
+            const willOpen = menu.classList.contains('hidden');
+            closeAnalyzerPlanMenus();
+            if (willOpen) {
+                menu.classList.remove('hidden');
+                gid(btnId)?.setAttribute('aria-expanded', 'true');
+            }
+        }
+
+        function selectAnalyzerPlan(plan) {
+            closeAnalyzerPlanMenus();
+            if (plan === analyzerPlan) return;
+            switchAnalyzerPlan(plan);
+        }
+
+        document.addEventListener('click', e => {
+            if (!e.target.closest('#analyzer-plan-wrap') && !e.target.closest('#analyzer-plan-wrap-mobile')) {
+                closeAnalyzerPlanMenus();
+            }
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeAnalyzerPlanMenus();
+        });
+
         function syncAnalyzerPlanUI() {
             const canSwitch = selected.some(s => Boolean(regularMap[getDirectIsin(s.isin)]));
-            const deskSel = gid('analyzer-plan-select');
-            const mobSel = gid('analyzer-plan-select-mobile');
+            const deskWrap = gid('analyzer-plan-wrap');
+            const mobWrap = gid('analyzer-plan-wrap-mobile');
+            const deskBtn = gid('analyzer-plan-btn');
+            const mobBtn = gid('analyzer-plan-btn-mobile');
             const isReg = analyzerPlan === 'regular';
             const deskCls = isReg
-                ? 'fp-select pl-3 py-2 rounded-xl border border-amber-500/45 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500/40 cursor-pointer transition-colors'
-                : 'fp-select pl-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-white/25 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/40 cursor-pointer transition-colors';
+                ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-500/45 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold transition-colors whitespace-nowrap'
+                : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-white/25 text-zinc-700 dark:text-zinc-200 text-xs font-semibold transition-colors whitespace-nowrap';
             const mobCls = isReg
-                ? 'fp-select pl-2.5 py-1.5 rounded-xl border border-amber-500/45 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold focus:outline-none'
-                : 'fp-select pl-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none';
-            if (deskSel) {
-                deskSel.value = analyzerPlan;
-                deskSel.className = canSwitch ? deskCls : 'hidden';
+                ? 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-amber-500/45 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold whitespace-nowrap'
+                : 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-xs font-semibold whitespace-nowrap';
+            if (deskWrap) {
+                deskWrap.classList.toggle('hidden', !canSwitch);
+                deskWrap.classList.toggle('inline-flex', canSwitch);
             }
-            if (mobSel) {
-                mobSel.value = analyzerPlan;
-                mobSel.className = canSwitch ? mobCls : 'hidden';
+            if (mobWrap) {
+                mobWrap.classList.toggle('hidden', !canSwitch);
+                mobWrap.classList.toggle('inline-flex', canSwitch);
             }
+            if (deskBtn) deskBtn.className = deskCls;
+            if (mobBtn) mobBtn.className = mobCls;
+            if (gid('analyzer-plan-label')) gid('analyzer-plan-label').textContent = isReg ? 'Regular Plan' : 'Direct Plan';
+            if (gid('analyzer-plan-label-mobile')) gid('analyzer-plan-label-mobile').textContent = isReg ? 'Regular' : 'Direct';
+            gid('plan-check-direct')?.classList.toggle('hidden', isReg);
+            gid('plan-check-regular')?.classList.toggle('hidden', !isReg);
+            gid('plan-check-direct-mob')?.classList.toggle('hidden', isReg);
+            gid('plan-check-regular-mob')?.classList.toggle('hidden', !isReg);
         }
 
         async function switchAnalyzerPlan(targetPlan) {
