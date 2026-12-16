@@ -37,12 +37,25 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261215n">
+    <link rel="stylesheet" href="assets/styles.css?v=20261215o">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
         .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
         .info-tooltip { cursor: pointer; }
+        .fp-select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-repeat: no-repeat;
+            background-position: right 0.6rem center;
+            background-size: 0.875rem 0.875rem;
+            padding-right: 1.9rem !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+        }
+        .dark .fp-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+        }
 
         .sort-indicator { display: inline-block; width: 14px; text-align: center; transition: opacity 0.15s; opacity: 0; }
         th:hover .sort-indicator, th[data-sort="asc"] .sort-indicator, th[data-sort="desc"] .sort-indicator { opacity: 1; }
@@ -327,7 +340,7 @@
                     <div class="h-4 w-px bg-zinc-200 dark:bg-white/10 hidden md:block"></div>
                     <!-- Mobile Right Actions (Plan Switcher + Share + Compare) -->
                     <div class="flex md:hidden items-center gap-1.5 shrink-0">
-                        <select id="analyzer-plan-select-mobile" onchange="switchAnalyzerPlan(this.value)" aria-label="Plan Type" class="hidden px-2 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none">
+                        <select id="analyzer-plan-select-mobile" onchange="switchAnalyzerPlan(this.value)" aria-label="Plan Type" class="hidden fp-select pl-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none">
                             <option value="direct">Direct</option>
                             <option value="regular">Regular</option>
                         </select>
@@ -347,7 +360,7 @@
                 <div id="selected-funds-tags" class="flex flex-wrap items-center gap-1.5 md:gap-2 flex-1 min-w-0"></div>
                 <!-- Desktop Right Actions -->
                 <div class="hidden md:flex items-center gap-2 shrink-0 flex-wrap">
-                    <select id="analyzer-plan-select" onchange="switchAnalyzerPlan(this.value)" aria-label="Plan Type" title="Switch all selected funds between Direct Plan and Regular Plan" class="hidden px-2.5 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-white/25 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/40 cursor-pointer transition-colors">
+                    <select id="analyzer-plan-select" onchange="switchAnalyzerPlan(this.value)" aria-label="Plan Type" title="Switch all selected funds between Direct Plan and Regular Plan" class="hidden fp-select pl-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-white/25 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/40 cursor-pointer transition-colors">
                         <option value="direct">Direct Plan</option>
                         <option value="regular">Regular Plan</option>
                     </select>
@@ -426,7 +439,7 @@
                                 <input type="checkbox" id="nifty-toggle" class="rounded w-3.5 h-3.5 accent-brand-600 dark:accent-brand-400 cursor-pointer">
                                 <span>Benchmark</span>
                             </label>
-                            <select id="benchmark-select" disabled aria-label="Benchmark Index Fund" class="min-w-[165px] px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-[13px] font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 disabled:opacity-45 disabled:cursor-not-allowed"></select>
+                            <select id="benchmark-select" disabled aria-label="Benchmark Index Fund" class="fp-select min-w-[155px] pl-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-[13px] font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 disabled:opacity-45 disabled:cursor-not-allowed"></select>
                             <span id="benchmark-info-tip" role="button" tabindex="0" class="info-tooltip inline-flex items-center p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="<strong>Real Index Fund Benchmark</strong><br><br>We compare against actual Direct-Plan Index Mutual Funds instead of a raw index — because you can't invest directly in an index. This shows true, real-world returns you could actually earn.">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             </span>
@@ -444,7 +457,7 @@
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             </span>
                         </div>
-                        <select id="benchmark-select-mobile" aria-label="Benchmark Index Fund" class="hidden flex-1 max-w-[175px] px-2 py-1 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs font-semibold focus:outline-none"></select>
+                        <select id="benchmark-select-mobile" aria-label="Benchmark Index Fund" class="hidden fp-select flex-1 max-w-[175px] pl-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs font-semibold focus:outline-none"></select>
                     </div>
 
                     <p id="history-scope-note" class="hidden text-xs text-zinc-500 dark:text-zinc-400"></p>
@@ -1173,6 +1186,8 @@
         const expandedHoldings = new Set();
         let expData = { ov:[], sip:[], roll:[], cal:[], calDd:[], dd:[] };
         let processVersion = 0;
+        let portfolioRenderVersion = 0;
+        let styleRenderVersion = 0;
         let chartPromise = null, xlsxPromise = null;
         let searchTimeout, homeSearchTimeout;
 
@@ -3635,9 +3650,14 @@
         async function renderStyleTab() {
             const container = gid('style-content');
             if (!container || !selected.length) return;
-            container.innerHTML = '<div class="text-sm text-zinc-500 py-8 text-center">Loading style matrix...</div>';
+            const myVer = ++styleRenderVersion;
+            const needsFetch = selected.some(s => !portfolioCache.has(s.isin));
+            if (needsFetch && !container.innerHTML.trim()) {
+                container.innerHTML = '<div class="text-sm text-zinc-500 py-8 text-center">Loading style matrix...</div>';
+            }
 
             const loaded = await Promise.all(selected.map(async s => ({ fund: s, p: await loadPortfolio(s.isin) })));
+            if (myVer !== styleRenderVersion) return;
             const available = loaded.filter(x => x.p?.styleBox);
             if (!available.length) {
                 container.innerHTML = '<div class="text-sm text-zinc-500 py-10 text-center">Style Matrix data is not available for the selected funds yet.</div>';
@@ -4060,15 +4080,20 @@
         async function renderPortfolioTab() {
             const container = gid('portfolio-content');
             if (!container || !selected.length) return;
-            container.innerHTML = '<div class="text-sm text-zinc-500 py-8 text-center">Loading portfolio details...</div>';
-
-            portfolioPieCharts.forEach(c => { try { c.destroy(); } catch {} });
-            portfolioPieCharts = [];
+            const myVer = ++portfolioRenderVersion;
+            const needsFetch = selected.some(s => !portfolioCache.has(s.isin));
+            if (needsFetch && !container.innerHTML.trim()) {
+                container.innerHTML = '<div class="text-sm text-zinc-500 py-8 text-center">Loading portfolio details...</div>';
+            }
 
             const [loaded] = await Promise.all([
                 Promise.all(selected.map(async s => ({ fund: s, p: await loadPortfolio(s.isin) }))),
                 ensureChart()
             ]);
+            if (myVer !== portfolioRenderVersion) return;
+
+            portfolioPieCharts.forEach(c => { try { c.destroy(); } catch {} });
+            portfolioPieCharts = [];
             const available = loaded.filter(x => x.p);
             if (!available.length) {
                 container.innerHTML = '<div class="text-sm text-zinc-500 py-10 text-center">Portfolio details are not available yet for the selected funds.</div>';
@@ -4599,7 +4624,7 @@
             gid('chart-loading')?.classList.add('flex');
 
             try {
-                const [dataParsed] = await Promise.all([loadNavParsed(isin), ensureChart()]);
+                const [dataParsed] = await Promise.all([loadNavParsed(isin), loadPortfolio(isin), ensureChart()]);
                 if (dataParsed.length < 2) throw new Error('Insufficient NAV history for this fund.');
                 const color = CHART_COLORS.find(col => !selected.some(s => s.color === col)) || '#0D9488';
                 selected.push({ isin, name, color, dataParsed });
@@ -4618,7 +4643,10 @@
             gid('chart-loading')?.classList.add('flex');
             try {
                 await ensureChart();
-                const loaded = await Promise.all(items.slice(0, 7).map(async it => ({ ...it, dataParsed: await loadNavParsed(it.isin) })));
+                const loaded = await Promise.all(items.slice(0, 7).map(async it => {
+                    const [dataParsed] = await Promise.all([loadNavParsed(it.isin), loadPortfolio(it.isin)]);
+                    return { ...it, dataParsed };
+                }));
                 loaded.forEach(it => {
                     if (it.dataParsed.length >= 2 && !selected.some(s => s.isin === it.isin)) {
                         const color = CHART_COLORS.find(col => !selected.some(s => s.color === col)) || '#0D9488';
@@ -4666,11 +4694,11 @@
             const mobSel = gid('analyzer-plan-select-mobile');
             const isReg = analyzerPlan === 'regular';
             const deskCls = isReg
-                ? 'px-2.5 py-2 rounded-xl border border-amber-500/45 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500/40 cursor-pointer transition-colors'
-                : 'px-2.5 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-white/25 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/40 cursor-pointer transition-colors';
+                ? 'fp-select pl-3 py-2 rounded-xl border border-amber-500/45 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500/40 cursor-pointer transition-colors'
+                : 'fp-select pl-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-white/25 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/40 cursor-pointer transition-colors';
             const mobCls = isReg
-                ? 'px-2 py-1.5 rounded-xl border border-amber-500/45 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold focus:outline-none'
-                : 'px-2 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none';
+                ? 'fp-select pl-2.5 py-1.5 rounded-xl border border-amber-500/45 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold focus:outline-none'
+                : 'fp-select pl-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-xs font-semibold focus:outline-none';
             if (deskSel) {
                 deskSel.value = analyzerPlan;
                 deskSel.className = canSwitch ? deskCls : 'hidden';
@@ -4837,13 +4865,24 @@
             };
 
             expData = { ov: [], sip: [], roll: [], cal: [], calDd: [], dd: [] };
-            applyPt();
-            if (tab === 'portfolio') renderPortfolioTab();
-            if (tab === 'style') renderStyleTab();
+            if (tab === 'performance') await applyPt();
+            else if (tab === 'portfolio') await renderPortfolioTab();
+            else if (tab === 'style') await renderStyleTab();
+            else if (tab === 'rolling') applyRoll();
+            else if (tab === 'calendar') applyCal();
+            else if (tab === 'drawdown') applyDd();
+            if (version !== processVersion) return;
+
             gid('chart-loading').classList.add('hidden');
             gid('chart-loading').classList.remove('flex');
 
-            const jobs = [applyRoll, applyCal, applyDd, renderCorrelationMatrix];
+            const jobs = [
+                ...(tab !== 'performance' ? [applyPt] : []),
+                ...(tab !== 'rolling' ? [applyRoll] : []),
+                ...(tab !== 'calendar' ? [applyCal] : []),
+                ...(tab !== 'drawdown' ? [applyDd] : []),
+                ...(tab !== 'portfolio' ? [renderCorrelationMatrix] : [])
+            ];
             const runNext = () => {
                 if (version !== processVersion || !jobs.length) return;
                 jobs.shift()();
@@ -5123,15 +5162,43 @@
                     ? s.name.replace(/\s*\(Bench\)\s*/gi, '').trim()
                     : (isReg ? s.name.replace(/\s*\((?:Reg|Regular)\)\s*/gi, ' ').replace(/\s{2,}/g, ' ').trim() : s.name);
 
-                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
+                const isStackedCard = !isSingle && !isPair;
+                if (isStackedCard) {
+                    return `<div class="flex flex-col justify-between gap-3 px-4 py-3.5 rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1" style="background-color:${s.color}"></div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="${titleCls} text-zinc-900 dark:text-white font-bold leading-snug truncate" title="${s.name}">${cardDesktopName}</span>
+                                ${isReg ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">Regular</span>' : ''}
+                                ${s.isBenchmark ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-white/10 text-zinc-500 dark:text-zinc-400 shrink-0">Benchmark</span>' : ''}
+                            </div>
+                            <div class="flex items-baseline gap-2 mt-1.5 flex-wrap">
+                                <span class="${kpiCls} tracking-tight font-extrabold tabular-nums leading-none ${cn >= 0 ? 'text-zinc-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}">${c}</span>
+                                <span class="text-xs text-zinc-400 tabular-nums">${s.dObjs[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} – ${s.dObjs.at(-1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
+                            </div>
+                        </div>
+                        ${hasScores ? `
+                            <div class="flex flex-col items-center pt-2.5 border-t border-zinc-200/70 dark:border-white/5">
+                                <div class="flex items-center justify-around gap-3 w-full">
+                                    ${renderDiscoverScoreRing(sc.return, 'Return', '', 'sm', false)}
+                                    ${renderDiscoverScoreRing(sc.safety, 'Safety', '', 'sm', false)}
+                                    ${renderDiscoverScoreRing(sc.manager, 'Manager', '', 'sm', false)}
+                                </div>
+                                ${showFormulaLink ? renderScoreFormulaFooter(true, 'mt-1.5') : ''}
+                            </div>
+                        ` : ''}
+                    </div>`;
+                }
+
+                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 px-4 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-full h-1" style="background-color:${s.color}"></div>
-                    <div class="min-w-0 shrink-0">
+                    <div class="min-w-0 ${isSingle ? 'shrink-0' : 'flex-1'}">
                         <div class="flex items-start sm:items-center gap-2 min-w-0">
                             <span class="${titleCls} text-zinc-900 dark:text-white font-bold leading-snug md:truncate" title="${s.name}"><span class="md:hidden">${cardMobileName}</span><span class="hidden md:inline">${cardDesktopName}</span></span>
                             ${isReg ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">Regular</span>' : ''}
                             ${s.isBenchmark ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-white/10 text-zinc-500 dark:text-zinc-400 shrink-0">Benchmark</span>' : ''}
                         </div>
-                        <div class="flex items-baseline gap-2.5 mt-1.5">
+                        <div class="flex items-baseline gap-2.5 mt-1.5 flex-wrap">
                             <span class="${kpiCls} tracking-tight font-extrabold tabular-nums leading-none ${cn >= 0 ? 'text-zinc-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}">${c}</span>
                             <span class="text-[13px] text-zinc-400 tabular-nums">${s.dObjs[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} – ${s.dObjs.at(-1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
                         </div>
