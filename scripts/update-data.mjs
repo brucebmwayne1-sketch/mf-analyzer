@@ -500,6 +500,185 @@ async function fetchAmfiLiveCatalogAndMeta(directGrowthCodes = new Set()) {
   return { metaMap, categoriesMap: Object.keys(categoriesMap).length > 0 ? categoriesMap : null };
 }
 
+function filterFofHoldings(holdings) {
+  if (!Array.isArray(holdings)) return [];
+  return holdings
+    .filter((h) => {
+      const w = parseCleanNumber(h.w ?? h.weightage);
+      if (w === null || w <= 0) return false;
+      const catL = (h.cat || h.category || '').toLowerCase();
+      const nm = (h.name || h.displayName || '').trim();
+      if (catL.includes('reverse repo') || catL.includes('treps') || catL.includes('net current') || catL.includes('cash')) return false;
+      if (/^(treps|trp_|reverse repo|tri-?party\s*repo|cblo|net current|net\s+receivable|receivables?\s*\/\s*\(?payables?\)?|accrued\s+interest|cash\s*(&|and)?\s*(cash|call|equivalents|margin)|clearing\s+corp|margin\s+money)/i.test(nm)) return false;
+      return true;
+    })
+    .sort((a, b) => (parseCleanNumber(b.w ?? b.weightage) || 0) - (parseCleanNumber(a.w ?? a.weightage) || 0));
+}
+
+function normFofSchemeName(n) {
+  return String(n || '')
+    .toLowerCase()
+    .replace(/\b(direct|regular|plan|growth|option|gr|idcw|dividend|payout|reinvestment|mutual|fund|scheme)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function classifyFallbackFofHolding(h) {
+  const nm = (h.displayName || h.name || '').trim();
+  const catL = (h.category || h.cat || '').toLowerCase();
+  const sec = (h.sectorClassification?.broaderSector || h.sector || '').trim();
+  const isin = (h.isin || '').trim().toUpperCase();
+  const isForeign = /^[A-Z]{2}[A-Z0-9]{10}$/.test(isin) && !isin.startsWith('IN');
+
+  if (/\bgold\b|\bgoldbees\b/i.test(nm) || /^gold$/i.test(sec)) return 'gold';
+  if (/\bsilver\b|\bsilverbees\b/i.test(nm) || /^silver$/i.test(sec)) return 'silver';
+  if (/^IN[EF][A-Z0-9]{3}25\d{4}$/.test(isin) || /\b(reit|invit|realty trust|real estate trust|infra trust)\b/i.test(nm)) return 'reitInvit';
+  if (isForeign || /\b(s&p\s*500|nasdaq|us\s+equity|us\s+tech|global|world|europe|japan|china|taiwan|brazil|asean|hang\s+seng|msci\s+world|msci\s+em|spdr|ishares|vanguard|invesco\s+qqq|jpmorgan|franklin\s+u\.?s\.?|blackrock|schroder|fidelity\s+global|pgim\s+jennison)\b/i.test(nm)) {
+    return 'intlEquity';
+  }
+  if (catL === 'debt' || catL === 'money market' || /\b(liquid|overnight|gilt|sdl|bharat\s*bond|corporate\s*bond|debt|bond|short\s*term|ultra\s*short|low\s*duration|short\s*duration|medium\s*duration|medium\s*term|long\s*duration|dynamic\s*bond|dynamic\s*term|floating|floater|credit\s*risk|money\s*market|banking\s*(&|and)\s*psu|treasury|t-?bill|target\s*maturity|constant\s*maturity|psu\s*debt)\b/i.test(nm)) {
+    return 'debt';
+  }
+  if (/\b(nifty\s*50(?!\s*value|\s*equal)?\b|nifty\s*100\b|nifty\s*next\s*50|sensex|nifty\s*bank|bankbees|nifty\s*it|itbees|large\s*cap|bluechip|top\s*100|top\s*200|niftybees|juniorbees|bharat\s*22|cpse\s*etf|psu\s*bank\s*etf|private\s*bank\s*etf|pharma\s*etf|fmcg\s*etf|auto\s*etf|infra\s*etf|healthcare\s*etf|energy\s*etf)\b/i.test(nm)) {
+    return 'large';
+  }
+  if (/\b(midcap|mid\s*cap|mid150|nifty\s*mid)\b/i.test(nm)) return 'mid';
+  if (/\b(smallcap|small\s*cap|small250)\b/i.test(nm)) return 'small';
+  if (catL === 'equity') {
+    const capL = (h.categorization || h.cap || '').toLowerCase();
+    if (capL.includes('large')) return 'large';
+    if (capL.includes('mid')) return 'mid';
+    if (capL.includes('small')) return 'small';
+  }
+  return 'other';
+}
+
+async function enrichFofLookThroughAll(fundIndex) {
+  let regToDirect = {};
+  try {
+    const rm = JSON.parse(await fs.readFile(path.join(PUBLIC_DATA_DIR, 'regular-map.json'), 'utf8'));
+    for (const [d, r] of Object.entries(rm)) if (r?.isin) regToDirect[r.isin] = d;
+  } catch {}
+
+  const nameToIsin = new Map();
+  for (const f of fundIndex) {
+    const k = normFofSchemeName(f.name);
+    if (k && !nameToIsin.has(k)) nameToIsin.set(k, f.isin);
+  }
+
+  const cache = new Map();
+  async function loadPort(isin) {
+    if (!isin) return null;
+    const dir = regToDirect[isin] || isin;
+    if (cache.has(dir)) return cache.get(dir);
+    try {
+      const p = JSON.parse(await fs.readFile(path.join(PORTFOLIOS_DIR, `${dir}.json`), 'utf8'));
+      cache.set(dir, p);
+      return p;
+    } catch {
+      cache.set(dir, null);
+      return null;
+    }
+  }
+
+  const fofFunds = fundIndex.filter((f) => /fof|fund of fund/i.test(`${f.category || ''} ${f.name || ''}`));
+  let enriched = 0;
+
+  for (const f of fofFunds) {
+    const fp = path.join(PORTFOLIOS_DIR, `${f.isin}.json`);
+    let p;
+    try { p = JSON.parse(await fs.readFile(fp, 'utf8')); } catch { continue; }
+    if (!Array.isArray(p.holdings) || !p.holdings.length) continue;
+
+    const cleanHoldings = filterFofHoldings(p.holdings);
+    if (!cleanHoldings.length) continue;
+
+    const b = { large: 0, mid: 0, small: 0, intlEquity: 0, debt: 0, gold: 0, silver: 0, reitInvit: 0, cash: 0, other: 0 };
+    const secMap = new Map();
+    let matchedW = 0, matchedCount = 0, totalW = 0;
+
+    for (const h of cleanHoldings) {
+      const w = parseCleanNumber(h.w);
+      if (w === null || w <= 0) continue;
+      totalW += w;
+      let uIsin = h.isin && h.isin !== f.isin ? (regToDirect[h.isin] || h.isin) : '';
+      let uPort = uIsin ? await loadPort(uIsin) : null;
+      if (!uPort && h.name) {
+        const byName = nameToIsin.get(normFofSchemeName(h.name));
+        if (byName && byName !== f.isin) {
+          uIsin = byName;
+          uPort = await loadPort(byName);
+        }
+      }
+      if (uPort && !uPort.isFof && uPort.allocationBreakdown) {
+        const uAb = uPort.allocationBreakdown;
+        const uSum = Object.values(uAb).reduce((s, v) => s + (Number(v) || 0), 0);
+        if (uSum > 0) {
+          for (const k of Object.keys(b)) b[k] += (w * (Number(uAb[k]) || 0)) / uSum;
+          (uPort.sectors || []).forEach((sec) => {
+            if (sec.name && sec.w > 0 && sec.name.toLowerCase() !== 'others') {
+              secMap.set(sec.name, (secMap.get(sec.name) || 0) + (w * sec.w) / 100);
+            }
+          });
+          matchedW += w;
+          matchedCount++;
+          continue;
+        }
+      }
+      b[classifyFallbackFofHolding(h)] += w;
+    }
+
+    if (totalW < 99.5 && totalW > 50) {
+      const aaCash = parseCleanNumber(p.assetAllocation?.cash);
+      const residual = 100 - totalW;
+      b.cash += (aaCash !== null && aaCash >= 0 && aaCash <= residual + 1) ? Math.min(residual, aaCash) : residual;
+    }
+    for (const k of Object.keys(b)) if (b[k] < 0) b[k] = 0;
+    const sum = Object.values(b).reduce((s, v) => s + v, 0);
+    if (sum <= 0) continue;
+    if (sum > 100.2 || sum < 99.5) {
+      const scale = 100 / sum;
+      for (const k of Object.keys(b)) b[k] *= scale;
+    }
+
+    const ab = {};
+    for (const k of Object.keys(b)) ab[k] = roundNum(Math.max(0, b[k]), 2) || 0;
+    const sectors = [...secMap.entries()]
+      .map(([name, w]) => ({ name, w: roundNum(w, 2), chg: null }))
+      .filter((s) => s.w >= 0.2)
+      .sort((a, b2) => b2.w - a.w)
+      .slice(0, 10);
+
+    p.isFof = true;
+    p.holdings = cleanHoldings;
+    p.equityHoldingsCount = null;
+    p.hedgedArbitrageCount = 0;
+    p.concentration = {
+      ...(p.concentration || {}),
+      count: cleanHoldings.length,
+      top5: roundNum(cleanHoldings.slice(0, 5).reduce((s, h) => s + (h.w || 0), 0), 2),
+      top10: roundNum(cleanHoldings.slice(0, 10).reduce((s, h) => s + (h.w || 0), 0), 2)
+    };
+    p.allocationBreakdown = ab;
+    if (sectors.length > 0) p.sectors = sectors;
+    else if ((p.sectors || []).every((s) => /^(others|mutual fund|capital markets)$/i.test(s.name))) p.sectors = [];
+    p.fofLookThroughPct = totalW > 0 ? Math.min(100, Math.round((matchedW / totalW) * 100)) : 0;
+    p.fofLookThroughCount = matchedCount;
+
+    const eqTot = (ab.large || 0) + (ab.mid || 0) + (ab.small || 0);
+    if (p.styleBox && p.styleBox.type === 'equity' && eqTot >= 15 && !p.styleBox.size) {
+      const lg = (ab.large || 0) / eqTot * 100;
+      const md = (ab.mid || 0) / eqTot * 100;
+      const sm = (ab.small || 0) / eqTot * 100;
+      p.styleBox.size = lg >= 65 ? 'Large' : ((sm >= 45 || (lg < 25 && sm > md)) ? 'Small' : 'Mid');
+    }
+
+    await fs.writeFile(fp, JSON.stringify(p));
+    enriched++;
+  }
+  if (enriched > 0) console.log(`Enriched ${enriched} FoF portfolios with underlying fund look-through.`);
+}
+
 function applyArbitrageAndEquityFilter(holdings, futMap, isDebtOrArbitrage) {
   if (!Array.isArray(holdings) || !holdings.length) return { cleaned: [], arbRemoved: 0 };
   if (isDebtOrArbitrage) return { cleaned: holdings, arbRemoved: 0 };
@@ -1510,8 +1689,9 @@ async function main() {
     return navs;
   }
 
-  async function getProData(isin, fundName = '', isDebtOrArbitrage = false) {
+  async function getProData(isin, fundName = '', isDebtOrArbitrage = false, isFof = false) {
     if (proMemoryCache.has(isin)) return proMemoryCache.get(isin);
+    const treatAsFof = isFof || /\bfof\b|fund of fund/i.test(fundName);
     let pro = null;
     let portfolioDirty = false;
     let fetchedLivePro = false;
@@ -1529,8 +1709,13 @@ async function main() {
         p.concentration = { ...(p.concentration || {}), avgMarketCapCr: fp.concentration?.avgMarketCapCr ?? null };
         if (fp.debt) p.debt = fp.debt;
         if (fp.allocationBreakdown) p.allocationBreakdown = fp.allocationBreakdown;
-        if (isDebtOrArbitrage && Array.isArray(fp.holdings) && fp.holdings.length) {
-          p.holdings = fp.holdings;
+        if ((isDebtOrArbitrage || treatAsFof) && Array.isArray(fp.holdings) && fp.holdings.length) {
+          p.holdings = treatAsFof ? filterFofHoldings(fp.holdings) : fp.holdings;
+          if (treatAsFof) {
+            p.isFof = true;
+            p.equityHoldingsCount = null;
+            if (p.concentration) p.concentration.count = p.holdings.length;
+          }
         }
         portfolioDirty = true;
         pro = {
@@ -1623,8 +1808,17 @@ async function main() {
         portfolioDirty = true;
       }
 
-      // Mechanically filter non-equity & hedged arbitrage positions for Equity / non-Arbitrage Hybrid funds
-      if (!isDebtOrArbitrage && Array.isArray(p.holdings) && p.holdings.length > 0) {
+      // Mechanically filter non-equity & hedged arbitrage positions for Equity / non-Arbitrage Hybrid funds (NEVER strip FoF underlying fund holdings!)
+      if (treatAsFof && Array.isArray(p.holdings) && p.holdings.length > 0) {
+        const cleanedFof = filterFofHoldings(p.holdings);
+        if (cleanedFof.length !== p.holdings.length || !p.isFof) {
+          p.holdings = cleanedFof;
+          p.isFof = true;
+          p.equityHoldingsCount = null;
+          if (p.concentration) p.concentration.count = cleanedFof.length;
+          portfolioDirty = true;
+        }
+      } else if (!isDebtOrArbitrage && !treatAsFof && Array.isArray(p.holdings) && p.holdings.length > 0) {
         const { cleaned, arbRemoved } = applyArbitrageAndEquityFilter(p.holdings, gExtras?.futMap || null, false);
         if (cleaned.length !== p.holdings.length || arbRemoved > 0 || p.equityHoldingsCount !== cleaned.length) {
           p.holdings = cleaned;
@@ -1768,6 +1962,7 @@ async function main() {
     const benchmarkNavs = benchmark ? (benchmarkNavsByIsin.get(benchmark.isin) || await getNavHistory(benchmark.isin)) : null;
     const benchMetrics = benchmark ? benchmarkByIsin.get(benchmark.isin) : null;
     const isDebtOrArbitrage = catMeta.group === 'Debt' || /arbitrage/i.test(catMeta.displayName);
+    const isFofCategory = /fof|fund of fund/i.test(catMeta.displayName) || /fof/i.test(catMeta.slug || '');
 
     console.log(`Processing "${catMeta.displayName}" (${funds.length} funds)...`);
     const results = [];
@@ -1781,7 +1976,7 @@ async function main() {
           const navs = await getNavHistory(fund.isin);
           if (finApiNavHits > prevNavLive) batchHadLiveFinApi = true;
           if (!navs || navs.length === 0) return null;
-          const pro = await getProData(fund.isin, fund.name, isDebtOrArbitrage);
+          const pro = await getProData(fund.isin, fund.name, isDebtOrArbitrage, isFofCategory);
           if (pro?._fetchedLivePro) batchHadLiveFinApi = true;
           const schemeInc = pro?.summary.inceptionDate && /^\d{4}-\d{2}-\d{2}/.test(pro.summary.inceptionDate)
             ? pro.summary.inceptionDate.slice(0, 10)
@@ -2042,6 +2237,8 @@ async function main() {
   }
   const fundIndex = Array.from(globalFundMap.values()).sort((a, b) => a.name.localeCompare(b.name));
   await fs.writeFile(path.join(PUBLIC_DATA_DIR, 'fund-index.json'), JSON.stringify(fundIndex));
+
+  await enrichFofLookThroughAll(fundIndex);
 
   // Build lightweight pre-computed discover.json for instant Discover tab loading
   const allFundsFlat = [];
