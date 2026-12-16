@@ -37,7 +37,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261215p">
+    <link rel="stylesheet" href="assets/styles.css?v=20261215q">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -6383,78 +6383,59 @@
                 ds.push({ label: getShortName(s.name), data: cr, borderColor: s.color, borderWidth: s.isBenchmark ? 1.75 : 2, fill: false, pointRadius: 0, order: s.isBenchmark ? 99 : k, tension: 0 });
             });
 
-            // Render Compact Top-Left Head-to-Head Win Rate Table (Active Funds ONLY — never Benchmark!)
+            // Render Compact 1-Row Rolling Win Share Card (Active Funds ONLY — never Benchmark!)
             const h2hWrap = gid('rolling-h2h-wrap');
             if (h2hWrap) {
                 const h2hSeries = seriesRollData.filter(x => x.cr.length > 0 && !x.s.isBenchmark);
                 if (h2hSeries.length >= 2 && idxs.length > 0) {
-                    const winPct = (A, B) => {
-                        let winsA = 0, winsB = 0;
-                        for (let idx2 = 0; idx2 < A.cr.length; idx2++) {
-                            if (A.cr[idx2] > B.cr[idx2]) winsA++;
-                            else if (B.cr[idx2] > A.cr[idx2]) winsB++;
+                    const len = Math.min(...h2hSeries.map(x => x.cr.length));
+                    const wins = new Array(h2hSeries.length).fill(0);
+                    for (let t = 0; t < len; t++) {
+                        let best = -Infinity;
+                        for (let k = 0; k < h2hSeries.length; k++) {
+                            if (h2hSeries[k].cr[t] > best) best = h2hSeries[k].cr[t];
                         }
-                        const tot = winsA + winsB || 1;
-                        return (winsA / tot) * 100;
-                    };
-                    h2hWrap.classList.remove('hidden');
-                    if (h2hSeries.length === 2) {
-                        const [A, B] = h2hSeries;
-                        const pA = winPct(A, B);
-                        const pB = 100 - pA;
-                        h2hWrap.innerHTML = `
-                            <div class="text-xs font-bold text-zinc-700 dark:text-zinc-200 mb-2">${rollP}Y Head-to-Head Win Rate</div>
-                            <div class="inline-block overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829]">
-                                <table class="text-center text-xs whitespace-nowrap tabular-nums">
-                                    <thead class="border-b border-zinc-200 dark:border-white/10">
-                                        <tr>
-                                            <th class="px-4 py-2 font-bold text-zinc-700 dark:text-zinc-200"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color:${A.s.color}"></span>${getShortName(A.s.name)}</span></th>
-                                            <th class="px-4 py-2 font-bold text-zinc-700 dark:text-zinc-200 border-l border-zinc-200 dark:border-white/10"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color:${B.s.color}"></span>${getShortName(B.s.name)}</span></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td class="px-4 py-2.5 text-sm font-extrabold ${pA >= pB ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400'}">${pA.toFixed(1)}%</td>
-                                            <td class="px-4 py-2.5 text-sm font-extrabold border-l border-zinc-200 dark:border-white/10 ${pB >= pA ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400'}">${pB.toFixed(1)}%</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        `;
-                    } else {
-                        const rowSeries = h2hSeries.filter(x => !x.s.isBenchmark);
-                        h2hWrap.innerHTML = `
-                            <div class="flex items-center gap-1.5 mb-2">
-                                <span class="text-xs font-bold text-zinc-700 dark:text-zinc-200">${rollP}Y Head-to-Head Win Rate</span>
-                                <span class="info-tooltip inline-flex items-center text-zinc-400 cursor-help" data-tooltip="Reads left-to-right: % of ${rollP}Y rolling periods where the row fund beat the column fund.">
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                </span>
-                            </div>
-                            <div class="inline-block overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829]">
-                                <table class="text-center text-xs whitespace-nowrap tabular-nums">
-                                    <thead class="border-b border-zinc-200 dark:border-white/10 text-[11px] text-zinc-500 dark:text-zinc-400">
-                                        <tr>
-                                            <th class="px-3.5 py-2 text-left font-semibold">Win % vs →</th>
-                                            ${h2hSeries.map(col => `<th class="px-3.5 py-2 font-bold text-zinc-700 dark:text-zinc-200 border-l border-zinc-200/70 dark:border-white/5"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color:${col.s.color}"></span>${getShortName(col.s.name)}</span></th>`).join('')}
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-zinc-200/70 dark:divide-white/5">
-                                        ${rowSeries.map(row => `
-                                            <tr>
-                                                <td class="px-3.5 py-2 text-left font-semibold text-zinc-800 dark:text-zinc-200"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color:${row.s.color}"></span>${getShortName(row.s.name)}</span></td>
-                                                ${h2hSeries.map(col => {
-                                                    if (row.s.isin === col.s.isin) return '<td class="px-3.5 py-2 text-zinc-400 border-l border-zinc-200/70 dark:border-white/5">—</td>';
-                                                    const pct = winPct(row, col);
-                                                    const cls = pct >= 50 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-zinc-500 dark:text-zinc-400 font-semibold';
-                                                    return `<td class="px-3.5 py-2 border-l border-zinc-200/70 dark:border-white/5 ${cls}">${pct.toFixed(1)}%</td>`;
-                                                }).join('')}
-                                            </tr>
-                                        `).join('')}
-                                    </tbody>
-                                </table>
-                            </div>
-                        `;
+                        const tied = [];
+                        for (let k = 0; k < h2hSeries.length; k++) {
+                            if (h2hSeries[k].cr[t] >= best - 1e-9) tied.push(k);
+                        }
+                        const share = 1 / (tied.length || 1);
+                        tied.forEach(k => { wins[k] += share; });
                     }
+                    const pcts = wins.map(w => (w / (len || 1)) * 100);
+                    const maxPct = Math.max(...pcts);
+                    const rollWinTip = h2hSeries.length === 2
+                        ? `% of all ${rollP}Y rolling periods where each fund beat the other.`
+                        : `% of all ${rollP}Y rolling periods where each fund finished #1 (highest return) among the ${h2hSeries.length} funds compared. Sums to 100%.`;
+                    h2hWrap.classList.remove('hidden');
+                    h2hWrap.innerHTML = `
+                        <div class="flex items-center gap-1.5 mb-2">
+                            <span class="text-xs font-bold text-zinc-700 dark:text-zinc-200">${rollP}Y Rolling Win Rate${h2hSeries.length > 2 ? ' — % Times Ranked #1' : ''}</span>
+                            <span role="button" tabindex="0" class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200" data-tooltip="${rollWinTip}">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            </span>
+                        </div>
+                        <div class="inline-block max-w-full overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829] overflow-hidden">
+                            <table class="text-center text-xs whitespace-nowrap tabular-nums">
+                                <thead class="border-b border-zinc-200 dark:border-white/10">
+                                    <tr>
+                                        ${h2hSeries.map((x, idx) => `<th class="px-4 py-2 font-bold text-zinc-700 dark:text-zinc-200 ${idx > 0 ? 'border-l border-zinc-200/80 dark:border-white/10' : ''}"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background-color:${x.s.color}"></span>${getShortName(x.s.name)}</span></th>`).join('')}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        ${pcts.map((pct, idx) => {
+                                            const isBest = pct >= maxPct - 0.05 && pct > 0;
+                                            return `<td class="px-4 py-2.5 text-sm font-extrabold ${idx > 0 ? 'border-l border-zinc-200/80 dark:border-white/10' : ''} ${isBest ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-600 dark:text-zinc-300'}">${pct.toFixed(1)}%</td>`;
+                                        }).join('')}
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="h-1 w-full flex bg-zinc-200/70 dark:bg-white/5">
+                                ${pcts.map((pct, idx) => pct > 0 ? `<div style="width:${pct.toFixed(2)}%;background-color:${h2hSeries[idx].s.color}"></div>` : '').join('')}
+                            </div>
+                        </div>
+                    `;
                 } else {
                     h2hWrap.classList.add('hidden');
                     h2hWrap.innerHTML = '';
@@ -6634,84 +6615,66 @@
                 ds.push({ label: getShortName(s.name), data: dds, borderColor: s.color, borderWidth: s.isBenchmark ? 1.5 : 1.9, fill: s.isBenchmark ? false : 'origin', pointRadius: 0, order: s.isBenchmark ? 99 : k, tension: 0 });
             });
 
-            // Render Compact Top-Left Downside Protection Comparison Table (Active Funds ONLY!)
+            // Render Compact 1-Row Downside Protection Share Card (Active Funds ONLY!)
             const ddH2h = gid('dd-h2h-wrap');
             if (ddH2h) {
                 if (activeDdSeries.length >= 2) {
-                    const protectWinPct = (A, B) => {
-                        let winsA = 0, winsB = 0;
-                        const len = Math.min(A.dds.length, B.dds.length);
-                        for (let i = 0; i < len; i++) {
-                            // Compare days where at least one fund is below its peak (drawdown < 0)
-                            if (A.dds[i] === 0 && B.dds[i] === 0) continue;
-                            if (A.dds[i] > B.dds[i]) winsA++; // less negative = smaller fall = better protection
-                            else if (B.dds[i] > A.dds[i]) winsB++;
+                    const len = Math.min(...activeDdSeries.map(x => x.dds.length));
+                    const wins = new Array(activeDdSeries.length).fill(0);
+                    let validDays = 0;
+                    for (let i = 0; i < len; i++) {
+                        let anyDown = false;
+                        let best = -Infinity; // closest to 0% = smallest fall
+                        for (let k = 0; k < activeDdSeries.length; k++) {
+                            const v = activeDdSeries[k].dds[i];
+                            if (v < 0) anyDown = true;
+                            if (v > best) best = v;
                         }
-                        const tot = winsA + winsB;
-                        return tot > 0 ? (winsA / tot) * 100 : 50;
-                    };
-                    const ddTip = 'Shows what % of trading days (when funds were below peak) each fund held up better with a smaller fall than the other. Higher % = stronger downside protection.';
-                    ddH2h.classList.remove('hidden');
-                    if (activeDdSeries.length === 2) {
-                        const [A, B] = activeDdSeries;
-                        const pA = protectWinPct(A, B);
-                        const pB = 100 - pA;
-                        ddH2h.innerHTML = `
-                            <div class="flex items-center gap-1.5 mb-2">
-                                <span class="text-xs font-bold text-zinc-700 dark:text-zinc-200">Downside Protection (${cp.label}) — % Days with Smaller Fall</span>
-                                <span class="info-tooltip inline-flex items-center text-zinc-400 cursor-help" data-tooltip="${ddTip}">
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                </span>
-                            </div>
-                            <div class="inline-block overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829]">
-                                <table class="text-center text-xs whitespace-nowrap tabular-nums">
-                                    <thead class="border-b border-zinc-200 dark:border-white/10">
-                                        <tr>
-                                            <th class="px-4 py-2 font-bold text-zinc-700 dark:text-zinc-200"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color:${A.s.color}"></span>${getShortName(A.s.name)}</span></th>
-                                            <th class="px-4 py-2 font-bold text-zinc-700 dark:text-zinc-200 border-l border-zinc-200 dark:border-white/10"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color:${B.s.color}"></span>${getShortName(B.s.name)}</span></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td class="px-4 py-2.5 text-sm font-extrabold ${pA >= pB ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400'}">${pA.toFixed(1)}%</td>
-                                            <td class="px-4 py-2.5 text-sm font-extrabold border-l border-zinc-200 dark:border-white/10 ${pB >= pA ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400'}">${pB.toFixed(1)}%</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        `;
-                    } else {
-                        ddH2h.innerHTML = `
-                            <div class="flex items-center gap-1.5 mb-2">
-                                <span class="text-xs font-bold text-zinc-700 dark:text-zinc-200">Downside Protection (${cp.label}) — % Days with Smaller Fall</span>
-                                <span class="info-tooltip inline-flex items-center text-zinc-400 cursor-help" data-tooltip="${ddTip} Reads left-to-right: row fund vs column fund.">
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                </span>
-                            </div>
-                            <div class="inline-block overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829]">
-                                <table class="text-center text-xs whitespace-nowrap tabular-nums">
-                                    <thead class="border-b border-zinc-200 dark:border-white/10 text-[11px] text-zinc-500 dark:text-zinc-400">
-                                        <tr>
-                                            <th class="px-3 py-2 text-left font-bold">Fund</th>
-                                            ${activeDdSeries.map(c => `<th class="px-3 py-2 font-bold border-l border-zinc-200/60 dark:border-white/5"><span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background-color:${c.s.color}"></span>${getShortName(c.s.name)}</span></th>`).join('')}
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-zinc-200/60 dark:divide-white/5">
-                                        ${activeDdSeries.map(r => `
-                                            <tr>
-                                                <td class="px-3 py-2 text-left font-bold text-zinc-800 dark:text-zinc-200"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color:${r.s.color}"></span>${getShortName(r.s.name)}</span></td>
-                                                ${activeDdSeries.map(c => {
-                                                    if (r.s.isin === c.s.isin) return '<td class="px-3 py-2 text-zinc-400 border-l border-zinc-200/60 dark:border-white/5">—</td>';
-                                                    const wp = protectWinPct(r, c);
-                                                    return `<td class="px-3 py-2 font-bold border-l border-zinc-200/60 dark:border-white/5 ${wp >= 50 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">${wp.toFixed(1)}%</td>`;
-                                                }).join('')}
-                                            </tr>
-                                        `).join('')}
-                                    </tbody>
-                                </table>
-                            </div>
-                        `;
+                        if (!anyDown) continue;
+                        validDays++;
+                        const tied = [];
+                        for (let k = 0; k < activeDdSeries.length; k++) {
+                            if (activeDdSeries[k].dds[i] >= best - 1e-9) tied.push(k);
+                        }
+                        const share = 1 / (tied.length || 1);
+                        tied.forEach(k => { wins[k] += share; });
                     }
+                    const pcts = validDays > 0
+                        ? wins.map(w => (w / validDays) * 100)
+                        : activeDdSeries.map(() => 100 / activeDdSeries.length);
+                    const maxPct = Math.max(...pcts);
+                    const ddTip = activeDdSeries.length === 2
+                        ? 'On trading days when funds were below peak, % of days each fund had the smaller fall. Higher % = stronger downside protection.'
+                        : `On trading days when at least one fund was below peak, % of days each fund had the smallest fall among the ${activeDdSeries.length} funds compared. Sums to 100%.`;
+                    ddH2h.classList.remove('hidden');
+                    ddH2h.innerHTML = `
+                        <div class="flex items-center gap-1.5 mb-2">
+                            <span class="text-xs font-bold text-zinc-700 dark:text-zinc-200">Downside Protection (${cp.label}) — % Days with Smallest Fall</span>
+                            <span role="button" tabindex="0" class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200" data-tooltip="${ddTip}">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            </span>
+                        </div>
+                        <div class="inline-block max-w-full overflow-x-auto rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#101829] overflow-hidden">
+                            <table class="text-center text-xs whitespace-nowrap tabular-nums">
+                                <thead class="border-b border-zinc-200 dark:border-white/10">
+                                    <tr>
+                                        ${activeDdSeries.map((x, idx) => `<th class="px-4 py-2 font-bold text-zinc-700 dark:text-zinc-200 ${idx > 0 ? 'border-l border-zinc-200/80 dark:border-white/10' : ''}"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background-color:${x.s.color}"></span>${getShortName(x.s.name)}</span></th>`).join('')}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        ${pcts.map((pct, idx) => {
+                                            const isBest = pct >= maxPct - 0.05 && pct > 0;
+                                            return `<td class="px-4 py-2.5 text-sm font-extrabold ${idx > 0 ? 'border-l border-zinc-200/80 dark:border-white/10' : ''} ${isBest ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-600 dark:text-zinc-300'}">${pct.toFixed(1)}%</td>`;
+                                        }).join('')}
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="h-1 w-full flex bg-zinc-200/70 dark:bg-white/5">
+                                ${pcts.map((pct, idx) => pct > 0 ? `<div style="width:${pct.toFixed(2)}%;background-color:${activeDdSeries[idx].s.color}"></div>` : '').join('')}
+                            </div>
+                        </div>
+                    `;
                 } else {
                     ddH2h.classList.add('hidden');
                     ddH2h.innerHTML = '';
