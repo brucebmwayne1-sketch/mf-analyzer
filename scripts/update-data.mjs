@@ -583,6 +583,171 @@ async function fetchProDetails(isin, retries = 5, delayMs = 600) {
   return null;
 }
 
+function computeAllocationBreakdown(rawHoldings, aa = {}, mc = {}) {
+  const list = Array.isArray(rawHoldings) ? rawHoldings : [];
+  if (!list.length) return null;
+
+  const b = { large: 0, mid: 0, small: 0, intlEquity: 0, debt: 0, gold: 0, silver: 0, reitInvit: 0, cash: 0, other: 0 };
+  let shortDerivTotal = 0;
+  let longDerivTotal = 0;
+
+  for (const h of list) {
+    const w = parseCleanNumber(h.weightage ?? h.w);
+    if (w === null || w === 0) continue;
+    const cat = (h.category || h.cat || '').trim();
+    const catL = cat.toLowerCase();
+    const nm = (h.displayName || h.name || '').trim();
+    const sec = (h.sectorClassification?.broaderSector || h.sector || '').trim();
+    const cap = (h.categorization || h.cap || '').trim().toLowerCase();
+    const isin = (h.isin || '').trim().toUpperCase();
+    const combo = `${nm} ${sec}`;
+    const isForeignIsin = /^[A-Z]{2}[A-Z0-9]{10}$/.test(isin) && !isin.startsWith('IN');
+
+    if (catL === 'derivatives' || /\bfuture\b/i.test(nm)) {
+      if (w < 0) shortDerivTotal += Math.abs(w);
+      else longDerivTotal += w;
+    }
+
+    // 1. Gold (Gold ETFs, Gold FoFs, Gold Futures, SGBs, Bullion — MUST run before Reverse Repo/Cash because some AMCs tag Gold/Silver ETFs under Reverse Repo or Money Market!)
+    if (
+      (/\bgold\b|\bgoldbees\b/i.test(nm) && (catL !== 'equity' || (!isForeignIsin && /\b(etf|fof|fund|be?es|future|commodity|sgb|sovereign\s+gold|bullion|exchange\s+traded|mini|grams|gms|kg)\b/i.test(combo)))) ||
+      (/^gold$/i.test(sec) && catL !== 'equity')
+    ) {
+      b.gold += w;
+      continue;
+    }
+
+    // 2. Silver (Silver ETFs, Silver FoFs, Silver Futures, Bullion — MUST run before Reverse Repo/Cash!)
+    if (
+      (/\bsilver\b|\bsilverbees\b/i.test(nm) && (catL !== 'equity' || (!isForeignIsin && /\b(etf|fof|fund|be?es|future|commodity|bullion|exchange\s+traded|mini|grams|gms|kg)\b/i.test(combo)))) ||
+      (/^silver$/i.test(sec) && catL !== 'equity')
+    ) {
+      b.silver += w;
+      continue;
+    }
+
+    // 3. Overseas Equity stocks (foreign listed stocks like Newmont Corp, Digital Realty Trust, Alphabet, Apple)
+    if (isForeignIsin && catL === 'equity') {
+      b.intlEquity += w;
+      continue;
+    }
+
+    // 4. REITs & InvITs (SEBI ISIN security-type code 25, or explicit domestic trust name)
+    if (
+      /^IN[EF][A-Z0-9]{3}25\d{4}$/.test(isin) ||
+      (!isForeignIsin && /\b(reit|invit|real\s+estate\s+(investment\s+)?trust|realty\s+trust|infrastructure\s+investment\s+trust|infra\s+trust|indigrid)\b/i.test(nm))
+    ) {
+      b.reitInvit += w;
+      continue;
+    }
+
+    // 5. Cash, TREPS, Reverse Repo, Net Current Assets / Net Receivables
+    if (
+      catL.includes('reverse repo') || catL.includes('treps') || catL.includes('net current') || catL.includes('cash') ||
+      /\b(treps|trp_|reverse repo|tri-?party\s*repo|cblo|net current|net\s+receivable|receivables?\s*\/\s*\(?payables?\)?|accrued\s+interest|cash\s*(&|and)?\s*(cash|call|equivalents|margin)|clearing\s+corp|margin\s+money)\b/i.test(nm)
+    ) {
+      b.cash += w;
+      continue;
+    }
+
+    // 5. Other Commodities (Copper, Crude, Zinc, Aluminium, etc. — before foreign ISIN check)
+    if (/\b(commodity|copper|zinc|crude|aluminium|aluminum|natural\s+gas|nickel|lead|cotton|mentha)\b/i.test(combo) && (catL !== 'equity' || !isin || !cap)) {
+      b.other += w;
+      continue;
+    }
+
+    // 6. Short Stock / Index Futures (hedged equity arbitrage -> nets against its market cap)
+    if ((catL === 'derivatives' || /\bfuture\b/i.test(nm)) && w < 0) {
+      if (cap.includes('large')) b.large += w;
+      else if (cap.includes('mid')) b.mid += w;
+      else if (cap.includes('small')) b.small += w;
+      else b.large += w;
+      continue;
+    }
+
+    // 7. Debt & Money Market (bonds, G-Secs, T-Bills, CPs, CDs, Debt/Liquid MFs)
+    if (catL === 'debt' || catL === 'money market') {
+      if (/\b(etf|fof|fund|scheme)\b/i.test(nm) && !/\b(liquid|overnight|gilt|debt|bond|money\s+market|ultra\s+short|low\s+duration|short\s+duration|short\s+term|corporate\s+bond|treasury|sdl|goi|t-?bill|floater|banking\s*(&|and)\s*psu)\b/i.test(nm)) {
+        b.other += w;
+      } else {
+        b.debt += w;
+      }
+      continue;
+    }
+
+    // 8. Overseas Equity (valid non-IN ISIN: US/LU/IE/GB/JP/etc.)
+    if (isForeignIsin) {
+      b.intlEquity += w;
+      continue;
+    }
+
+    // 9. Domestic Equity by Market Cap
+    if (catL === 'equity') {
+      if (cap.includes('large')) b.large += w;
+      else if (cap.includes('mid')) b.mid += w;
+      else if (cap.includes('small')) b.small += w;
+      else b.other += w;
+      continue;
+    }
+
+    // 10. Underlying Debt/Liquid Mutual Fund units held inside FoFs
+    if (/\b(liquid|overnight|money\s+market|ultra\s+short|low\s+duration|short\s+duration|short\s+term|medium\s+duration|long\s+duration|dynamic\s+bond|gilt|corporate\s+bond|banking\s*(&|and)\s*psu|debt|bond|floater|credit\s+risk)\b/i.test(nm) && /\b(fund|etf|plan|scheme|growth)\b/i.test(nm)) {
+      b.debt += w;
+      continue;
+    }
+
+    b.other += w;
+  }
+
+  for (const k of Object.keys(b)) {
+    if (b[k] < 0) b[k] = 0;
+  }
+
+  let sum = Object.values(b).reduce((s, v) => s + v, 0);
+  if (sum <= 0) return null;
+
+  if (sum > 100.2) {
+    const excess = sum - 100;
+    if (longDerivTotal > 0 && b.cash > 0) {
+      const deduct = Math.min(b.cash, excess, longDerivTotal + 0.5);
+      b.cash -= deduct;
+      sum -= deduct;
+    }
+    if (sum > 100.2) {
+      const scale = 100 / sum;
+      for (const k of Object.keys(b)) b[k] *= scale;
+    }
+  } else if (sum < 99.5) {
+    const gap = 100 - sum;
+    if (shortDerivTotal > 0.2) {
+      const toCash = Math.min(gap, shortDerivTotal);
+      b.cash += toCash;
+      if (gap - toCash > 0.05) b.other += (gap - toCash);
+    } else {
+      const aaCash = parseCleanNumber(aa.cashAllocation ?? aa.cash) || 0;
+      const aaDebt = parseCleanNumber(aa.debtAllocation ?? aa.debt) || 0;
+      let rem = gap;
+      if (aaCash > b.cash + 0.2) {
+        const addC = Math.min(rem, aaCash - b.cash);
+        b.cash += addC;
+        rem -= addC;
+      }
+      if (rem > 0.2 && aaDebt > b.debt + 0.2) {
+        const addD = Math.min(rem, aaDebt - b.debt);
+        b.debt += addD;
+        rem -= addD;
+      }
+      if (rem > 0.05) b.other += rem;
+    }
+  }
+
+  const out = {};
+  for (const k of Object.keys(b)) {
+    out[k] = roundNum(Math.max(0, b[k]), 2) || 0;
+  }
+  return out;
+}
+
 function normalizeProDetails(d) {
   const expenseRatio = roundNum(parseCleanNumber(d.totalExpensesRatio ?? d.expenseRatio), 2);
   let aumCr = parseCleanNumber(d.aum);
@@ -621,6 +786,7 @@ function normalizeProDetails(d) {
   const aa = d.portfolio?.assetAllocation || {};
   const mc = d.portfolio?.marketCapWeightage || {};
   const conc = d.portfolio?.concentration || {};
+  const allocationBreakdown = computeAllocationBreakdown(rawHoldings, aa, mc);
 
   const rawStars = parseInt(d.morningStarRating, 10);
   const morningStarRating = (Number.isFinite(rawStars) && rawStars >= 1 && rawStars <= 5) ? rawStars : null;
@@ -722,6 +888,7 @@ function normalizeProDetails(d) {
         small: roundNum(parseCleanNumber(mc.smallCap), 2),
         other: roundNum(parseCleanNumber(mc.others), 2)
       },
+      ...(allocationBreakdown ? { allocationBreakdown } : {}),
       concentration: {
         count: conc.numberOfHoldings ?? (holdings.length || null),
         avgMarketCapCr,
@@ -1361,6 +1528,7 @@ async function main() {
         p.fundamentals = { ...(p.fundamentals || {}), ...(fp.fundamentals || {}) };
         p.concentration = { ...(p.concentration || {}), avgMarketCapCr: fp.concentration?.avgMarketCapCr ?? null };
         if (fp.debt) p.debt = fp.debt;
+        if (fp.allocationBreakdown) p.allocationBreakdown = fp.allocationBreakdown;
         if (isDebtOrArbitrage && Array.isArray(fp.holdings) && fp.holdings.length) {
           p.holdings = fp.holdings;
         }

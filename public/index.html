@@ -37,7 +37,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261215l">
+    <link rel="stylesheet" href="assets/styles.css?v=20261215m">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -3413,6 +3413,42 @@
             }
         }
 
+        function buildAllocationSlices(ab, mc = {}, aa = {}) {
+            const hasAb = ab && Object.values(ab).some(v => Number(v) > 0);
+            if (!hasAb) {
+                const fallback = [
+                    { key: 'large', label: 'Large Cap', val: Number(mc?.large) || 0, color: '#0D9488' },
+                    { key: 'mid', label: 'Mid Cap', val: Number(mc?.mid) || 0, color: '#3B82F6' },
+                    { key: 'small', label: 'Small Cap', val: Number(mc?.small) || 0, color: '#F97316' },
+                    { key: 'other', label: 'Cash / Other', val: Number(mc?.other) || 0, color: '#64748B' }
+                ].filter(s => s.val >= 0.1);
+                return { slices: fallback, isGranular: false };
+            }
+            const defs = [
+                { key: 'large', label: 'Large Cap', color: '#0D9488', min: 0.1 },
+                { key: 'mid', label: 'Mid Cap', color: '#3B82F6', min: 0.1 },
+                { key: 'small', label: 'Small Cap', color: '#F97316', min: 0.1 },
+                { key: 'intlEquity', label: 'Overseas Equity', color: '#06B6D4', min: 0.5 },
+                { key: 'debt', label: 'Debt', color: '#6366F1', min: 0.5 },
+                { key: 'gold', label: 'Gold', color: '#EAB308', min: 0.5 },
+                { key: 'silver', label: 'Silver', color: '#94A3B8', min: 0.5 },
+                { key: 'reitInvit', label: 'REITs & InvITs', color: '#A855F7', min: 0.5 },
+                { key: 'cash', label: 'Cash', color: '#64748B', min: 0.5 }
+            ];
+            const slices = [];
+            let otherTotal = Number(ab.other) || 0;
+            for (const d of defs) {
+                const v = Number(ab[d.key]) || 0;
+                if (v >= d.min) slices.push({ key: d.key, label: d.label, val: v, color: d.color });
+                else if (v > 0) otherTotal += v;
+            }
+            if (otherTotal >= 0.5) {
+                slices.push({ key: 'other', label: 'Other', val: otherTotal, color: '#71717A' });
+            }
+            const isGranular = slices.some(s => ['intlEquity', 'debt', 'gold', 'silver', 'reitInvit'].includes(s.key));
+            return { slices, isGranular };
+        }
+
         function computePairOverlap(pA, pB) {
             if (!pA?.holdings?.length || !pB?.holdings?.length) return { pct: 0, commonCount: 0, common: [] };
             const mapA = new Map();
@@ -4307,9 +4343,10 @@
                 <div class="grid grid-cols-1 ${available.length > 1 ? 'xl:grid-cols-2' : ''} gap-6">
                     ${available.map(({ fund, p }) => {
                         const mc = p.marketCap || {};
+                        const allocInfo = buildAllocationSlices(p.allocationBreakdown, mc, p.assetAllocation);
                         const hasEquityMc = Boolean(mc.large || mc.mid || mc.small);
-                        const hasMc = hasEquityMc || Boolean(mc.other);
-                        const isDebtFund = Boolean(p.debt && (p.debt.ytm !== null || p.debt.aaaSovPct !== null) && !hasEquityMc);
+                        const hasMc = allocInfo.slices.length > 0;
+                        const isDebtFund = Boolean(p.debt && (p.debt.ytm !== null || p.debt.aaaSovPct !== null) && !hasEquityMc && !((p.allocationBreakdown?.gold || 0) >= 1 || (p.allocationBreakdown?.silver || 0) >= 1));
                         const cs = p.debt?.creditSplit || null;
                         const allHoldings = p.holdings || [];
                         const showAll = expandedHoldings.has(fund.isin);
@@ -4370,20 +4407,25 @@
                                         ` : ''}
                                     </div>
                                 ` : `
-                                    <!-- Market Cap Pie Chart & Top Sectors (Legend stacked cleanly beneath pie so zero overlap at any width) -->
+                                    <!-- Granular Asset & Market Cap Pie Chart + Top Sectors -->
                                     <div class="flex flex-col sm:flex-row gap-5 sm:gap-6 items-start">
                                         ${hasMc ? `
-                                            <div class="w-full sm:w-[168px] shrink-0 flex flex-col">
-                                                <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">Market Cap Split</h4>
+                                            <div class="w-full ${allocInfo.isGranular ? 'sm:w-[198px]' : 'sm:w-[172px]'} shrink-0 flex flex-col">
+                                                <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">${allocInfo.isGranular ? 'Asset &amp; Cap Split' : 'Market Cap Split'}</h4>
                                                 <div class="flex sm:flex-col items-center gap-4 sm:gap-3">
-                                                    <div class="relative w-[118px] h-[118px] shrink-0">
+                                                    <div class="relative w-[124px] h-[124px] shrink-0">
                                                         <canvas id="mc-pie-${fund.isin}"></canvas>
                                                     </div>
                                                     <div class="flex-1 sm:w-full flex flex-col gap-1.5 text-xs tabular-nums min-w-0">
-                                                        ${mc.large ? `<div class="flex items-center justify-between gap-2"><span class="inline-flex items-center gap-1.5 whitespace-nowrap text-zinc-600 dark:text-zinc-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>Large Cap</span><span class="font-bold text-zinc-900 dark:text-white">${mc.large.toFixed(1)}%</span></div>` : ''}
-                                                        ${mc.mid ? `<div class="flex items-center justify-between gap-2"><span class="inline-flex items-center gap-1.5 whitespace-nowrap text-zinc-600 dark:text-zinc-300"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 shrink-0"></span>Mid Cap</span><span class="font-bold text-zinc-900 dark:text-white">${mc.mid.toFixed(1)}%</span></div>` : ''}
-                                                        ${mc.small ? `<div class="flex items-center justify-between gap-2"><span class="inline-flex items-center gap-1.5 whitespace-nowrap text-zinc-600 dark:text-zinc-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>Small Cap</span><span class="font-bold text-zinc-900 dark:text-white">${mc.small.toFixed(1)}%</span></div>` : ''}
-                                                        ${mc.other ? `<div class="flex items-center justify-between gap-2"><span class="inline-flex items-center gap-1.5 whitespace-nowrap text-zinc-600 dark:text-zinc-300"><span class="w-2.5 h-2.5 rounded-full bg-zinc-400 shrink-0"></span>Other / Cash</span><span class="font-bold text-zinc-900 dark:text-white">${mc.other.toFixed(1)}%</span></div>` : ''}
+                                                        ${allocInfo.slices.map(sl => `
+                                                            <div class="flex items-center justify-between gap-2">
+                                                                <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-zinc-600 dark:text-zinc-300">
+                                                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${sl.color}"></span>
+                                                                    ${sl.label}
+                                                                </span>
+                                                                <span class="font-bold text-zinc-900 dark:text-white">${sl.val.toFixed(1)}%</span>
+                                                            </div>
+                                                        `).join('')}
                                                     </div>
                                                 </div>
                                             </div>
@@ -4434,19 +4476,13 @@
             container.innerHTML = html;
             if (available.length >= 2) renderOverlapPairPanel('0-1');
 
-            // Render Chart.js Pie Charts for Market Cap Split
+            // Render Chart.js Pie Charts for Granular Asset & Market Cap Split
             const dark = isDarkMode();
             const borderCol = dark ? '#0E1627' : '#E5ECF4';
             available.forEach(({ fund, p }) => {
-                const mc = p.marketCap || {};
                 const canvas = gid(`mc-pie-${fund.isin}`);
                 if (!canvas) return;
-                const slices = [
-                    { label: 'Large Cap', val: mc.large || 0, color: '#0D9488' },
-                    { label: 'Mid Cap', val: mc.mid || 0, color: '#3b82f6' },
-                    { label: 'Small Cap', val: mc.small || 0, color: '#f59e0b' },
-                    { label: 'Other / Cash', val: mc.other || 0, color: '#71717a' }
-                ].filter(s => s.val > 0);
+                const { slices } = buildAllocationSlices(p.allocationBreakdown, p.marketCap, p.assetAllocation);
                 if (!slices.length) return;
                 const chart = new Chart(canvas.getContext('2d'), {
                     type: 'pie',
@@ -5784,6 +5820,8 @@
             let wMgr = 0, wMgrDen = 0;
             let db = 0, ca = 0, othA = 0, aDen = 0;
             let large = 0, mid = 0, small = 0, othCap = 0, cDen = 0;
+            const abSum = { large: 0, mid: 0, small: 0, intlEquity: 0, debt: 0, gold: 0, silver: 0, reitInvit: 0, cash: 0, other: 0 };
+            let abDen = 0;
             const sectorMap = new Map();
             const stockMap = new Map();
 
@@ -5796,6 +5834,10 @@
                 if (p.scores?.safety !== null && p.scores?.safety !== undefined) { wSaf += p.scores.safety * f; wSafDen += f; }
                 if (p.scores?.manager !== null && p.scores?.manager !== undefined) { wMgr += p.scores.manager * f; wMgrDen += f; }
 
+                if (p.allocationBreakdown) {
+                    for (const k of Object.keys(abSum)) abSum[k] += (Number(p.allocationBreakdown[k]) || 0) * f;
+                    abDen += f;
+                }
                 if (p.assetAllocation) {
                     db += (p.assetAllocation.debt || 0) * f;
                     ca += (p.assetAllocation.cash || 0) * f;
@@ -5885,24 +5927,18 @@
             const showSafScore = safCovPct >= 60 && avgSaf !== null;
             const showMgrScore = mgrCovPct >= 60 && avgMgr !== null;
 
-            // 3. Unified Market Cap & Cash Pie Slices
-            const dbP = aDen > 0 ? db / aDen : 0;
-            const othOnlyP = aDen > 0 ? othA / aDen : 0;
-            const lP = cDen > 0 ? large / cDen : 0, mP = cDen > 0 ? mid / cDen : 0, sP = cDen > 0 ? small / cDen : 0, oP = cDen > 0 ? othCap / cDen : 0;
-            const showDebtSlice = dbP >= 3;
-            const showGoldSlice = othOnlyP >= 2;
-            const debtSliceVal = showDebtSlice ? Math.min(dbP, oP) : 0;
-            const goldSliceVal = showGoldSlice ? Math.min(othOnlyP, Math.max(0, oP - debtSliceVal)) : 0;
-            const cashSliceVal = Math.max(0, oP - debtSliceVal - goldSliceVal);
-
-            const pieSlices = [
-                { label: 'Large Cap', val: lP, color: '#0D9488', dotCls: 'bg-emerald-500' },
-                { label: 'Mid Cap', val: mP, color: '#3b82f6', dotCls: 'bg-blue-500' },
-                { label: 'Small Cap', val: sP, color: '#f59e0b', dotCls: 'bg-amber-500' },
-                ...(showDebtSlice ? [{ label: 'Debt', val: debtSliceVal, color: '#6366f1', dotCls: 'bg-indigo-500' }] : []),
-                ...(showGoldSlice ? [{ label: 'Gold / Other', val: goldSliceVal, color: '#eab308', dotCls: 'bg-yellow-500' }] : []),
-                { label: 'Cash / Other', val: cashSliceVal, color: '#71717a', dotCls: 'bg-zinc-400' }
-            ].filter(sl => sl.val >= 0.05);
+            // 3. Unified Granular Asset & Market Cap Pie Slices
+            const weightedAb = abDen > 0
+                ? Object.fromEntries(Object.keys(abSum).map(k => [k, abSum[k] / abDen]))
+                : null;
+            const fallbackMc = cDen > 0
+                ? { large: large / cDen, mid: mid / cDen, small: small / cDen, other: othCap / cDen }
+                : {};
+            const fallbackAa = aDen > 0
+                ? { debt: db / aDen, cash: ca / aDen, other: othA / aDen }
+                : {};
+            const xrayAllocInfo = buildAllocationSlices(weightedAb, fallbackMc, fallbackAa);
+            const pieSlices = xrayAllocInfo.slices;
 
             // Default Venn funds (all 2 or 3; if 4+, top 3 by weight with pickers)
             const sortedIdx = norm.map((_, i) => i).sort((a, b) => norm[b].frac - norm[a].frac);
@@ -5960,17 +5996,17 @@
                 <div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 sm:p-5 shadow-sm">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
                         <div class="lg:col-span-6 rounded-xl bg-[#E5ECF4] dark:bg-[#0E1627]/90 border border-zinc-200/80 dark:border-white/5 p-4">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">Market Cap &amp; Cash Mix</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">${xrayAllocInfo.isGranular ? 'Asset &amp; Market Cap Mix' : 'Market Cap &amp; Cash Mix'}</h3>
                             ${pieSlices.length ? `
                                 <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
                                     <div class="relative w-[144px] h-[144px] shrink-0">
                                         <canvas id="xray-mc-pie"></canvas>
                                     </div>
-                                    <div class="flex-1 w-full flex flex-col gap-2 text-xs sm:text-[13px] tabular-nums min-w-0">
+                                    <div class="flex-1 w-full flex flex-col gap-1.5 text-xs sm:text-[13px] tabular-nums min-w-0">
                                         ${pieSlices.map(sl => `
                                             <div class="flex items-center justify-between gap-2">
                                                 <span class="inline-flex items-center gap-2 whitespace-nowrap text-zinc-700 dark:text-zinc-300 font-medium">
-                                                    <span class="w-2.5 h-2.5 rounded-full ${sl.dotCls} shrink-0"></span>
+                                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${sl.color}"></span>
                                                     ${sl.label}
                                                 </span>
                                                 <span class="font-bold text-zinc-900 dark:text-white">${sl.val.toFixed(1)}%</span>
