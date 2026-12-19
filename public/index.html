@@ -37,7 +37,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261219a">
+    <link rel="stylesheet" href="assets/styles.css?v=20261219b">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -3749,7 +3749,7 @@
                             <span class="${isSingle ? 'text-xs sm:text-[13px] px-3 py-1' : 'text-xs px-2.5 py-1'} font-bold rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white shrink-0">${headlineTag}</span>
                         </div>
 
-                        <div class="flex flex-col sm:flex-row items-center ${isSingle ? 'gap-6 sm:gap-8' : 'gap-4 sm:gap-5'}">
+                        <div class="flex ${available.length <= 2 ? 'flex-col sm:flex-row' : 'flex-col'} items-center ${isSingle ? 'gap-6 sm:gap-8' : 'gap-4 sm:gap-5'}">
                             ${renderStyleGridHtml(sb, color, isSingle)}
 
                             <div class="flex-1 w-full min-w-0 flex flex-col ${isSingle ? 'gap-5' : 'gap-3'}">
@@ -3765,9 +3765,9 @@
                                             <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ${isSingle ? 'w-4 h-4' : 'w-3.5 h-3.5'} rounded-full bg-white dark:bg-zinc-950 border-2 border-zinc-900 dark:border-white shadow-md" style="left:${valBarPct}%"></div>
                                         </div>
                                         <div class="flex justify-between gap-1 ${isSingle ? 'text-[11px]' : 'text-[10px]'} font-medium text-zinc-400 whitespace-nowrap">
-                                            <span>${available.length >= 3 ? 'Value' : 'Deep Value'}</span>
+                                            <span>Deep Value</span>
                                             <span>Blend</span>
-                                            <span>${available.length >= 3 ? 'Growth' : 'High Growth'}</span>
+                                            <span>High Growth</span>
                                         </div>
                                     </div>
                                 ` : ''}
