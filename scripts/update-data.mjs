@@ -500,17 +500,26 @@ async function fetchAmfiLiveCatalogAndMeta(directGrowthCodes = new Set()) {
   return { metaMap, categoriesMap: Object.keys(categoriesMap).length > 0 ? categoriesMap : null };
 }
 
+function isRealCashOrReceivable(h) {
+  const nm = (h.name || h.displayName || '').trim();
+  const catL = (h.cat || h.category || '').toLowerCase();
+  const isin = (h.isin || '').trim().toUpperCase();
+  if (/^(treps|trp_|reverse\s*repo|tri-?\s*party\s*repo|cblo|net\s+current|net\s+receivable|receivables?\s*\/\s*\(?payables?\)?|accrued\s+interest|cash\s*(&|and)?\s*(cash|call|equivalents|margin)|clearing\s+corp|margin\s+money)/i.test(nm)) {
+    return true;
+  }
+  if (/^INF[A-Z0-9]{9}$/.test(isin) || /\b(etf|fof|be?es|goldbees|silverbees|juniorbees|niftybees|bankbees|fund|scheme)\b/i.test(nm)) {
+    return false;
+  }
+  return catL.includes('reverse repo') || catL.includes('treps') || catL.includes('net current') || catL.includes('cash');
+}
+
 function filterFofHoldings(holdings) {
   if (!Array.isArray(holdings)) return [];
   return holdings
     .filter((h) => {
       const w = parseCleanNumber(h.w ?? h.weightage);
       if (w === null || w <= 0) return false;
-      const catL = (h.cat || h.category || '').toLowerCase();
-      const nm = (h.name || h.displayName || '').trim();
-      if (catL.includes('reverse repo') || catL.includes('treps') || catL.includes('net current') || catL.includes('cash')) return false;
-      if (/^(treps|trp_|reverse repo|tri-?party\s*repo|cblo|net current|net\s+receivable|receivables?\s*\/\s*\(?payables?\)?|accrued\s+interest|cash\s*(&|and)?\s*(cash|call|equivalents|margin)|clearing\s+corp|margin\s+money)/i.test(nm)) return false;
-      return true;
+      return !isRealCashOrReceivable(h);
     })
     .sort((a, b) => (parseCleanNumber(b.w ?? b.weightage) || 0) - (parseCleanNumber(a.w ?? a.weightage) || 0));
 }
@@ -533,17 +542,17 @@ function classifyFallbackFofHolding(h) {
   if (/\bgold\b|\bgoldbees\b/i.test(nm) || /^gold$/i.test(sec)) return 'gold';
   if (/\bsilver\b|\bsilverbees\b/i.test(nm) || /^silver$/i.test(sec)) return 'silver';
   if (/^IN[EF][A-Z0-9]{3}25\d{4}$/.test(isin) || /\b(reit|invit|realty trust|real estate trust|infra trust)\b/i.test(nm)) return 'reitInvit';
-  if (isForeign || /\b(s&p\s*500|nasdaq|us\s+equity|us\s+tech|global|world|europe|japan|china|taiwan|brazil|asean|hang\s+seng|msci\s+world|msci\s+em|spdr|ishares|vanguard|invesco\s+qqq|jpmorgan|franklin\s+u\.?s\.?|blackrock|schroder|fidelity\s+global|pgim\s+jennison)\b/i.test(nm)) {
-    return 'intlEquity';
+  if (isForeign || /\b(s&p\s*500|nasdaq|us\s+equity|us\s+tech|us\s+treasury|global|world|europe|japan|china|taiwan|brazil|asean|hang\s+seng|msci\s+world|msci\s+em|spdr|ishares|vanguard|invesco\s+qqq|jpmorgan|franklin\s+u\.?s\.?|blackrock|schroder|fidelity\s+global|pgim\s+jennison)\b/i.test(nm)) {
+    return /\btreasury|bond|debt\b/i.test(nm) ? 'debt' : 'intlEquity';
   }
   if (catL === 'debt' || catL === 'money market' || /\b(liquid|overnight|gilt|sdl|bharat\s*bond|corporate\s*bond|debt|bond|short\s*term|ultra\s*short|low\s*duration|short\s*duration|medium\s*duration|medium\s*term|long\s*duration|dynamic\s*bond|dynamic\s*term|floating|floater|credit\s*risk|money\s*market|banking\s*(&|and)\s*psu|treasury|t-?bill|target\s*maturity|constant\s*maturity|psu\s*debt)\b/i.test(nm)) {
     return 'debt';
   }
-  if (/\b(nifty\s*50(?!\s*value|\s*equal)?\b|nifty\s*100\b|nifty\s*next\s*50|sensex|nifty\s*bank|bankbees|nifty\s*it|itbees|large\s*cap|bluechip|top\s*100|top\s*200|niftybees|juniorbees|bharat\s*22|cpse\s*etf|psu\s*bank\s*etf|private\s*bank\s*etf|pharma\s*etf|fmcg\s*etf|auto\s*etf|infra\s*etf|healthcare\s*etf|energy\s*etf)\b/i.test(nm)) {
-    return 'large';
-  }
   if (/\b(midcap|mid\s*cap|mid150|nifty\s*mid)\b/i.test(nm)) return 'mid';
   if (/\b(smallcap|small\s*cap|small250)\b/i.test(nm)) return 'small';
+  if (/\b(nifty\s*50(?!\s*value|\s*equal)?\b|nifty\s*100\b|nifty\s*200\b|nifty\s*next\s*50|sensex|nifty\s*bank|bankbees|nifty\s*it|itbees|large\s*cap|bluechip|top\s*100|top\s*200|niftybees|juniorbees|bharat\s*22|cpse\s*etf|psu\s*bank\s*etf|private\s*bank\s*etf|pharma\s*etf|fmcg\s*etf|auto\s*etf|infra\s*etf|healthcare\s*etf|energy\s*etf|bse\s*hospitals|bse\s*power|nifty\s*500\s*momentum|capital\s*markets\s*etf|ev\s*&|defence\s*etf|internet\s*etf|pse\s*etf)\b/i.test(nm)) {
+    return 'large';
+  }
   if (catL === 'equity') {
     const capL = (h.categorization || h.cap || '').toLowerCase();
     if (capL.includes('large')) return 'large';

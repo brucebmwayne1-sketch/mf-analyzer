@@ -37,7 +37,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261215r">
+    <link rel="stylesheet" href="assets/styles.css?v=20261219a">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -176,7 +176,7 @@
                     <div class="relative w-full" id="home-search-container">
                         <div class="relative flex items-center bg-cardLight dark:bg-cardDark rounded-2xl ring-1 ring-zinc-300 dark:ring-white/15 shadow-sm focus-within:ring-2 focus-within:ring-brand-500/60 dark:focus-within:ring-brand-400/60 transition-colors">
                             <svg class="absolute left-4 w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                            <input id="home-search-input" type="text" autocomplete="off" placeholder="Search any fund (Parag Parikh, HDFC Mid Cap, Quant...)" class="w-full pl-11 pr-4 py-3 sm:py-3.5 bg-transparent border-0 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none">
+                            <input id="home-search-input" type="text" autocomplete="off" placeholder="Search any mutual fund..." class="w-full pl-11 pr-4 py-3 sm:py-3.5 bg-transparent border-0 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none">
                         </div>
                         <div id="home-suggestions" class="hidden absolute left-0 right-0 mt-2 bg-cardLight dark:bg-cardDark rounded-2xl shadow-2xl ring-1 ring-zinc-300 dark:ring-white/15 z-50 overflow-hidden"></div>
                     </div>
@@ -277,10 +277,10 @@
                             <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mr-0.5 shrink-0">Quick Filters:</span>
                             <div id="quick-filter-chips" class="flex items-center gap-1.5 flex-wrap"></div>
                         </div>
-                        <div id="screener-benchmark-bar" class="flex items-center gap-1.5 flex-wrap">
-                            <span class="inline-flex items-center gap-1 text-xs font-semibold text-zinc-500 dark:text-zinc-400 mr-1">
+                        <div id="screener-benchmark-bar" class="flex items-center gap-1.5 flex-wrap shrink-0">
+                            <span class="inline-flex items-center gap-1 text-xs font-semibold text-zinc-500 dark:text-zinc-400 mr-1 whitespace-nowrap">
                                 <span>Benchmarks:</span>
-                                <span role="button" tabindex="0" class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="<strong>Real Investable Benchmarks</strong><br><br>We use actual Direct-Plan Index Mutual Funds (UTI Nifty 50, ICICI Pru Nifty Next 50, Motilal Oswal Midcap 150 / Smallcap 250 / Nifty 500) instead of raw paper indices — because you can't invest directly in an index. This shows true, real-world returns you could actually earn.">
+                                <span role="button" tabindex="0" aria-label="About real investable benchmarks" class="info-tooltip inline-flex items-center p-0.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="<strong>Real Investable Benchmarks</strong><br><br>We use actual Direct-Plan Index Mutual Funds (UTI Nifty 50, ICICI Pru Nifty Next 50, Motilal Oswal Midcap 150 / Smallcap 250 / Nifty 500) instead of raw paper indices — because you can't invest directly in an index. This shows true, real-world returns you could actually earn.">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 </span>
                             </span>
@@ -465,7 +465,7 @@
                                 <span>Benchmark</span>
                             </label>
                             <select id="benchmark-select" disabled aria-label="Benchmark Index Fund" class="fp-select min-w-[155px] pl-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-[13px] font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 disabled:opacity-45 disabled:cursor-not-allowed"></select>
-                            <span id="benchmark-info-tip" role="button" tabindex="0" class="info-tooltip inline-flex items-center p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="<strong>Real Index Fund Benchmark</strong><br><br>We compare against actual Direct-Plan Index Mutual Funds instead of a raw index — because you can't invest directly in an index. This shows true, real-world returns you could actually earn.">
+                            <span id="benchmark-info-tip" role="button" tabindex="0" aria-label="About real index fund benchmark" class="info-tooltip inline-flex items-center p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="<strong>Real Index Fund Benchmark</strong><br><br>We compare against actual Direct-Plan Index Mutual Funds instead of a raw index — because you can't invest directly in an index. This shows true, real-world returns you could actually earn.">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             </span>
                         </div>
@@ -478,7 +478,7 @@
                                 <input type="checkbox" id="nifty-toggle-mobile" class="rounded w-3.5 h-3.5 accent-brand-600 dark:accent-brand-400 cursor-pointer">
                                 <span id="mobile-bench-label">vs Nifty 50</span>
                             </label>
-                            <span id="benchmark-info-tip-mobile" role="button" tabindex="0" class="info-tooltip inline-flex items-center p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="<strong>Real Index Fund Benchmark</strong><br><br>We compare against actual Direct-Plan Index Mutual Funds instead of a raw index — because you can't invest directly in an index. This shows true, real-world returns you could actually earn.">
+                            <span id="benchmark-info-tip-mobile" role="button" tabindex="0" aria-label="About real index fund benchmark" class="info-tooltip inline-flex items-center p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="<strong>Real Index Fund Benchmark</strong><br><br>We compare against actual Direct-Plan Index Mutual Funds instead of a raw index — because you can't invest directly in an index. This shows true, real-world returns you could actually earn.">
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             </span>
                         </div>
@@ -700,7 +700,7 @@
 
                 <!-- Gentle Mobile Nudge for Full Desktop Terminal -->
                 <div class="md:hidden px-4 py-3 text-center text-[11px] text-zinc-400 border-t border-zinc-100 dark:border-white/5 bg-zinc-50/40 dark:bg-[#0F172A]/60">
-                    Open on laptop for Style Matrix, Crash Tests, Benchmark &amp; Regular Plan compare.
+                    Open on laptop for Style Matrix, Yearly Returns &amp; Crash Tests.
                 </div>
             </div>
         </section>
@@ -773,15 +773,19 @@
                     <div class="relative flex-1 max-w-xl" id="xray-search-container">
                         <div class="relative flex items-center bg-white dark:bg-zinc-900 rounded-xl ring-1 ring-zinc-300 dark:ring-white/15 focus-within:ring-2 focus-within:ring-brand-500/60 transition-all">
                             <svg class="absolute left-3.5 w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                            <input id="xray-search-input" type="text" autocomplete="off" placeholder="Add a fund you hold (e.g. Parag Parikh, HDFC Mid)..." class="w-full pl-10 pr-4 py-2 bg-transparent border-0 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none">
+                            <input id="xray-search-input" type="text" autocomplete="off" placeholder="Add a mutual fund to X-Ray..." class="w-full pl-10 pr-4 py-2 bg-transparent border-0 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none">
                         </div>
                         <div id="xray-suggestions" class="hidden absolute left-0 right-0 mt-2 bg-cardLight dark:bg-zinc-900 rounded-2xl shadow-2xl ring-1 ring-zinc-300 dark:ring-white/15 z-50 overflow-hidden"></div>
                     </div>
 
                     <div id="xray-actions-bar" class="hidden flex-wrap items-center gap-2 shrink-0">
+                        <div id="xray-weight-status" class="hidden items-center gap-1.5"></div>
                         <button onclick="copyXrayShareLink()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-brand-500 text-xs font-bold text-zinc-700 dark:text-zinc-200 transition-colors">
                             <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
                             Share X-Ray
+                        </button>
+                        <button onclick="clearXrayFunds()" class="inline-flex items-center px-2.5 py-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 hover:border-rose-400/50 hover:text-rose-500 text-xs font-semibold text-zinc-500 dark:text-zinc-400 transition-colors" title="Clear all funds">
+                            Clear
                         </button>
                     </div>
                 </div>
@@ -1213,7 +1217,7 @@
         let processVersion = 0;
         let portfolioRenderVersion = 0;
         let styleRenderVersion = 0;
-        let chartPromise = null, xlsxPromise = null;
+        let chartPromise = null;
         let searchTimeout, homeSearchTimeout;
 
         function formatFullDate(dateStr) {
@@ -1227,12 +1231,12 @@
             if (!n) return '';
             if (n.includes('TER')) return n.substring(0, 26);
             const isReg = /\(Reg(?:ular)?\)|\bRegular Plan\b/i.test(n);
-            const cleaned = n.replace(/[★⭐]\s*/g, '').replace(/\((?:Reg|Regular)\)/gi, '').replace(/\b(Direct|Regular|Plan|Option|Growth|Gr|Fund|Mutual)\b/gi, '').replace(/[-_()]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+            const cleaned = n.replace(/[★⭐]\s*/g, '').replace(/\((?:Reg|Regular)\)/gi, '').replace(/\b(Direct|Regular|Plan|Option|Growth|Gr|Fund|Mutual)\b/gi, '').replace(/[-_()]/g, ' ').replace(/\s{2,}/g, ' ').replace(/[.\s,/-]+$/, '').trim();
             const trimWord = (s, max) => {
                 if (s.length <= max) return s;
                 const cut = s.slice(0, max);
                 const sp = cut.lastIndexOf(' ');
-                return (sp >= Math.floor(max * 0.55) ? cut.slice(0, sp) : cut).replace(/[\s,&/-]+$/, '') + '…';
+                return (sp >= Math.floor(max * 0.55) ? cut.slice(0, sp) : cut).replace(/[.\s,&/-]+$/, '') + '…';
             };
             return isReg ? `${trimWord(cleaned, 28)} (Reg)` : trimWord(cleaned, 34);
         }
@@ -1248,7 +1252,6 @@
             });
         }
         const ensureChart = () => window.Chart ? Promise.resolve(window.Chart) : (chartPromise ||= loadScriptOnce('https://cdn.jsdelivr.net/npm/chart.js', 'Chart'));
-        const ensureXlsx = () => window.XLSX ? Promise.resolve(window.XLSX) : (xlsxPromise ||= loadScriptOnce('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', 'XLSX'));
 
         function showToast(msg, isError = false) {
             const t = document.createElement('div');
@@ -1264,6 +1267,7 @@
             if (!tt) return;
             let activeTrigger = null;
             let pinnedTrigger = null;
+            let pinnedAt = 0;
 
             const isHoverTip = el => el?.dataset?.tipHover === '1';
 
@@ -1297,8 +1301,12 @@
                 const r = t.getBoundingClientRect();
                 const ttH = tt.offsetHeight;
                 const ttW = tt.offsetWidth;
+                const bottomSafe = window.innerWidth < 768 ? 76 : 12;
                 const aboveTop = r.top - ttH - 8;
-                const top = aboveTop >= 10 ? aboveTop : Math.min(window.innerHeight - ttH - 10, r.bottom + 8);
+                const belowTop = r.bottom + 8;
+                const top = aboveTop >= 10
+                    ? aboveTop
+                    : Math.max(10, Math.min(window.innerHeight - ttH - bottomSafe, belowTop));
                 const maxLeft = Math.max(12, window.innerWidth - ttW - 12);
                 const left = Math.min(maxLeft, Math.max(12, r.left - ttW / 2 + r.width / 2));
                 tt.style.top = top + 'px';
@@ -1320,20 +1328,21 @@
                 hideNow();
             });
 
-            // Click-to-open popovers for all (i) info icons — instant 0ms open/close, zero accidental popups while moving cursor
+            // Click/tap-to-open popovers for all (i) info icons (and tap-to-open on touch for Venn badges) — instant 0ms open/close
             document.addEventListener('click', e => {
                 if (e.target.closest('#global-tooltip')) {
                     if (e.target.closest('a[href]')) setTimeout(hideNow, 50);
                     return;
                 }
                 const t = e.target.closest('.info-tooltip');
-                if (t && !isHoverTip(t)) {
+                if (t && (!isHoverTip(t) || window.innerWidth < 768)) {
                     e.preventDefault();
                     e.stopPropagation();
                     if (pinnedTrigger === t) {
                         hideNow();
                     } else {
                         pinnedTrigger = t;
+                        pinnedAt = Date.now();
                         renderAndPosition(t);
                     }
                     return;
@@ -1346,10 +1355,12 @@
                 if ((e.key === 'Enter' || e.key === ' ') && e.target?.classList?.contains('info-tooltip') && !isHoverTip(e.target)) {
                     e.preventDefault();
                     if (pinnedTrigger === e.target) hideNow();
-                    else { pinnedTrigger = e.target; renderAndPosition(e.target); }
+                    else { pinnedTrigger = e.target; pinnedAt = Date.now(); renderAndPosition(e.target); }
                 }
             });
-            window.addEventListener('scroll', () => { if (activeTrigger) hideNow(); }, true);
+            window.addEventListener('scroll', () => {
+                if (activeTrigger && (!pinnedTrigger || Date.now() - pinnedAt > 250)) hideNow();
+            }, true);
         }
 
         function initTheme() {
@@ -1750,8 +1761,9 @@
         function renderScoreFormulaFooter(showFormulaLink = true, extraCls = 'mt-1.5') {
             return `
                 <div class="inline-flex items-center gap-1 ${extraCls} leading-none">
-                    <span role="button" tabindex="0" class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200" data-tooltip="${SCORES_SUMMARY_TIP.replace(/"/g, '&quot;')}" data-tip-link="methodology.html" aria-label="Explain Return, Safety, and Manager scores">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span role="button" tabindex="0" class="info-tooltip inline-flex items-center gap-1 p-1 -m-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200" data-tooltip="${SCORES_SUMMARY_TIP.replace(/"/g, '&quot;')}" data-tip-link="methodology.html" aria-label="Explain Return, Safety, and Manager scores">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span class="md:hidden text-[10px] font-medium tracking-tight">About scores</span>
                     </span>
                     ${showFormulaLink ? '<a href="methodology.html" target="_blank" rel="noopener" class="hidden md:inline-block text-[10px] font-medium tracking-tight text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Score formulas ↗</a>' : ''}
                 </div>
@@ -2043,8 +2055,8 @@
                 const beatLine = beat
                     ? `<div class="mt-3.5 pt-3 border-t border-zinc-100 dark:border-white/5">
                          <div class="flex items-center justify-between text-[11px] mb-1.5">
-                           <span class="text-zinc-500 dark:text-zinc-400 truncate pr-2">${beat.beatCount} of ${beat.totalEligible} funds beat ${beat.benchmarkShortName} (5Y)</span>
-                           <span class="font-bold tabular-nums ${beat.beatPct >= 50 ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400'}">${beat.beatPct}%</span>
+                           <span class="text-zinc-500 dark:text-zinc-400 truncate pr-2">${beat.beatCount}/${beat.totalEligible} beat ${beat.benchmarkShortName} (5Y)</span>
+                           <span class="font-bold tabular-nums shrink-0 ${beat.beatPct >= 50 ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400'}">${beat.beatPct}%</span>
                          </div>
                          <div class="w-full h-1 rounded-full bg-zinc-100 dark:bg-white/10 overflow-hidden">
                            <div class="h-full rounded-full ${beat.beatPct >= 50 ? 'bg-brand-500' : 'bg-zinc-400 dark:bg-zinc-500'}" style="width:${beat.beatPct}%"></div>
@@ -2927,7 +2939,6 @@
 
         function renderMobileScreenerCards(data) {
             const pillsEl = gid('mobile-metric-pills');
-            const benchEl = gid('mobile-screener-bench');
             const cardsEl = gid('screener-mobile-cards');
             if (!cardsEl) return;
 
@@ -2939,31 +2950,6 @@
                     const on = m.id === activeMetric.id;
                     return `<button type="button" onclick="selectMobileMetric('${m.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${on ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-sm' : 'bg-zinc-100 dark:bg-white/5 text-zinc-600 dark:text-zinc-300 border border-zinc-200/80 dark:border-white/10'}">${m.label}${on ? arrow : ''}</button>`;
                 }).join('');
-            }
-
-            if (benchEl) {
-                const avgVal = currentCategoryPayload?.categoryAverages?.[activeMetric.id];
-                const defBench = precomputedBenchmarks.find(b => b.isin === currentCategoryPayload?.benchmarkIsin);
-                const benchVal = defBench ? defBench[activeMetric.id] : null;
-                const fmtSimple = (v, kind) => {
-                    if (v === null || v === undefined || Number.isNaN(v)) return null;
-                    if (kind === 'score') return `${Math.round(v)}/100`;
-                    if (kind === 'aum') return formatAum(v);
-                    return `${v.toFixed(2)}%`;
-                };
-                const avgStr = fmtSimple(avgVal, activeMetric.kind);
-                const bStr = fmtSimple(benchVal, activeMetric.kind);
-                if (avgStr || bStr) {
-                    benchEl.innerHTML = `
-                        <span class="font-semibold text-zinc-600 dark:text-zinc-300 truncate">${avgStr ? `Category Avg (${activeMetric.short}): <strong class="text-zinc-900 dark:text-white">${avgStr}</strong>` : activeMetric.label}</span>
-                        ${bStr ? `<span class="shrink-0 font-bold text-brand-700 dark:text-brand-400">${defBench.label.replace(/\s*\(Index\)/i, '')}: ${bStr}</span>` : ''}
-                    `;
-                    benchEl.classList.remove('hidden');
-                    benchEl.classList.add('flex');
-                } else {
-                    benchEl.classList.add('hidden');
-                    benchEl.classList.remove('flex');
-                }
             }
 
             if (!data.length) {
@@ -3770,18 +3756,18 @@
                                 ${valBarPct !== null ? `
                                     <div class="${isSingle ? 'space-y-2.5' : 'space-y-2'}">
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="inline-flex items-center gap-1 ${isSingle ? 'text-xs sm:text-[13px]' : 'text-xs'} font-semibold text-zinc-600 dark:text-zinc-300">
+                                            <span class="inline-flex items-center gap-1 ${isSingle ? 'text-xs sm:text-[13px]' : 'text-xs'} font-semibold text-zinc-600 dark:text-zinc-300 whitespace-nowrap">
                                                 Valuation Style ${mkInfo(valInfoTip)}
                                             </span>
-                                            <span class="${isSingle ? 'text-xs px-2.5 py-0.5' : 'text-[11px] px-2 py-0.5'} font-bold rounded-md ${valBadgeCls}">${valLabel}</span>
+                                            <span class="${isSingle ? 'text-xs px-2.5 py-0.5' : 'text-[11px] px-2 py-0.5'} font-bold rounded-md whitespace-nowrap shrink-0 ${valBadgeCls}">${valLabel}</span>
                                         </div>
                                         <div class="relative ${isSingle ? 'h-2.5' : 'h-2'} rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500">
                                             <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ${isSingle ? 'w-4 h-4' : 'w-3.5 h-3.5'} rounded-full bg-white dark:bg-zinc-950 border-2 border-zinc-900 dark:border-white shadow-md" style="left:${valBarPct}%"></div>
                                         </div>
-                                        <div class="flex justify-between ${isSingle ? 'text-[11px]' : 'text-[10px]'} font-medium text-zinc-400">
-                                            <span>Deep Value</span>
+                                        <div class="flex justify-between gap-1 ${isSingle ? 'text-[11px]' : 'text-[10px]'} font-medium text-zinc-400 whitespace-nowrap">
+                                            <span>${available.length >= 3 ? 'Value' : 'Deep Value'}</span>
                                             <span>Blend</span>
-                                            <span>High Growth</span>
+                                            <span>${available.length >= 3 ? 'Growth' : 'High Growth'}</span>
                                         </div>
                                     </div>
                                 ` : ''}
@@ -4439,9 +4425,9 @@
                             : '';
                         return `
                             <div class="bg-[#E5ECF4] dark:bg-[#0E1627] rounded-2xl border border-zinc-200 dark:border-white/10 p-4 md:p-5 flex flex-col gap-5">
-                                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-200 dark:border-white/5">
-                                    ${fundCell(fund)}
-                                    <span class="text-[11px] md:text-xs text-zinc-400 shrink-0">${p.asOf ? 'Portfolio: ' + p.asOf : ''}</span>
+                                <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-200 dark:border-white/5">
+                                    <div class="min-w-0 flex-1">${fundCell(fund)}</div>
+                                    <span class="text-[11px] md:text-xs text-zinc-400 shrink-0">${p.asOf ? `<span class="hidden sm:inline">Portfolio: </span>${p.asOf}` : ''}</span>
                                 </div>
 
                                 ${isDebtFund ? `
@@ -4691,12 +4677,15 @@
 
             if (gid('search-input')) { gid('search-input').value = ''; gid('search-input').dispatchEvent(new Event('input')); }
             gid('suggestions')?.classList.add('hidden');
+            gid('analyzer-empty')?.classList.add('hidden');
+            gid('dashboard')?.classList.remove('hidden');
+            gid('dashboard')?.classList.add('flex');
             gid('chart-loading')?.classList.remove('hidden');
             gid('chart-loading')?.classList.add('flex');
 
             try {
                 const [dataParsed] = await Promise.all([loadNavParsed(isin), loadPortfolio(isin), ensureChart()]);
-                if (dataParsed.length < 2) throw new Error('Insufficient NAV history for this fund.');
+                if (dataParsed.length < 2) throw new Error('Insufficient NAV history for this newly launched fund.');
                 const color = CHART_COLORS.find(col => !selected.some(s => s.color === col)) || '#0D9488';
                 selected.push({ isin, name, color, dataParsed });
                 renderTags();
@@ -4706,10 +4695,18 @@
                 showToast(err.message, true);
                 gid('chart-loading')?.classList.add('hidden');
                 gid('chart-loading')?.classList.remove('flex');
+                if (!selected.length) {
+                    gid('dashboard')?.classList.add('hidden');
+                    gid('dashboard')?.classList.remove('flex');
+                    gid('analyzer-empty')?.classList.remove('hidden');
+                }
             }
         }
 
         async function addMultipleFundsByIsin(items, opts = {}) {
+            gid('analyzer-empty')?.classList.add('hidden');
+            gid('dashboard')?.classList.remove('hidden');
+            gid('dashboard')?.classList.add('flex');
             gid('chart-loading')?.classList.remove('hidden');
             gid('chart-loading')?.classList.add('flex');
             try {
@@ -4724,6 +4721,7 @@
                         selected.push({ isin: it.isin, name: it.name, color, dataParsed: it.dataParsed });
                     }
                 });
+                if (!selected.length) throw new Error('Insufficient NAV history for selected funds.');
                 renderTags();
                 if (!opts.skipHistory) syncAnalyzerUrl();
                 await processAnalyzer();
@@ -4731,6 +4729,11 @@
                 showToast(err.message, true);
                 gid('chart-loading')?.classList.add('hidden');
                 gid('chart-loading')?.classList.remove('flex');
+                if (!selected.length) {
+                    gid('dashboard')?.classList.add('hidden');
+                    gid('dashboard')?.classList.remove('flex');
+                    gid('analyzer-empty')?.classList.remove('hidden');
+                }
             }
         }
 
@@ -5263,7 +5266,7 @@
                 const titleCls = isSingle ? 'text-lg sm:text-[21px]' : (isPair ? 'text-base sm:text-[17.5px]' : 'text-sm sm:text-[15px]');
                 const kpiCls = isSingle ? 'text-3xl sm:text-[40px]' : (isPair ? 'text-2xl sm:text-[34px]' : 'text-2xl sm:text-[28px]');
                 const quickFactsHtml = isSingle && !s.isBenchmark && (terVal !== null || aumVal !== null || catVal || worstFall !== null)
-                    ? `<div class="hidden lg:flex flex-1 items-center justify-center gap-7 xl:gap-10 px-6 border-x border-zinc-200/80 dark:border-white/10 tabular-nums">
+                    ? `<div class="hidden lg:flex flex-1 items-center justify-center gap-7 xl:gap-10 px-6 ${hasScores ? 'border-x' : 'border-l'} border-zinc-200/80 dark:border-white/10 tabular-nums">
                            ${catVal ? `<div><div class="text-xs font-medium text-zinc-400">Category</div><div class="text-[15px] font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">${catVal}</div></div>` : ''}
                            ${aumVal !== null ? `<div><div class="text-xs font-medium text-zinc-400">Fund Size</div><div class="text-[15px] font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">${formatAum(aumVal)}</div></div>` : ''}
                            ${!isReg && terVal !== null ? `<div><div class="text-xs font-medium text-zinc-400">Exp. Ratio</div><div class="text-[15px] font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">${Number(terVal).toFixed(2)}%</div></div>` : ''}
@@ -5484,9 +5487,13 @@
             series.forEach(s => {
                 const dates = s.dObjs;
                 if (calcMode === 'sip') {
+                    const fixedMonthsMap = { '1Y': 12, '3Y': 36, '5Y': 60, '7Y': 84, '10Y': 120 };
+                    const maxInst = fixedMonthsMap[calcPeriod] || Infinity;
+                    const lastAllowedMs = dates.at(-1).getTime() - 15 * 86400000;
                     let u = 0, inv = 0, cfs = [], td = new Date(dates[0]);
                     let mIdx = 0;
                     for (let i = 0; i < dates.length; i++) {
+                        if (mIdx >= maxInst || dates[i].getTime() > lastAllowedMs) break;
                         if (dates[i] >= td) {
                             u += sipAmount / s.pNavs[i];
                             inv += sipAmount;
@@ -5692,9 +5699,8 @@
             }).filter(Boolean);
             if (!items.length) return;
             closeWatchlistModal();
-            const eq = +(100 / items.length).toFixed(1);
-            xrayItems = items.map(x => ({ ...x, weight: eq }));
-            saveXrayToStorage();
+            xrayItems = items;
+            equalizeXrayWeights(false);
             switchWorkspace('xray');
         }
 
@@ -5787,17 +5793,66 @@
                 item.weight = v;
                 saveXrayToStorage();
                 syncXrayUrl(true);
+                updateXrayWeightStatus();
                 renderXrayReport();
             }
         }
 
         function equalizeXrayWeights(rerender = true) {
             if (!xrayItems.length) return;
-            const eq = +(100 / xrayItems.length).toFixed(1);
-            xrayItems.forEach(x => { x.weight = eq; });
+            const n = xrayItems.length;
+            const base = Math.floor(100 / n);
+            const rem = 100 - base * n;
+            xrayItems.forEach((x, idx) => { x.weight = base + (idx < rem ? 1 : 0); });
             saveXrayToStorage();
             syncXrayUrl(true);
             if (rerender) renderXrayWorkspace();
+        }
+
+        function normalizeXrayWeights() {
+            if (!xrayItems.length) return;
+            const sum = xrayItems.reduce((s, x) => s + (Number(x.weight) || 0), 0);
+            if (sum <= 0) return equalizeXrayWeights(true);
+            let allocated = 0;
+            xrayItems.forEach((x, idx) => {
+                if (idx === xrayItems.length - 1) {
+                    x.weight = Math.max(0, Math.round((100 - allocated) * 10) / 10);
+                } else {
+                    const w = Math.round(((Number(x.weight) || 0) / sum) * 1000) / 10;
+                    x.weight = w;
+                    allocated += w;
+                }
+            });
+            saveXrayToStorage();
+            syncXrayUrl(true);
+            renderXrayWorkspace();
+        }
+
+        function clearXrayFunds() {
+            xrayItems = [];
+            saveXrayToStorage();
+            syncXrayUrl(true);
+            renderXrayWorkspace();
+        }
+
+        function updateXrayWeightStatus() {
+            const el = gid('xray-weight-status');
+            if (!el) return;
+            if (!xrayItems.length) {
+                el.classList.add('hidden');
+                el.classList.remove('inline-flex');
+                return;
+            }
+            const sum = Math.round(xrayItems.reduce((s, x) => s + (Number(x.weight) || 0), 0) * 10) / 10;
+            if (Math.abs(sum - 100) <= 0.15) {
+                el.classList.add('hidden');
+                el.classList.remove('inline-flex');
+                el.innerHTML = '';
+            } else {
+                el.classList.remove('hidden');
+                el.classList.add('inline-flex');
+                el.innerHTML = `<span class="text-[11px] font-bold text-amber-600 dark:text-amber-400 tabular-nums">Total: ${sum}%</span><button type="button" onclick="normalizeXrayWeights()" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-[11px] font-bold text-amber-700 dark:text-amber-300 transition-colors">Fix to 100%</button>`;
+            }
         }
 
         function buildEquityHoldingMap(p) {
@@ -5840,7 +5895,8 @@
                 const u1 = Math.max(0, 100 - ov.pct);
                 const c0 = f0.color, c1 = f1.color;
                 const pCol = pillColor(ov.pct);
-                const tip01 = escAttr(`${getShortName(f0.name)} ∩ ${getShortName(f1.name)}: ${ov.pct.toFixed(1)}% overlap (${ov.commonCount} common stocks)`);
+                const tip01 = escAttr(`${getShortName(f0.name)} ∩ ${getShortName(f1.name)}: ${ov.pct.toFixed(1)}% overlap (${ov.commonCount} common ${ov.commonCount === 1 ? 'stock' : 'stocks'})`);
+                const pct2Lbl = ov.pct > 0 && ov.pct < 0.5 ? '<1%' : `${ov.pct.toFixed(0)}%`;
 
                 return `
                     <svg viewBox="0 0 480 284" class="w-full max-w-[470px] mx-auto h-auto select-none" role="img" aria-label="2-fund portfolio overlap Venn diagram">
@@ -5863,8 +5919,8 @@
                         <!-- Center overlap pill -->
                         <g class="info-tooltip cursor-help" data-tip-hover="1" data-tooltip="${tip01}" filter="url(#venn-shadow-2)">
                             <rect x="194" y="128" width="92" height="56" rx="16" fill="${pillBg}" stroke="${pCol}" stroke-width="1.8"></rect>
-                            <text x="240" y="154" text-anchor="middle" fill="${pCol}" font-size="20" font-weight="800" class="tabular-nums">${ov.pct.toFixed(0)}%</text>
-                            <text x="240" y="172" text-anchor="middle" fill="${mutedCol}" font-size="10.5" font-weight="600">${ov.commonCount} stocks</text>
+                            <text x="240" y="154" text-anchor="middle" fill="${pCol}" font-size="20" font-weight="800" class="tabular-nums">${pct2Lbl}</text>
+                            <text x="240" y="172" text-anchor="middle" fill="${mutedCol}" font-size="10.5" font-weight="600">${ov.commonCount} ${ov.commonCount === 1 ? 'stock' : 'stocks'}</text>
                         </g>
                     </svg>
                 `;
@@ -5900,10 +5956,11 @@
             const c0 = f0.color, c1 = f1.color, c2 = f2.color;
             const col01 = pillColor(ov01.pct), col02 = pillColor(ov02.pct), col12 = pillColor(ov12.pct), colAbc = pillColor(abcPct);
 
-            const tip01 = escAttr(`${getShortName(f0.name)} ∩ ${getShortName(f1.name)}: ${ov01.pct.toFixed(1)}% (${ov01.commonCount} common stocks)`);
-            const tip02 = escAttr(`${getShortName(f0.name)} ∩ ${getShortName(f2.name)}: ${ov02.pct.toFixed(1)}% (${ov02.commonCount} common stocks)`);
-            const tip12 = escAttr(`${getShortName(f1.name)} ∩ ${getShortName(f2.name)}: ${ov12.pct.toFixed(1)}% (${ov12.commonCount} common stocks)`);
-            const tipAbc = escAttr(`Common across all 3 funds: ${abcPct.toFixed(1)}% (${abcCount} stocks held by all 3)`);
+            const fmtVennPct = v => (v > 0 && v < 0.5) ? '<1%' : `${v.toFixed(0)}%`;
+            const tip01 = escAttr(`${getShortName(f0.name)} ∩ ${getShortName(f1.name)}: ${ov01.pct.toFixed(1)}% (${ov01.commonCount} common ${ov01.commonCount === 1 ? 'stock' : 'stocks'})`);
+            const tip02 = escAttr(`${getShortName(f0.name)} ∩ ${getShortName(f2.name)}: ${ov02.pct.toFixed(1)}% (${ov02.commonCount} common ${ov02.commonCount === 1 ? 'stock' : 'stocks'})`);
+            const tip12 = escAttr(`${getShortName(f1.name)} ∩ ${getShortName(f2.name)}: ${ov12.pct.toFixed(1)}% (${ov12.commonCount} common ${ov12.commonCount === 1 ? 'stock' : 'stocks'})`);
+            const tipAbc = escAttr(`Common across all 3 funds: ${abcPct.toFixed(1)}% (${abcCount} ${abcCount === 1 ? 'stock' : 'stocks'} held by all 3)`);
 
             return `
                 <svg viewBox="0 0 500 412" class="w-full max-w-[490px] mx-auto h-auto select-none" role="img" aria-label="3-fund portfolio overlap Venn diagram">
@@ -5935,23 +5992,23 @@
                     <!-- Pairwise Intersection Pills -->
                     <g class="info-tooltip cursor-help" data-tip-hover="1" data-tooltip="${tip01}" filter="url(#venn-shadow-3)">
                         <rect x="223" y="100" width="54" height="28" rx="14" fill="${pillBg}" stroke="${pillBorder}" stroke-width="1.2"></rect>
-                        <text x="250" y="119" text-anchor="middle" fill="${col01}" font-size="13.5" font-weight="800" class="tabular-nums">${ov01.pct.toFixed(0)}%</text>
+                        <text x="250" y="119" text-anchor="middle" fill="${col01}" font-size="13.5" font-weight="800" class="tabular-nums">${fmtVennPct(ov01.pct)}</text>
                     </g>
 
                     <g class="info-tooltip cursor-help" data-tip-hover="1" data-tooltip="${tip02}" filter="url(#venn-shadow-3)">
                         <rect x="153" y="218" width="54" height="28" rx="14" fill="${pillBg}" stroke="${pillBorder}" stroke-width="1.2"></rect>
-                        <text x="180" y="237" text-anchor="middle" fill="${col02}" font-size="13.5" font-weight="800" class="tabular-nums">${ov02.pct.toFixed(0)}%</text>
+                        <text x="180" y="237" text-anchor="middle" fill="${col02}" font-size="13.5" font-weight="800" class="tabular-nums">${fmtVennPct(ov02.pct)}</text>
                     </g>
 
                     <g class="info-tooltip cursor-help" data-tip-hover="1" data-tooltip="${tip12}" filter="url(#venn-shadow-3)">
                         <rect x="293" y="218" width="54" height="28" rx="14" fill="${pillBg}" stroke="${pillBorder}" stroke-width="1.2"></rect>
-                        <text x="320" y="237" text-anchor="middle" fill="${col12}" font-size="13.5" font-weight="800" class="tabular-nums">${ov12.pct.toFixed(0)}%</text>
+                        <text x="320" y="237" text-anchor="middle" fill="${col12}" font-size="13.5" font-weight="800" class="tabular-nums">${fmtVennPct(ov12.pct)}</text>
                     </g>
 
                     <!-- Center Triple Intersection Pill -->
                     <g class="info-tooltip cursor-help" data-tip-hover="1" data-tooltip="${tipAbc}" filter="url(#venn-shadow-3)">
                         <rect x="217" y="167" width="66" height="44" rx="14" fill="${pillBg}" stroke="${colAbc}" stroke-width="1.8"></rect>
-                        <text x="250" y="188" text-anchor="middle" fill="${colAbc}" font-size="16" font-weight="800" class="tabular-nums">${abcPct.toFixed(0)}%</text>
+                        <text x="250" y="188" text-anchor="middle" fill="${colAbc}" font-size="16" font-weight="800" class="tabular-nums">${fmtVennPct(abcPct)}</text>
                         <text x="250" y="203" text-anchor="middle" fill="${mutedCol}" font-size="9.5" font-weight="700" letter-spacing="0.4">ALL 3</text>
                     </g>
 
@@ -5982,6 +6039,7 @@
             const hasFunds = xrayItems.length > 0;
             actionsEl.classList.toggle('hidden', !hasFunds);
             actionsEl.classList.toggle('flex', hasFunds);
+            updateXrayWeightStatus();
 
             if (!hasFunds) {
                 xrayPieCharts.forEach(c => { try { c.destroy(); } catch {} });
@@ -6177,9 +6235,9 @@
             const overlapSub = isSingleHeavy
                 ? `${Math.round(maxFundWeightPct)}% in ${getShortName(topFund.name)}`
                 : (norm.length >= 3
-                    ? `Common to all ${norm.length} funds: ${allCommonPct.toFixed(1)}% (${allCommonCount} stocks)`
+                    ? `Common to all ${norm.length} funds: ${allCommonPct.toFixed(1)}% (${allCommonCount} ${allCommonCount === 1 ? 'stock' : 'stocks'})`
                     : (norm.length === 2
-                        ? `${allCommonCount} common equity stocks`
+                        ? `${allCommonCount} common equity ${allCommonCount === 1 ? 'stock' : 'stocks'}`
                         : 'Add 1 more fund to check overlap'));
 
             box.innerHTML = `
@@ -6204,8 +6262,14 @@
                     </div>
 
                     <div class="lg:col-span-5 rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 px-4 py-3.5 shadow-sm flex flex-col justify-center">
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Portfolio FundPulse Scores</span>
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Portfolio FundPulse Scores</span>
+                                <span role="button" tabindex="0" class="info-tooltip inline-flex items-center p-1 -m-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200" data-tooltip="${SCORES_SUMMARY_TIP.replace(/"/g, '&quot;')}" data-tip-link="methodology.html" aria-label="Explain Return, Safety, and Manager scores">
+                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                </span>
+                                <a href="methodology.html" target="_blank" rel="noopener" class="hidden md:inline-block text-[10px] font-medium tracking-tight text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors ml-0.5">Formulas ↗</a>
+                            </div>
                             ${minCovPct < 60
                                 ? `<span class="text-[10px] font-semibold text-amber-600 dark:text-amber-400">Only ${minCovPct}% has 3Y+ history</span>`
                                 : (minCovPct < 99 ? `<span class="text-[10px] text-zinc-400">Covers ${minCovPct}% weight</span>` : '')}
@@ -6215,7 +6279,6 @@
                             ${renderDiscoverScoreRing(showSafScore ? avgSaf : null, 'Safety Score', '', 'lg', false)}
                             ${renderDiscoverScoreRing(showMgrScore ? avgMgr : null, 'Manager Score', '', 'lg', false)}
                         </div>
-                        ${renderScoreFormulaFooter(true, 'mt-1.5 self-start')}
                     </div>
                 </div>
 
@@ -6269,12 +6332,12 @@
                                 <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Fund-to-Fund Overlap</h3>
                                 ${mkInfo('Pair badges show direct stock overlap between each pair of funds. The center badge shows stocks common to all 3 funds.')}
                             </div>
-                            <span class="text-[11px] text-zinc-400">${norm.length >= 3 ? 'Hover badges for stock counts' : 'Common stock weight %'}</span>
+                            <span class="text-[11px] text-zinc-400">${norm.length >= 3 ? '<span class="hidden md:inline">Hover badges for stock counts</span><span class="md:hidden">Tap badges for stock counts</span>' : 'Common stock weight %'}</span>
                         </div>
                         ${norm.length >= 4 ? `
                             <div class="grid grid-cols-3 gap-2">
                                 ${[0, 1, 2].map(slot => `
-                                    <select id="xray-venn-sel-${slot}" onchange="updateXrayVennTrio()" class="w-full px-2 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-brand-500/40">
+                                    <select id="xray-venn-sel-${slot}" onchange="updateXrayVennTrio()" class="fp-select w-full h-8 pl-2 pr-6 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 truncate focus:outline-none focus:ring-2 focus:ring-brand-500/40">
                                         ${norm.map((f, idx) => `<option value="${idx}" ${initialVennIdx[slot] === idx ? 'selected' : ''}>${escAttr(getShortName(f.name))}</option>`).join('')}
                                     </select>
                                 `).join('')}
@@ -6418,11 +6481,11 @@
                                 <span class="block text-[10px] font-semibold text-zinc-400">Avg ${rollP}Y Rolling</span>
                             </div>
                         </div>
-                        <div class="grid grid-cols-4 gap-1.5 pt-2.5 text-center">
+                        <div class="grid ${beat !== null ? 'grid-cols-4' : 'grid-cols-3'} gap-1.5 pt-2.5 text-center">
                             <div><div class="text-[10px] text-zinc-400 font-semibold">Best</div><div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">${cr.length ? bst.toFixed(1) + '%' : 'NA'}</div></div>
                             <div><div class="text-[10px] text-zinc-400 font-semibold">Worst</div><div class="text-xs font-bold ${cr.length && wst < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-zinc-800 dark:text-zinc-200'} mt-0.5">${cr.length ? wst.toFixed(1) + '%' : 'NA'}</div></div>
                             <div><div class="text-[10px] text-zinc-400 font-semibold">Pos %</div><div class="text-xs font-bold text-zinc-900 dark:text-white mt-0.5">${cr.length ? positive.toFixed(0) + '%' : 'NA'}</div></div>
-                            <div><div class="text-[10px] text-zinc-400 font-semibold">Beat Idx</div><div class="text-xs font-bold mt-0.5">${beat !== null ? `<span class="${beat >= 50 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${beat.toFixed(0)}%</span>` : '<span class="text-zinc-400">—</span>'}</div></div>
+                            ${beat !== null ? `<div><div class="text-[10px] text-zinc-400 font-semibold">Beat Idx</div><div class="text-xs font-bold mt-0.5"><span class="${beat >= 50 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${beat.toFixed(0)}%</span></div></div>` : ''}
                         </div>
                     </div>
                 `);
@@ -6832,20 +6895,6 @@
                 const a = Math.max(0, r);
                 return `<td class="px-2.5 py-2"><div class="rounded-lg px-2.5 py-1 text-center font-bold ${a > 0.6 ? 'text-white' : 'text-zinc-800 dark:text-zinc-200'}" style="background:rgba(13,148,136,${a * 0.78})">${r.toFixed(2)}</div></td>`;
             }).join('')}</tr>`).join('');
-        }
-
-        async function exportToExcel() {
-            if (!selected.length) return showToast('No funds selected for export.', true);
-            try { await ensureXlsx(); } catch { return showToast('Could not load Excel exporter.', true); }
-            applyRoll(); applyCal(); applyDd();
-            const wb = XLSX.utils.book_new();
-            if (expData.ov.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.ov), 'Lumpsum Overview');
-            if (expData.sip.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.sip), 'SIP Performance');
-            if (expData.roll.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.roll), 'Rolling Returns');
-            if (expData.cal.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.cal), 'Yearly Returns');
-            if (expData.calDd.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.calDd), 'Yearly Worst Fall');
-            if (expData.dd.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expData.dd), 'Falls & Crashes');
-            XLSX.writeFile(wb, 'FundPulse_Analysis.xlsx');
         }
 
         function renderAmcLogoBadge(fund) {
@@ -7259,7 +7308,7 @@
                         const words = q.split(/\s+/).filter(w => w.length > 1 && !['and', 'fund', 'direct', 'growth', 'plan'].includes(w));
                         const matches = globalFundIndex.filter(f => words.every(w => f.searchStr.includes(w))).slice(0, 30);
                         box.innerHTML = matches.length
-                            ? matches.map(m => `<a href="${buildFundHref(m.isin, m.benchmarkIsin)}" onclick="return handleSpaLink(event, () => { closeQuickSearchModal(); openFundInAnalyzer({isin:'${m.isin}',name:'${m.name.replace(/'/g, "\\'")}',benchmarkIsin:'${m.benchmarkIsin}'}); })" class="px-5 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 transition-colors flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">${m.name}</div><div class="text-[11px] text-zinc-400 mt-0.5">${m.category}${m.expenseRatio !== null ? ` · Exp. ${m.expenseRatio}%` : ''}</div></div><span class="text-xs font-semibold text-brand-600 dark:text-brand-400 shrink-0">Open →</span></a>`).join('')
+                            ? matches.map(m => `<a href="${buildFundHref(m.isin, m.benchmarkIsin)}" onclick="return handleSpaLink(event, () => { closeQuickSearchModal(); openFundInAnalyzer({isin:'${m.isin}',name:'${m.name.replace(/'/g, "\\'")}',benchmarkIsin:'${m.benchmarkIsin}'}); })" class="px-5 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 transition-colors flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug line-clamp-2">${m.name}</div><div class="text-[11px] text-zinc-400 mt-0.5">${m.category}${m.expenseRatio !== null ? ` · Exp. ${m.expenseRatio}%` : ''}</div></div><span class="text-xs font-semibold text-brand-600 dark:text-brand-400 shrink-0">Open →</span></a>`).join('')
                             : '<div class="p-6 text-center text-sm text-zinc-500">No matching funds found.</div>';
                     }, 80);
                 });
