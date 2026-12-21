@@ -35,9 +35,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261219b">
+    <link rel="stylesheet" href="assets/styles.css?v=20261221a">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -1241,17 +1240,42 @@
             return isReg ? `${trimWord(cleaned, 28)} (Reg)` : trimWord(cleaned, 34);
         }
 
+        async function fetchWithRetry(url, opts = {}, retries = 2) {
+            let lastErr = null;
+            for (let attempt = 0; attempt <= retries; attempt++) {
+                try {
+                    const res = await fetch(url, opts);
+                    if (res.ok || (res.status >= 400 && res.status < 500 && res.status !== 429)) return res;
+                    lastErr = new Error(`HTTP ${res.status}`);
+                } catch (err) {
+                    lastErr = err;
+                }
+                if (attempt < retries) {
+                    await new Promise(r => setTimeout(r, attempt === 0 ? 350 : 900));
+                }
+            }
+            throw lastErr || new Error('Network error');
+        }
+
         function loadScriptOnce(src, globalName) {
             if (window[globalName]) return Promise.resolve(window[globalName]);
             return new Promise((resolve, reject) => {
                 const s = document.createElement('script');
                 s.src = src; s.async = true;
-                s.onload = () => resolve(window[globalName]);
-                s.onerror = () => reject(new Error(`Failed to load ${globalName}`));
+                s.onload = () => window[globalName] ? resolve(window[globalName]) : reject(new Error(`${globalName} unavailable`));
+                s.onerror = () => { s.remove(); reject(new Error(`Failed to load ${globalName}`)); };
                 document.head.appendChild(s);
             });
         }
-        const ensureChart = () => window.Chart ? Promise.resolve(window.Chart) : (chartPromise ||= loadScriptOnce('https://cdn.jsdelivr.net/npm/chart.js', 'Chart'));
+        const ensureChart = () => {
+            if (window.Chart) return Promise.resolve(window.Chart);
+            if (!chartPromise) {
+                chartPromise = loadScriptOnce('assets/chart.umd.min.js?v=4.4.9', 'Chart')
+                    .catch(() => loadScriptOnce('assets/chart.umd.min.js?v=4.4.9', 'Chart'))
+                    .catch(err => { chartPromise = null; throw err; });
+            }
+            return chartPromise;
+        };
 
         function showToast(msg, isError = false) {
             const t = document.createElement('div');
@@ -1714,11 +1738,11 @@
             if (!discoverData) {
                 try {
                     const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}-10y` : '?v=10y';
-                    const res = await fetch(`data/discover.json${ver}`);
+                    const res = await fetchWithRetry(`data/discover.json${ver}`);
                     if (!res.ok) throw new Error('Discover data unavailable');
                     discoverData = await res.json();
                 } catch (err) {
-                    gid('discover-spotlights-grid').innerHTML = `<div class="col-span-full py-10 text-center text-sm text-rose-500">Could not load Discover data (${err.message}).</div>`;
+                    gid('discover-spotlights-grid').innerHTML = `<div class="col-span-full py-10 text-center flex flex-col items-center gap-3"><span class="text-sm text-rose-500">Could not load Discover data (${err.message}).</span><button type="button" onclick="loadAndRenderDiscover()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition-colors">Retry</button></div>`;
                     return;
                 }
             }
@@ -1913,25 +1937,31 @@
             }).join('');
         }
 
+        const navInflight = new Map();
         async function loadNavParsed(isin) {
             if (navParsedCache.has(isin)) return navParsedCache.get(isin);
-            const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}` : '';
-            const res = await fetch(`data/navs/${isin}.json${ver}`);
-            if (!res.ok) throw new Error(`NAV history unavailable for ${isin}`);
-            const json = await res.json();
-            const parsed = [];
-            const dates = json.d || [];
-            const vals = json.v || [];
-            for (let i = 0; i < dates.length; i++) {
-                const [y, m, d] = dates[i].split('-').map(Number);
-                const nav = Number(vals[i]);
-                if (y && m && d && Number.isFinite(nav) && nav > 0) {
-                    parsed.push({ dateStr: dates[i], dateObj: new Date(y, m - 1, d), nav });
+            if (navInflight.has(isin)) return navInflight.get(isin);
+            const p = (async () => {
+                const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}` : '';
+                const res = await fetchWithRetry(`data/navs/${isin}.json${ver}`);
+                if (!res.ok) throw new Error(`NAV history unavailable for ${isin}`);
+                const json = await res.json();
+                const parsed = [];
+                const dates = json.d || [];
+                const vals = json.v || [];
+                for (let i = 0; i < dates.length; i++) {
+                    const [y, m, d] = dates[i].split('-').map(Number);
+                    const nav = Number(vals[i]);
+                    if (y && m && d && Number.isFinite(nav) && nav > 0) {
+                        parsed.push({ dateStr: dates[i], dateObj: new Date(y, m - 1, d), nav });
+                    }
                 }
-            }
-            parsed.sort((a, b) => a.dateObj - b.dateObj);
-            navParsedCache.set(isin, parsed);
-            return parsed;
+                parsed.sort((a, b) => a.dateObj - b.dateObj);
+                navParsedCache.set(isin, parsed);
+                return parsed;
+            })().finally(() => navInflight.delete(isin));
+            navInflight.set(isin, p);
+            return p;
         }
 
         function formatAum(cr) {
@@ -1948,22 +1978,28 @@
             return `<span class="inline-flex items-center tracking-tight text-sm leading-none" title="${r} out of 5 Morningstar Stars"><span class="text-amber-400">${filled}</span><span class="text-zinc-300 dark:text-zinc-700">${empty}</span></span>`;
         }
 
+        const portfolioInflight = new Map();
         async function loadPortfolio(isin) {
             if (portfolioCache.has(isin)) return portfolioCache.get(isin);
-            try {
-                const dirIsin = regularToDirectMap[isin] || null;
-                const fetchIsin = dirIsin || isin;
-                const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}` : '';
-                const res = await fetch(`data/portfolios/${fetchIsin}.json${ver}`);
-                if (!res.ok) { portfolioCache.set(isin, null); return null; }
-                const json = await res.json();
-                const out = dirIsin ? { ...json, isRegular: true, expenseRatio: null } : json;
-                portfolioCache.set(isin, out);
-                return out;
-            } catch {
-                portfolioCache.set(isin, null);
-                return null;
-            }
+            if (portfolioInflight.has(isin)) return portfolioInflight.get(isin);
+            const p = (async () => {
+                try {
+                    const dirIsin = regularToDirectMap[isin] || null;
+                    const fetchIsin = dirIsin || isin;
+                    const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}` : '';
+                    const res = await fetchWithRetry(`data/portfolios/${fetchIsin}.json${ver}`);
+                    if (res.status === 404) { portfolioCache.set(isin, null); return null; }
+                    if (!res.ok) return null;
+                    const json = await res.json();
+                    const out = dirIsin ? { ...json, isRegular: true, expenseRatio: null } : json;
+                    portfolioCache.set(isin, out);
+                    return out;
+                } catch {
+                    return null;
+                }
+            })().finally(() => portfolioInflight.delete(isin));
+            portfolioInflight.set(isin, p);
+            return p;
         }
 
         // ============================================================
@@ -2480,7 +2516,7 @@
             if (categoryInflight.has(key)) return categoryInflight.get(key);
             const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}` : '';
             const dirPath = isReg ? 'categories-regular' : 'categories';
-            const p = fetch(`data/${dirPath}/${slug}.json${ver}`)
+            const p = fetchWithRetry(`data/${dirPath}/${slug}.json${ver}`)
                 .then(res => {
                     if (!res.ok) throw new Error(`Could not load ${slug}`);
                     return res.json();
@@ -7117,14 +7153,27 @@
             buildAnalyzerHeaders();
 
             try {
-                const manifestRes = await fetch('data/manifest.json', { cache: 'no-cache' });
+                const manifestRes = await fetchWithRetry('data/manifest.json', { cache: 'no-cache' });
                 if (!manifestRes.ok) throw new Error('Data manifest missing.');
                 manifestData = await manifestRes.json();
+
+                // Paint Homepage immediately from 4.8 KB manifest before heavier search/regular maps finish downloading
+                gid('data-freshness').textContent = `${manifestData.totalFunds.toLocaleString('en-IN')} Direct Growth Funds · Updated ${formatFullDate(manifestData.updatedAt)}`;
+                const catSelect = gid('category-select');
+                manifestData.categories.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.slug;
+                    opt.textContent = `${c.displayName} (${c.count})`;
+                    catSelect.appendChild(opt);
+                });
+                renderHomeGroupTabs();
+                renderCategoryCards();
+
                 const ver = manifestData?.updatedAt ? `?v=${encodeURIComponent(manifestData.updatedAt)}` : '';
                 const [benchRes, idxRes, regRes] = await Promise.all([
-                    fetch(`data/benchmarks.json${ver}`),
-                    fetch(`data/fund-index.json${ver}`),
-                    fetch(`data/regular-map.json${ver}`).catch(() => ({ ok: false }))
+                    fetchWithRetry(`data/benchmarks.json${ver}`),
+                    fetchWithRetry(`data/fund-index.json${ver}`),
+                    fetchWithRetry(`data/regular-map.json${ver}`).catch(() => ({ ok: false }))
                 ]);
                 precomputedBenchmarks = benchRes.ok ? await benchRes.json() : [];
                 globalFundIndex = idxRes.ok ? (await idxRes.json()).map(f => ({
@@ -7137,20 +7186,6 @@
                     if (info?.isin) regularToDirectMap[info.isin] = dIsin;
                 });
 
-                gid('data-freshness').textContent = `${manifestData.totalFunds.toLocaleString('en-IN')} Direct Growth Funds · Updated ${formatFullDate(manifestData.updatedAt)}`;
-
-                // Populate Screener category switcher (popularity ordered)
-                const catSelect = gid('category-select');
-                manifestData.categories.forEach(c => {
-                    const opt = document.createElement('option');
-                    opt.value = c.slug;
-                    opt.textContent = `${c.displayName} (${c.count})`;
-                    catSelect.appendChild(opt);
-                });
-
-                // Render Homepage Group Tabs, Category Cards & Popular Logo VS Showdowns
-                renderHomeGroupTabs();
-                renderCategoryCards();
                 renderPopularComparisons();
 
                 // Populate 5 Index Fund Benchmarks in order: Nifty 50 (2006+), Nifty Next 50 (2010+), Nifty Midcap 150, Nifty Smallcap 250, Nifty 500
@@ -7347,8 +7382,12 @@
                 // Restore view / category / compared funds from URL if present
                 await syncAppFromUrl();
             } catch (err) {
-                gid('data-freshness').textContent = 'Data unavailable';
-                showToast(err.message, true);
+                gid('data-freshness').textContent = 'Connection issue';
+                const grid = gid('category-cards-grid');
+                if (grid && !manifestData) {
+                    grid.innerHTML = `<div class="col-span-full rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-8 text-center flex flex-col items-center gap-3"><div class="text-sm font-bold text-zinc-900 dark:text-white">Could not load fund data</div><p class="text-xs text-zinc-500 dark:text-zinc-400">Please check your internet connection and try again.</p><button type="button" onclick="window.location.reload()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition-colors">Retry</button></div>`;
+                }
+                showToast('Connection hiccup — please tap Retry.', true);
             }
         }
 
