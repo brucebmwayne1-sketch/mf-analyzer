@@ -36,7 +36,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141E32'/%3E%3Cpath d='M10 34h11l6-14 8 24 7-16h12' fill='none' stroke='%2338BDF8' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/styles.css?v=20261221a">
+    <link rel="stylesheet" href="assets/styles.css?v=20261221b">
     <style>
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -99,25 +99,25 @@
 </head>
 <body class="bg-bgLight dark:bg-bgDark text-zinc-900 dark:text-zinc-50 min-h-screen flex flex-col selection:bg-brand-500/30 selection:text-brand-900 dark:selection:text-brand-100">
 
-    <!-- Glass Header (Slim single-row app bar on mobile; full nav on desktop) -->
+    <!-- Glass Header (Slim single-row app bar on mobile/tablet; full nav on >=1024px) -->
     <header class="sticky top-0 z-40 backdrop-blur-xl bg-cardLight/90 dark:bg-[#0E1627]/90 border-b border-zinc-200 dark:border-white/10">
-        <div class="max-w-[1260px] mx-auto px-3.5 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-3">
+        <div class="max-w-[1260px] mx-auto px-2.5 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-1.5 sm:gap-3">
             <!-- Brand -->
-            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                 <a href="./" onclick="return handleSpaLink(event, () => goHome())" class="w-8 h-8 rounded-lg bg-brand-600 dark:bg-zinc-800 dark:ring-1 dark:ring-zinc-700 flex items-center justify-center shadow-sm hover:scale-105 transition-transform shrink-0 focus:outline-none" aria-label="FundPulse Home">
                     <svg class="w-4 h-4 text-white dark:text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M3 12h4l3-7 4 14 3-7h4"></path></svg>
                 </a>
                 <div class="flex flex-col min-w-0">
                     <div class="flex items-baseline gap-1.5 leading-none">
-                        <a href="./" onclick="return handleSpaLink(event, () => goHome())" class="text-base sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-white leading-none hover:opacity-85 transition-opacity focus:outline-none">FundPulse</a>
-                        <a href="https://www.youtube.com/@finalexnallen/videos" target="_blank" rel="noopener" class="text-[11px] sm:text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline leading-none whitespace-nowrap" title="Alex &amp; Allen on YouTube">by Alex &amp; Allen</a>
+                        <a href="./" onclick="return handleSpaLink(event, () => goHome())" class="text-[15px] sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-white leading-none hover:opacity-85 transition-opacity focus:outline-none">FundPulse</a>
+                        <a href="https://www.youtube.com/@finalexnallen/videos" target="_blank" rel="noopener" class="hidden min-[360px]:inline text-[11px] sm:text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline leading-none whitespace-nowrap" title="Alex &amp; Allen on YouTube">by Alex &amp; Allen</a>
                     </div>
-                    <span id="data-freshness" class="hidden md:block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-1 truncate">Loading catalog...</span>
+                    <span id="data-freshness" class="hidden lg:block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-1 truncate">Loading catalog...</span>
                 </div>
             </div>
 
-            <!-- Desktop Workspace Switcher (Mobile uses native fixed bottom tab bar) -->
-            <div class="hidden md:flex p-1 bg-zinc-200/60 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10">
+            <!-- Desktop Workspace Switcher (>=1024px; Mobile/Tablet uses native fixed bottom tab bar so 768px never overlaps) -->
+            <div class="hidden lg:flex p-1 bg-zinc-200/60 dark:bg-white/5 rounded-xl ring-1 ring-zinc-900/5 dark:ring-white/10 shrink-0">
                 <a id="nav-screener" href="./" onclick="return handleSpaLink(event, () => switchWorkspace('screener'))" class="justify-center px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white font-semibold text-sm transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap">
                     Screener
                 </a>
@@ -134,15 +134,15 @@
             </div>
 
             <!-- Right Actions -->
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button id="quick-search-nav-btn" type="button" onclick="openQuickSearchModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 hover:border-brand-500/60 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white font-medium text-xs transition-colors" title="Quick jump to any fund (Cmd+K or /)" aria-label="Quick fund search">
+            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                <button id="quick-search-nav-btn" type="button" onclick="openQuickSearchModal()" class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 hover:border-brand-500/60 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white font-medium text-xs transition-colors" title="Quick jump to any fund (Cmd+K or /)" aria-label="Quick fund search">
                     <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                    <span class="hidden lg:inline">Search</span>
+                    <span class="hidden xl:inline">Search</span>
                     <kbd class="hidden xl:inline-flex items-center px-1 py-0.5 text-[10px] font-semibold text-zinc-400 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded leading-none">/</kbd>
                 </button>
-                <button id="watchlist-nav-btn" onclick="openWatchlistModal()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 hover:border-amber-400/60 text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition-colors" title="Saved Watchlist">
+                <button id="watchlist-nav-btn" onclick="openWatchlistModal()" class="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 hover:border-amber-400/60 text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition-colors" title="Saved Watchlist">
                     <span class="text-amber-400 leading-none text-sm">★</span>
-                    <span class="hidden md:inline">Watchlist</span>
+                    <span class="hidden sm:inline">Watchlist</span>
                     <span id="watchlist-count-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-400 leading-none tabular-nums">0</span>
                 </button>
                 <div class="hidden md:flex items-center gap-2">
@@ -156,7 +156,7 @@
         </div>
     </header>
 
-    <main class="flex-grow flex flex-col max-w-[1260px] w-full mx-auto px-3 sm:px-6 pt-3 pb-24 md:py-4 gap-3.5 sm:gap-4">
+    <main class="flex-grow flex flex-col max-w-[1260px] w-full mx-auto px-3 sm:px-6 pt-3 pb-24 lg:py-4 gap-3.5 sm:gap-4">
 
         <!-- ========================================================= -->
         <!-- WORKSPACE 1: HOMEPAGE + CATEGORY SCREENER                 -->
@@ -228,9 +228,9 @@
                                 <svg class="w-4 h-4 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                             </div>
 
-                            <button onclick="openFilterModal()" class="sm:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-800 dark:text-zinc-200 font-semibold text-xs shrink-0">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
-                                <span>Filters</span>
+                            <button id="filter-btn-mobile" onclick="openFilterModal()" class="sm:hidden inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-800 dark:text-zinc-200 font-semibold text-xs shrink-0 transition-colors">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                                <span id="filter-btn-label-mobile">Filters</span>
                             </button>
                         </div>
 
@@ -308,6 +308,7 @@
                         <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 shrink-0">Sort</span>
                         <div id="mobile-metric-pills" class="flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-0.5"></div>
                     </div>
+                    <div id="mobile-screener-status" class="hidden items-center justify-between gap-2 px-1 text-[11px] text-zinc-500 dark:text-zinc-400"></div>
                     <div id="screener-mobile-cards" class="flex flex-col gap-2.5"></div>
                 </div>
 
@@ -338,10 +339,10 @@
                         <span>Back</span>
                     </button>
                     <div class="h-4 w-px bg-zinc-200 dark:bg-white/10 hidden md:block"></div>
-                    <!-- Mobile Right Actions (Plan Switcher + Share + Compare) -->
-                    <div class="flex md:hidden items-center gap-1.5 shrink-0">
+                    <!-- Mobile Right Actions (Plan Switcher + Share + Compare — fits down to 320px) -->
+                    <div class="flex md:hidden items-center gap-1 min-[360px]:gap-1.5 shrink-0">
                         <div id="analyzer-plan-wrap-mobile" class="hidden relative">
-                            <button id="analyzer-plan-btn-mobile" type="button" onclick="toggleAnalyzerPlanMenu(event, true)" aria-haspopup="menu" aria-expanded="false" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-xs font-semibold whitespace-nowrap">
+                            <button id="analyzer-plan-btn-mobile" type="button" onclick="toggleAnalyzerPlanMenu(event, true)" aria-haspopup="menu" aria-expanded="false" class="inline-flex items-center gap-1 px-2 min-[360px]:px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-[11px] min-[360px]:text-xs font-semibold whitespace-nowrap">
                                 <span id="analyzer-plan-label-mobile">Direct</span>
                                 <svg class="w-3 h-3 text-zinc-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"></path></svg>
                             </button>
@@ -356,12 +357,12 @@
                                 </button>
                             </div>
                         </div>
-                        <button onclick="copyAnalyzerShareLink()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-xs font-bold" title="Copy shareable link">
-                            <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
-                            <span>Share</span>
+                        <button onclick="copyAnalyzerShareLink()" class="inline-flex items-center gap-1 px-2 min-[360px]:px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-xs font-bold shrink-0" title="Copy shareable link" aria-label="Share comparison link">
+                            <svg class="w-3.5 h-3.5 text-brand-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                            <span class="hidden min-[360px]:inline">Share</span>
                         </button>
-                        <button onclick="openCompareModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] text-xs font-bold shadow-sm">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                        <button onclick="openCompareModal()" class="inline-flex items-center gap-1 px-2.5 min-[360px]:px-3 py-1.5 rounded-xl bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] text-[11px] min-[360px]:text-xs font-bold shadow-sm shrink-0">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                             <span>Compare</span>
                         </button>
                     </div>
@@ -940,7 +941,7 @@
     </div>
 
     <!-- Floating Mobile Compare Pill (appears above bottom nav when 1+ funds checked in Screener) -->
-    <div id="mobile-compare-fab" class="hidden md:hidden fixed bottom-[72px] left-1/2 -translate-x-1/2 z-40 items-center gap-2 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-full pl-4 pr-2 py-2 shadow-2xl border border-white/15 dark:border-zinc-200 whitespace-nowrap">
+    <div id="mobile-compare-fab" class="hidden lg:hidden fixed bottom-[72px] left-1/2 -translate-x-1/2 z-40 items-center gap-2 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-full pl-4 pr-2 py-2 shadow-2xl border border-white/15 dark:border-zinc-200 whitespace-nowrap">
         <span id="mobile-compare-count" class="text-xs font-bold tabular-nums">1 selected</span>
         <button type="button" onclick="launchCompareFromScreener()" class="px-3 py-1 rounded-full bg-brand-600 dark:bg-brand-400 text-white dark:text-[#091322] text-xs font-bold">Analyze →</button>
         <button type="button" onclick="clearScreenerSelection()" class="p-1 text-zinc-400 dark:text-zinc-500 hover:text-white dark:hover:text-zinc-900" aria-label="Clear selection">
@@ -948,8 +949,8 @@
         </button>
     </div>
 
-    <!-- Native Mobile Fixed Bottom App Navigation Bar (< 768px only) -->
-    <nav id="mobile-bottom-nav" aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-cardLight/95 dark:bg-[#0F172A]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-zinc-700/70 shadow-[0_-6px_24px_rgba(16,32,51,0.08)] dark:shadow-[0_-8px_28px_rgba(4,8,18,0.55)]">
+    <!-- Native Mobile/Tablet Fixed Bottom App Navigation Bar (< 1024px so 768px header never crowds) -->
+    <nav id="mobile-bottom-nav" aria-label="Mobile Navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-cardLight/95 dark:bg-[#0F172A]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-zinc-700/70 shadow-[0_-6px_24px_rgba(16,32,51,0.08)] dark:shadow-[0_-8px_28px_rgba(4,8,18,0.55)]">
         <div class="grid grid-cols-4 h-16 max-w-lg mx-auto px-1">
             <button id="mnav-screener" type="button" onclick="switchWorkspace('screener')" class="flex flex-col items-center justify-center gap-1 text-brand-600 dark:text-brand-400 transition-colors">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
@@ -1475,14 +1476,30 @@
             else window.history.pushState({}, '', nextStr);
         }
 
-        function syncAnalyzerUrl(replace = false) {
+        function buildAnalyzerUrlParams() {
             const params = { view: 'analyzer' };
             if (selected.length) {
                 params.funds = selected.map(s => s.isin).join(',');
                 if (analyzerBenchIsin) params.bench = analyzerBenchIsin;
                 if (showNifty) params.showBench = '1';
+                if (tab && tab !== 'performance') params.tab = tab;
+                if (ptP && ptP !== 'MAX') params.p = ptP;
+                if (ptP === 'CUSTOM' && ptCustomStart && ptCustomEnd) {
+                    params.from = ptCustomStart;
+                    params.to = ptCustomEnd;
+                }
+                if (tab === 'rolling' && rollP && rollP !== 3) params.rp = String(rollP);
+                if (calcMode === 'lumpsum') params.calc = 'lumpsum';
+                if (calcPeriod && calcPeriod !== '5Y') params.cp = calcPeriod;
+                const activeAmt = calcMode === 'lumpsum' ? lumpsumAmount : sipAmount;
+                const defAmt = calcMode === 'lumpsum' ? 1000000 : 10000;
+                if (activeAmt > 0 && activeAmt !== defAmt) params.amt = String(activeAmt);
             }
-            pushRoute(params, replace);
+            return params;
+        }
+
+        function syncAnalyzerUrl(replace = false) {
+            pushRoute(buildAnalyzerUrlParams(), replace);
         }
 
         function goBackFromAnalyzer() {
@@ -1508,7 +1525,8 @@
                         const parsedPf = pfParam.split(',').filter(Boolean).slice(0, 10).map(tok => {
                             const [isin, wRaw] = tok.split(':');
                             const hit = globalFundIndex.find(f => f.isin === isin);
-                            const w = Math.max(1, parseFloat(wRaw) || 1);
+                            const parsedW = parseFloat(wRaw);
+                            const w = (Number.isFinite(parsedW) && parsedW >= 0) ? parsedW : 10;
                             return hit ? { isin: hit.isin, name: hit.name, weight: w } : null;
                         }).filter(Boolean);
                         if (parsedPf.length) {
@@ -1525,6 +1543,59 @@
                         showNifty = wantBench;
                     }
                     syncBenchmarkControls();
+
+                    // Restore timeframe, custom dates, active tab, rolling period & SIP/Lumpsum calculator state
+                    const pParam = params.get('p');
+                    const fromParam = params.get('from');
+                    const toParam = params.get('to');
+                    const tabParam = params.get('tab');
+                    const rpParam = parseInt(params.get('rp') || '', 10);
+                    const calcParam = params.get('calc');
+                    const cpParam = params.get('cp');
+                    const amtParam = parseInt(params.get('amt') || '', 10);
+
+                    if (pParam && (PT_P.some(x => x.id === pParam) || pParam === 'MANAGER' || pParam === 'CUSTOM')) {
+                        ptP = pParam;
+                    } else {
+                        ptP = 'MAX';
+                    }
+                    if (ptP === 'CUSTOM' && fromParam && toParam) {
+                        ptCustomStart = fromParam;
+                        ptCustomEnd = toParam;
+                    }
+                    if (ROLL_P.some(x => x.id === rpParam)) rollP = rpParam;
+                    if (calcParam === 'lumpsum' || calcParam === 'sip') {
+                        calcMode = calcParam;
+                    }
+                    if (cpParam && CALC_PERIODS.some(x => x.id === cpParam)) {
+                        calcPeriod = cpParam;
+                    }
+                    if (Number.isFinite(amtParam) && amtParam > 0) {
+                        if (calcMode === 'lumpsum') {
+                            lumpsumAmount = amtParam;
+                            if (gid('lumpsum-input')) gid('lumpsum-input').value = String(amtParam);
+                        } else {
+                            sipAmount = amtParam;
+                            if (gid('sip-input')) gid('sip-input').value = String(amtParam);
+                        }
+                    }
+                    // Sync calculator toggle UI without re-triggering empty render
+                    const onCls = 'px-4 py-1.5 rounded-lg text-[13px] font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition-colors';
+                    const offCls = 'px-4 py-1.5 rounded-lg text-[13px] font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors';
+                    if (gid('calc-mode-sip')) gid('calc-mode-sip').className = calcMode === 'sip' ? onCls : offCls;
+                    if (gid('calc-mode-lumpsum')) gid('calc-mode-lumpsum').className = calcMode === 'lumpsum' ? onCls : offCls;
+                    gid('calc-sip-input-wrap')?.classList.toggle('hidden', calcMode !== 'sip');
+                    gid('calc-sip-input-wrap')?.classList.toggle('flex', calcMode === 'sip');
+                    gid('calc-lumpsum-input-wrap')?.classList.toggle('hidden', calcMode !== 'lumpsum');
+                    gid('calc-lumpsum-input-wrap')?.classList.toggle('flex', calcMode === 'lumpsum');
+
+                    const validTabs = ['performance', 'portfolio', 'style', 'rolling', 'calendar', 'drawdown'];
+                    const mobileHiddenTabs = new Set(['style', 'calendar', 'drawdown']);
+                    const desiredTab = validTabs.includes(tabParam)
+                        ? ((window.innerWidth < 768 && mobileHiddenTabs.has(tabParam)) ? 'performance' : tabParam)
+                        : 'performance';
+                    tab = desiredTab;
+
                     const targetIsins = fundsParam ? fundsParam.split(',').filter(Boolean).slice(0, 7) : [];
                     const currKey = selected.map(s => s.isin).join(',');
                     const nextKey = targetIsins.join(',');
@@ -1544,7 +1615,11 @@
                             if (dirIsin && regularMap[dirIsin]) return { isin, name: regularMap[dirIsin].name };
                             return { isin, name: isin };
                         });
+                        switchTab(desiredTab, { skipHistory: true });
                         await addMultipleFundsByIsin(items, { skipHistory: true });
+                    } else {
+                        switchTab(desiredTab, { skipHistory: true });
+                        await processAnalyzer();
                     }
                 } else if (cat && manifestData.categories.some(c => c.slug === cat)) {
                     await loadCategory(cat, { skipHistory: true });
@@ -1991,7 +2066,8 @@
                     if (res.status === 404) { portfolioCache.set(isin, null); return null; }
                     if (!res.ok) return null;
                     const json = await res.json();
-                    const out = dirIsin ? { ...json, isRegular: true, expenseRatio: null } : json;
+                    const regTer = dirIsin ? (regularMap[dirIsin]?.ter ?? null) : null;
+                    const out = dirIsin ? { ...json, isRegular: true, expenseRatio: regTer } : json;
                     portfolioCache.set(isin, out);
                     return out;
                 } catch {
@@ -2413,7 +2489,15 @@
         }
         function updateFilterBadge() {
             const cnt = getActiveFilterCount();
-            gid('filter-btn-label').textContent = cnt > 0 ? `Filters (${cnt})` : 'Filters';
+            const txt = cnt > 0 ? `Filters (${cnt})` : 'Filters';
+            if (gid('filter-btn-label')) gid('filter-btn-label').textContent = txt;
+            if (gid('filter-btn-label-mobile')) gid('filter-btn-label-mobile').textContent = txt;
+            const mobBtn = gid('filter-btn-mobile');
+            if (mobBtn) {
+                mobBtn.className = cnt > 0
+                    ? 'sm:hidden inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-brand-500/15 border border-brand-500/40 text-brand-700 dark:text-brand-300 font-bold text-xs shrink-0 transition-colors'
+                    : 'sm:hidden inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-zinc-800 dark:text-zinc-200 font-semibold text-xs shrink-0 transition-colors';
+            }
         }
         function applyScreenerFilters() {
             activeQuickPresets.clear();
@@ -2565,6 +2649,21 @@
                 screenerFunds = payload.funds.map(f => ({ ...f }));
                 computeScreenerRanks(screenerFunds);
 
+                // Auto-select best return timeframe if category has no 5Y history yet (e.g. Balanced Hybrid)
+                window._autoPeriodNote = '';
+                const has5y = screenerFunds.some(f => f.cagr5y !== null && f.cagr5y !== undefined);
+                if (!has5y) {
+                    const has3y = screenerFunds.some(f => f.cagr3y !== null && f.cagr3y !== undefined);
+                    const has1y = screenerFunds.some(f => f.cagr1y !== null && f.cagr1y !== undefined);
+                    if (has3y) {
+                        screenerSort = { col: 'cagr3y', asc: false };
+                        window._autoPeriodNote = 'Showing 3Y returns (5Y history unavailable yet)';
+                    } else if (has1y) {
+                        screenerSort = { col: 'cagr1y', asc: false };
+                        window._autoPeriodNote = 'Showing 1Y returns (3Y/5Y history unavailable yet)';
+                    }
+                }
+
                 // Keep benchmarks unloaded by default (users can tick any benchmark in the bar above)
                 screenerActiveBenchmarks.clear();
                 syncBenchmarkCheckboxes();
@@ -2610,11 +2709,47 @@
             renderScreenerTable();
         }
 
+        function buildFundSearchMeta(f) {
+            const regIsin = (typeof regularMap !== 'undefined' && f?.isin && regularMap[f.isin]?.isin) ? regularMap[f.isin].isin : '';
+            const base = `${f.name || ''} ${f.rawName || ''} ${f.category || ''} ${f.isin || ''} ${regIsin}`.toLowerCase().replace(/&/g, ' and ');
+            const extras = [];
+            if (/\bparag\s+parikh\b/.test(base)) extras.push('ppfas');
+            if (/\baditya\s+birla\b/.test(base)) extras.push('absl birla sun life');
+            if (/\bicici\s+prudential\b/.test(base)) extras.push('icici pru');
+            if (/\bmotilal\s+oswal\b/.test(base)) extras.push('mo');
+            if (/\bbandhan\b/.test(base)) extras.push('idfc');
+            if (/\bnippon\b/.test(base)) extras.push('reliance');
+            if (/\bcanara\s+robeco\b/.test(base)) extras.push('canara');
+            if (/\bbaroda\s+bnp\b/.test(base)) extras.push('bnp paribas');
+            if (/\bbalanced\s+advantage\b|\bdynamic\s+asset\b/.test(base)) extras.push('baf');
+            if (/\belss\b|\btax\s+saver\b/.test(base)) extras.push('elss tax saver 80c');
+            if (/\bflexi\s*-?\s*cap\b/.test(base)) extras.push('flexicap');
+            if (/\bmid\s*-?\s*cap\b/.test(base)) extras.push('midcap');
+            if (/\bsmall\s*-?\s*cap\b/.test(base)) extras.push('smallcap');
+            if (/\blarge\s*-?\s*cap\b/.test(base)) extras.push('largecap');
+            if (/\bmulti\s*-?\s*cap\b/.test(base)) extras.push('multicap');
+            if (/\bmulti\s*-?\s*asset\b/.test(base)) extras.push('multiasset');
+            const spaced = `${base} ${extras.join(' ')}`.replace(/[^a-z0-9]+/g, ' ').trim();
+            const compact = spaced.replace(/\s+/g, '');
+            return { searchStr: spaced, searchCompact: compact, isinLow: (f.isin || '').toLowerCase() };
+        }
+
+        function matchesFundQuery(f, rawQ) {
+            const q = String(rawQ || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+            if (!q) return true;
+            const meta = f.searchCompact ? f : buildFundSearchMeta(f);
+            const qCompact = q.replace(/\s+/g, '');
+            if (meta.isinLow && meta.isinLow.includes(qCompact)) return true;
+            const stop = new Set(['and', 'fund', 'direct', 'growth', 'plan']);
+            const words = q.split(/\s+/).filter(w => w.length > 0 && !stop.has(w));
+            if (!words.length) return meta.searchCompact.includes(qCompact);
+            return words.every(w => meta.searchStr.includes(w) || meta.searchCompact.includes(w));
+        }
+
         function getFilteredScreenerFunds() {
             let list = [...screenerFunds];
             if (screenerSearchQuery) {
-                const q = screenerSearchQuery.toLowerCase();
-                list = list.filter(f => f.name.toLowerCase().includes(q));
+                list = list.filter(f => matchesFundQuery(f, screenerSearchQuery));
             }
             if (minTenureFilter > 0) {
                 list = list.filter(f => f.maxManagerTenureYrs !== null && f.maxManagerTenureYrs !== undefined && f.maxManagerTenureYrs >= minTenureFilter);
@@ -2873,6 +3008,11 @@
             }
 
             tbody.innerHTML = '';
+            if (!data.length) {
+                const trEmpty = document.createElement('tr');
+                trEmpty.innerHTML = `<td colspan="${cols.length + 2}" class="py-12 text-center"><div class="flex flex-col items-center gap-2.5"><div class="text-sm font-semibold text-zinc-500 dark:text-zinc-400">No funds match your current search or filters.</div><button type="button" onclick="screenerSearchQuery=''; if(gid('screener-search')) gid('screener-search').value=''; resetScreenerFilters();" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition-colors">Reset Filters</button></div></td>`;
+                tbody.appendChild(trEmpty);
+            }
             data.forEach(fund => {
                 const tr = document.createElement('tr');
                 tr.className = 'group hover:bg-zinc-50 dark:hover:bg-[#18253F] transition-colors';
@@ -2988,8 +3128,26 @@
                 }).join('');
             }
 
+            const statusEl = gid('mobile-screener-status');
+            if (statusEl) {
+                const fCnt = getActiveFilterCount();
+                const hasSearch = Boolean(screenerSearchQuery);
+                const autoNote = window._autoPeriodNote || '';
+                if (fCnt > 0 || hasSearch || autoNote) {
+                    const leftTxt = (fCnt > 0 || hasSearch)
+                        ? `Showing <strong class="text-zinc-800 dark:text-zinc-200">${data.length}</strong> of ${screenerFunds.length} funds${fCnt > 0 ? ` · ${fCnt} filter${fCnt === 1 ? '' : 's'} active` : ''}`
+                        : autoNote;
+                    statusEl.innerHTML = `<span class="truncate">${leftTxt}</span>${(fCnt > 0 || hasSearch) ? `<button type="button" onclick="screenerSearchQuery=''; if(gid('screener-search')) gid('screener-search').value=''; resetScreenerFilters();" class="shrink-0 font-bold text-brand-600 dark:text-brand-400 hover:underline">Reset</button>` : ''}`;
+                    statusEl.classList.remove('hidden');
+                    statusEl.classList.add('flex');
+                } else {
+                    statusEl.classList.add('hidden');
+                    statusEl.classList.remove('flex');
+                }
+            }
+
             if (!data.length) {
-                cardsEl.innerHTML = `<div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-8 text-center text-sm text-zinc-500">No funds match your current search or filters.</div>`;
+                cardsEl.innerHTML = `<div class="rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-8 text-center flex flex-col items-center gap-3"><div class="text-sm font-semibold text-zinc-500 dark:text-zinc-400">No funds match your current search or filters.</div><button type="button" onclick="screenerSearchQuery=''; if(gid('screener-search')) gid('screener-search').value=''; resetScreenerFilters();" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition-colors">Reset Filters</button></div>`;
                 return;
             }
 
@@ -3453,7 +3611,7 @@
             });
         }
 
-        function switchTab(t) {
+        function switchTab(t, opts = {}) {
             tab = t;
             const desktopOnlyTabs = new Set(['style', 'calendar', 'drawdown']);
             ['performance', 'portfolio', 'style', 'rolling', 'calendar', 'drawdown'].forEach(id => {
@@ -3471,6 +3629,7 @@
                 mBenchBar.classList.toggle('hidden', !showMobileBench);
                 mBenchBar.classList.toggle('flex', showMobileBench);
             }
+            if (!opts.skipHistory && selected.length) syncAnalyzerUrl(true);
             if (t === 'portfolio') { renderPortfolioTab(); return; }
             if (t === 'style') { renderStyleTab(); return; }
             if (globalData) {
@@ -3517,20 +3676,46 @@
             return { slices, isGranular };
         }
 
-        function computePairOverlap(pA, pB) {
-            if (!pA?.holdings?.length || !pB?.holdings?.length) return { pct: 0, commonCount: 0, common: [] };
-            const mapA = new Map();
-            pA.holdings.forEach(h => {
-                const k = h.isin || h.name.toLowerCase();
-                const prev = mapA.get(k);
-                mapA.set(k, prev ? { ...prev, w: prev.w + h.w } : { ...h });
+        function isOverlapCashHolding(h) {
+            const nm = String(h?.name || '').trim();
+            const catL = String(h?.cat || '').toLowerCase();
+            const isin = String(h?.isin || '').trim().toUpperCase();
+            if (/^(treps|trp_|reverse\s*repo|tri-?\s*party\s*repo|cblo|net\s+current|net\s+receivable|receivables?\s*\/\s*\(?payables?\)?|accrued\s+interest|cash\s*(&|and)?\s*(cash|call|equivalents|margin)|clearing\s+corp|margin\s+money)/i.test(nm)) return true;
+            if (/^INF[A-Z0-9]{9}$/.test(isin) || /\b(etf|fof|be?es|fund|scheme)\b/i.test(nm)) return false;
+            return catL.includes('reverse repo') || catL.includes('treps') || catL.includes('net current') || catL.includes('cash');
+        }
+
+        function getFundOverlapKind(p) {
+            if (!p) return 'equity';
+            if (p.isFof) return 'fof';
+            const hs = p.holdings || [];
+            const hasEq = hs.some(h => h.w > 0 && (!h.cat || h.cat === 'Equity') && !isOverlapCashHolding(h));
+            if (hasEq) return 'equity';
+            const hasDebt = hs.some(h => h.w > 0 && !isOverlapCashHolding(h));
+            return hasDebt ? 'debt' : 'equity';
+        }
+
+        function buildOverlapHoldingMap(p, mode = 'equity') {
+            const m = new Map();
+            (p?.holdings || []).forEach(h => {
+                if (!h || !(h.w > 0) || isOverlapCashHolding(h)) return;
+                const catL = String(h.cat || '').toLowerCase();
+                if (mode === 'equity' && h.cat && h.cat !== 'Equity') return;
+                if (mode === 'debt' && catL === 'equity') return;
+                const k = (h.isin || h.name.toLowerCase()).trim();
+                const prev = m.get(k);
+                m.set(k, prev ? { ...prev, w: prev.w + h.w } : { ...h });
             });
-            const mapB = new Map();
-            pB.holdings.forEach(h => {
-                const k = h.isin || h.name.toLowerCase();
-                const prev = mapB.get(k);
-                mapB.set(k, prev ? { ...prev, w: prev.w + h.w } : { ...h });
-            });
+            return m;
+        }
+
+        function computePairOverlap(pA, pB, forcedMode = null) {
+            if (!pA?.holdings?.length || !pB?.holdings?.length) return { pct: 0, commonCount: 0, common: [], mode: forcedMode || 'equity' };
+            const kA = getFundOverlapKind(pA);
+            const kB = getFundOverlapKind(pB);
+            const mode = forcedMode || ((kA === 'fof' && kB === 'fof') ? 'fof' : ((kA === 'debt' && kB === 'debt') ? 'debt' : 'equity'));
+            const mapA = buildOverlapHoldingMap(pA, mode);
+            const mapB = buildOverlapHoldingMap(pB, mode);
             let pct = 0;
             const common = [];
             for (const [k, ha] of mapA.entries()) {
@@ -3542,7 +3727,7 @@
                 }
             }
             common.sort((a, b) => b.overlap - a.overlap);
-            return { pct, commonCount: common.length, common };
+            return { pct, commonCount: common.length, common, mode, totA: mapA.size, totB: mapB.size };
         }
 
         function formatTenureShort(sinceStr) {
@@ -4002,15 +4187,16 @@
             const gradBId = `venn-grad-b-${i}-${j}`;
             const gradMidId = `venn-grad-mid-${i}-${j}`;
 
-            const totA = A.p.equityHoldingsCount ?? A.p.holdings?.length ?? 0;
-            const totB = B.p.equityHoldingsCount ?? B.p.holdings?.length ?? 0;
+            const totA = ov.totA ?? (A.p.equityHoldingsCount ?? A.p.holdings?.length ?? 0);
+            const totB = ov.totB ?? (B.p.equityHoldingsCount ?? B.p.holdings?.length ?? 0);
             const uniqCntA = Math.max(0, totA - ov.commonCount);
             const uniqCntB = Math.max(0, totB - ov.commonCount);
             const shortA = getShortName(A.fund.name);
             const shortB = getShortName(B.fund.name);
 
-            const bothFof = Boolean(A.p.isFof && B.p.isFof);
-            const commonItemLbl = bothFof ? 'Funds' : 'Stocks';
+            const commonItemLbl = ov.mode === 'fof' ? 'Funds' : (ov.mode === 'debt' ? 'Holdings' : 'Stocks');
+            const unitPlural = ov.mode === 'fof' ? 'funds' : (ov.mode === 'debt' ? 'holdings' : 'stocks');
+            const unitSing = ov.mode === 'fof' ? 'fund' : (ov.mode === 'debt' ? 'holding' : 'stock');
             const shownCommon = showAllCommon ? ov.common : ov.common.slice(0, 10);
             const leftTableHtml = ov.common.length > 0 ? `
                 <div class="lg:col-span-6 overflow-hidden rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#141E32]">
@@ -4061,7 +4247,7 @@
                     ${ov.common.length > 10 ? `
                         <div class="px-4 py-2.5 border-t border-zinc-100 dark:border-white/5 bg-zinc-50/50 dark:bg-[#101829]">
                             <button type="button" onclick="renderOverlapPairPanel('${i}-${j}', ${!showAllCommon})" class="w-full text-center text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">
-                                ${showAllCommon ? 'Show top 10 common stocks' : `Show all ${ov.common.length} common stocks`}
+                                ${showAllCommon ? `Show top 10 common ${unitPlural}` : `Show all ${ov.common.length} common ${unitPlural}`}
                             </button>
                         </div>
                     ` : ''}
@@ -4135,15 +4321,15 @@
                     <div class="w-full grid grid-cols-3 gap-2 sm:gap-2.5 pt-3 border-t border-zinc-200/70 dark:border-white/5 text-center tabular-nums">
                         <div class="p-2 sm:p-3 rounded-xl bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-white/10">
                             <div class="text-[10px] sm:text-[11px] font-semibold text-zinc-500 truncate" title="${A.fund.name}"><span class="sm:hidden">Only A</span><span class="hidden sm:inline">Unique to A</span></div>
-                            <div class="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-white mt-0.5">${uniqCntA} <span class="text-[11px] sm:text-xs font-semibold text-zinc-400">stocks</span></div>
+                            <div class="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-white mt-0.5">${uniqCntA} <span class="text-[11px] sm:text-xs font-semibold text-zinc-400">${uniqCntA === 1 ? unitSing : unitPlural}</span></div>
                         </div>
                         <div class="p-2 sm:p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-300/60 dark:border-emerald-700/50">
                             <div class="text-[10px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Common</div>
-                            <div class="text-sm sm:text-base font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">${ov.commonCount} <span class="text-[11px] sm:text-xs font-semibold opacity-80">stocks</span></div>
+                            <div class="text-sm sm:text-base font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">${ov.commonCount} <span class="text-[11px] sm:text-xs font-semibold opacity-80">${ov.commonCount === 1 ? unitSing : unitPlural}</span></div>
                         </div>
                         <div class="p-2 sm:p-3 rounded-xl bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-white/10">
                             <div class="text-[10px] sm:text-[11px] font-semibold text-zinc-500 truncate" title="${B.fund.name}"><span class="sm:hidden">Only B</span><span class="hidden sm:inline">Unique to B</span></div>
-                            <div class="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-white mt-0.5">${uniqCntB} <span class="text-[11px] sm:text-xs font-semibold text-zinc-400">stocks</span></div>
+                            <div class="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-white mt-0.5">${uniqCntB} <span class="text-[11px] sm:text-xs font-semibold text-zinc-400">${uniqCntB === 1 ? unitSing : unitPlural}</span></div>
                         </div>
                     </div>
                 </div>
@@ -5155,6 +5341,7 @@
             if (ptP !== 'MAX' && ptP !== 'MANAGER' && ptP !== 'CUSTOM' && (!PT_P.some(period => period.id === ptP) || getStart(latest, ptP) < earliest)) {
                 ptP = 'MAX';
             }
+            if (selected.length) syncAnalyzerUrl(true);
 
             renderPeriodButtons('period-selectors', PT_P, ptP, 'applyPt', { dObjs: [earliest, latest], yrs: (latest - earliest) / 31557600000 });
 
@@ -5280,7 +5467,7 @@
                 const hasScores = scoredFlags[sIdx];
                 const showFormulaLink = hasScores && (isSingle || sIdx === lastScoredIdx);
                 const idxHit = !s.isBenchmark ? globalFundIndex.find(f => f.isin === getDirectIsin(s.isin)) : null;
-                const terVal = pf?.expenseRatio ?? idxHit?.expenseRatio ?? null;
+                const terVal = isReg ? (pf?.expenseRatio ?? regularMap[getDirectIsin(s.isin)]?.ter ?? null) : (pf?.expenseRatio ?? idxHit?.expenseRatio ?? null);
                 const aumVal = pf?.aumCr ?? idxHit?.aumCr ?? null;
                 const catVal = idxHit?.category || '';
                 const starRating = pf?.morningStarRating ?? null;
@@ -5305,9 +5492,25 @@
                     ? `<div class="hidden lg:flex flex-1 items-center justify-center gap-7 xl:gap-10 px-6 ${hasScores ? 'border-x' : 'border-l'} border-zinc-200/80 dark:border-white/10 tabular-nums">
                            ${catVal ? `<div><div class="text-xs font-medium text-zinc-400">Category</div><div class="text-[15px] font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">${catVal}</div></div>` : ''}
                            ${aumVal !== null ? `<div><div class="text-xs font-medium text-zinc-400">Fund Size</div><div class="text-[15px] font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">${formatAum(aumVal)}</div></div>` : ''}
-                           ${!isReg && terVal !== null ? `<div><div class="text-xs font-medium text-zinc-400">Exp. Ratio</div><div class="text-[15px] font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">${Number(terVal).toFixed(2)}%</div></div>` : ''}
+                           ${terVal !== null ? `<div><div class="text-xs font-medium text-zinc-400">Exp. Ratio</div><div class="text-[15px] font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">${Number(terVal).toFixed(2)}%</div></div>` : ''}
                            ${worstFall !== null ? `<div><div class="text-xs font-medium text-zinc-400">Worst Fall</div><div class="text-[15px] font-bold text-rose-600 dark:text-rose-400 mt-0.5">${worstFall.toFixed(1)}%</div></div>` : ''}
                            ${starRating ? `<div><div class="text-xs font-medium text-zinc-400">Rating</div><div class="mt-0.5">${renderStarsHtml(starRating)}</div></div>` : ''}
+                       </div>`
+                    : '';
+                const mobileQuickFactsHtml = isSingle && !s.isBenchmark && (worstFall !== null || terVal !== null || aumVal !== null)
+                    ? `<div class="lg:hidden grid grid-cols-3 gap-2 pt-2.5 border-t border-zinc-200/70 dark:border-white/5 tabular-nums">
+                           <div class="rounded-xl bg-white/70 dark:bg-white/[0.04] px-2.5 py-1.5">
+                               <div class="text-[10px] font-semibold text-zinc-400 uppercase tracking-wide">Worst Fall</div>
+                               <div class="text-xs font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">${worstFall !== null ? worstFall.toFixed(1) + '%' : 'NA'}</div>
+                           </div>
+                           <div class="rounded-xl bg-white/70 dark:bg-white/[0.04] px-2.5 py-1.5">
+                               <div class="text-[10px] font-semibold text-zinc-400 uppercase tracking-wide">Exp. Ratio</div>
+                               <div class="text-xs font-extrabold text-zinc-900 dark:text-white mt-0.5">${terVal !== null ? Number(terVal).toFixed(2) + '%' : 'NA'}</div>
+                           </div>
+                           <div class="rounded-xl bg-white/70 dark:bg-white/[0.04] px-2.5 py-1.5">
+                               <div class="text-[10px] font-semibold text-zinc-400 uppercase tracking-wide">Fund Size</div>
+                               <div class="text-xs font-extrabold text-zinc-900 dark:text-white mt-0.5 truncate">${aumVal !== null ? formatAum(aumVal) : 'NA'}</div>
+                           </div>
                        </div>`
                     : '';
 
@@ -5346,9 +5549,9 @@
                     </div>`;
                 }
 
-                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 px-4 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
+                return `<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-5 px-4 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-[#E5ECF4] dark:bg-[#0E1627] shadow-sm ring-1 ring-zinc-200 dark:ring-white/10 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-full h-1" style="background-color:${s.color}"></div>
-                    <div class="min-w-0 ${isSingle ? 'shrink-0' : 'flex-1'}">
+                    <div class="min-w-0 ${isSingle ? 'lg:shrink-0' : 'flex-1'}">
                         <div class="flex items-start sm:items-center gap-2 min-w-0">
                             <span class="${titleCls} text-zinc-900 dark:text-white font-bold leading-snug md:truncate" title="${s.name}"><span class="md:hidden">${cardMobileName}</span><span class="hidden md:inline">${cardDesktopName}</span></span>
                             ${isReg ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">Regular</span>' : ''}
@@ -5360,9 +5563,10 @@
                         </div>
                     </div>
                     ${quickFactsHtml}
+                    ${mobileQuickFactsHtml}
                     ${hasScores ? `
-                        <div class="flex flex-col items-center pt-2.5 sm:pt-0 border-t sm:border-0 border-zinc-200/70 dark:border-white/5 shrink-0">
-                            <div class="flex items-center justify-around sm:justify-end gap-3 sm:gap-3.5 w-full sm:w-auto">
+                        <div class="flex flex-col items-center pt-2.5 lg:pt-0 border-t lg:border-0 border-zinc-200/70 dark:border-white/5 shrink-0">
+                            <div class="flex items-center justify-around lg:justify-end gap-3 sm:gap-3.5 w-full lg:w-auto">
                                 ${renderDiscoverScoreRing(sc.return, 'Return', '', ringSize, false)}
                                 ${renderDiscoverScoreRing(sc.safety, 'Safety', '', ringSize, false)}
                                 ${renderDiscoverScoreRing(sc.manager, 'Manager', '', ringSize, false)}
@@ -5482,11 +5686,13 @@
             gid('calc-lumpsum-input-wrap').classList.toggle('flex', calcMode === 'lumpsum');
             updateCalcTableHeader();
             renderCalculator();
+            if (selected.length) syncAnalyzerUrl(true);
         }
 
         function setCalcPeriod(p) {
             calcPeriod = p;
             renderCalculator();
+            if (selected.length) syncAnalyzerUrl(true);
         }
 
         function renderCalculator() {
@@ -5505,6 +5711,22 @@
                     const active = calcPeriod === p.id;
                     return `<button type="button" onclick="setCalcPeriod('${p.id}')" ${dis ? 'disabled' : ''} class="${p.id === '7Y' ? 'hidden xl:inline-flex' : 'inline-flex'} px-2.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${dis ? 'opacity-30 cursor-not-allowed text-zinc-400' : (active ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-sm font-bold' : 'text-zinc-600 dark:text-zinc-300 hover:bg-white/70 dark:hover:bg-zinc-800')}">${p.l}</button>`;
                 }).join('');
+            }
+
+            // Immediately clear stale results when amount is empty, zero, or invalid
+            const activeAmt = calcMode === 'sip' ? sipAmount : lumpsumAmount;
+            if (!Number.isFinite(activeAmt) || activeAmt <= 0) {
+                const noteEl = gid('sip-meta-note');
+                if (noteEl) noteEl.textContent = '';
+                const spotlightEl = gid('sip-spotlight-wrap');
+                const tableWrap = gid('sip-table-wrap');
+                if (tableWrap) tableWrap.classList.add('hidden');
+                if (gid('sip-body')) gid('sip-body').innerHTML = '';
+                if (spotlightEl) {
+                    spotlightEl.className = 'block';
+                    spotlightEl.innerHTML = `<div class="rounded-xl bg-amber-500/10 border border-amber-500/25 px-4 py-3 text-xs sm:text-sm font-medium text-amber-700 dark:text-amber-300">Enter a ${calcMode === 'sip' ? 'monthly SIP amount greater than ₹0 (e.g. ₹10,000)' : 'lumpsum amount greater than ₹0 (e.g. ₹1,00,000)'} to calculate returns.</div>`;
+                }
+                return;
             }
 
             const ts = calcPeriod === 'MAX' ? earliest : getStart(latest, calcPeriod);
@@ -5719,11 +5941,12 @@
         async function compareWatchlistInAnalyzer() {
             const items = watchlistIsins.slice(0, 7).map(isin => {
                 const hit = globalFundIndex.find(f => f.isin === isin);
-                return hit ? { isin: hit.isin, name: hit.name } : null;
+                return hit ? { isin: hit.isin, name: hit.name, benchmarkIsin: hit.benchmarkIsin || '' } : null;
             }).filter(Boolean);
             if (!items.length) return;
             closeWatchlistModal();
             selected = [];
+            if (items[0]?.benchmarkIsin) setAnalyzerBenchmark(items[0].benchmarkIsin);
             switchWorkspace('analyzer', { skipHistory: true });
             await addMultipleFundsByIsin(items);
         }
@@ -5753,10 +5976,9 @@
             if (!selected.length) return;
             fpTrack('share_comparison', { count: selected.length });
             const url = new URL(window.location.origin + window.location.pathname);
-            url.searchParams.set('view', 'analyzer');
-            url.searchParams.set('funds', selected.map(s => s.isin).join(','));
-            if (analyzerBenchIsin) url.searchParams.set('bench', analyzerBenchIsin);
-            if (showNifty) url.searchParams.set('showBench', '1');
+            Object.entries(buildAnalyzerUrlParams()).forEach(([k, v]) => {
+                if (v !== null && v !== undefined && v !== '') url.searchParams.set(k, v);
+            });
             copyShareUrl(url.toString(), 'Comparison link');
         }
 
@@ -5891,16 +6113,6 @@
             }
         }
 
-        function buildEquityHoldingMap(p) {
-            const m = new Map();
-            (p?.holdings || []).forEach(h => {
-                if (!h.w || (h.cat && h.cat !== 'Equity')) return;
-                const k = h.isin || h.name.toLowerCase();
-                m.set(k, (m.get(k) || 0) + h.w);
-            });
-            return m;
-        }
-
         function escAttr(str) {
             return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
@@ -5910,9 +6122,9 @@
             return s.length > maxLen ? s.slice(0, maxLen - 1).trimEnd() + '…' : s;
         }
 
-        function renderXrayVennSvg(fundsSubset) {
+        function renderXrayVennSvg(fundsSubset, forcedMode = null) {
             if (!fundsSubset || fundsSubset.length < 2) {
-                return '<div class="text-xs text-zinc-400 py-10 text-center">Add at least 2 funds to view the overlap Venn diagram.</div>';
+                return '<div class="text-xs text-zinc-400 py-10 text-center">Add at least 2 active funds to view the overlap Venn diagram.</div>';
             }
             const dark = isDarkMode();
             const fillOp = dark ? '0.22' : '0.15';
@@ -5924,14 +6136,19 @@
                 ? (dark ? '#FB7185' : '#E11D48')
                 : (pct >= 20 ? (dark ? '#FBBF24' : '#D97706') : (dark ? '#34D399' : '#059669'));
 
+            const modeKinds = fundsSubset.map(f => getFundOverlapKind(f.p));
+            const vennMode = forcedMode || (modeKinds.every(k => k === 'fof') ? 'fof' : (modeKinds.every(k => k === 'debt') ? 'debt' : 'equity'));
+            const uSing = vennMode === 'fof' ? 'fund' : (vennMode === 'debt' ? 'holding' : 'stock');
+            const uPlur = vennMode === 'fof' ? 'funds' : (vennMode === 'debt' ? 'holdings' : 'stocks');
+
             if (fundsSubset.length === 2) {
                 const [f0, f1] = fundsSubset;
-                const ov = computePairOverlap(f0.p, f1.p);
+                const ov = computePairOverlap(f0.p, f1.p, vennMode);
                 const u0 = Math.max(0, 100 - ov.pct);
                 const u1 = Math.max(0, 100 - ov.pct);
                 const c0 = f0.color, c1 = f1.color;
                 const pCol = pillColor(ov.pct);
-                const tip01 = escAttr(`${getShortName(f0.name)} ∩ ${getShortName(f1.name)}: ${ov.pct.toFixed(1)}% overlap (${ov.commonCount} common ${ov.commonCount === 1 ? 'stock' : 'stocks'})`);
+                const tip01 = escAttr(`${getShortName(f0.name)} ∩ ${getShortName(f1.name)}: ${ov.pct.toFixed(1)}% overlap (${ov.commonCount} common ${ov.commonCount === 1 ? uSing : uPlur})`);
                 const pct2Lbl = ov.pct > 0 && ov.pct < 0.5 ? '<1%' : `${ov.pct.toFixed(0)}%`;
 
                 return `
@@ -5956,7 +6173,7 @@
                         <g class="info-tooltip cursor-help" data-tip-hover="1" data-tooltip="${tip01}" filter="url(#venn-shadow-2)">
                             <rect x="194" y="128" width="92" height="56" rx="16" fill="${pillBg}" stroke="${pCol}" stroke-width="1.8"></rect>
                             <text x="240" y="154" text-anchor="middle" fill="${pCol}" font-size="20" font-weight="800" class="tabular-nums">${pct2Lbl}</text>
-                            <text x="240" y="172" text-anchor="middle" fill="${mutedCol}" font-size="10.5" font-weight="600">${ov.commonCount} ${ov.commonCount === 1 ? 'stock' : 'stocks'}</text>
+                            <text x="240" y="172" text-anchor="middle" fill="${mutedCol}" font-size="10.5" font-weight="600">${ov.commonCount} ${ov.commonCount === 1 ? uSing : uPlur}</text>
                         </g>
                     </svg>
                 `;
@@ -5964,13 +6181,19 @@
 
             // 3-Fund Equilateral Venn Diagram
             const [f0, f1, f2] = fundsSubset.slice(0, 3);
-            const ov01 = computePairOverlap(f0.p, f1.p);
-            const ov02 = computePairOverlap(f0.p, f2.p);
-            const ov12 = computePairOverlap(f1.p, f2.p);
+            const ov01 = computePairOverlap(f0.p, f1.p, vennMode);
+            const ov02 = computePairOverlap(f0.p, f2.p, vennMode);
+            const ov12 = computePairOverlap(f1.p, f2.p, vennMode);
 
-            const m0 = buildEquityHoldingMap(f0.p);
-            const m1 = buildEquityHoldingMap(f1.p);
-            const m2 = buildEquityHoldingMap(f2.p);
+            const toWMap = p => {
+                const raw = buildOverlapHoldingMap(p, vennMode);
+                const wMap = new Map();
+                for (const [k, h] of raw.entries()) wMap.set(k, h.w);
+                return wMap;
+            };
+            const m0 = toWMap(f0.p);
+            const m1 = toWMap(f1.p);
+            const m2 = toWMap(f2.p);
             const allKeys = new Set([...m0.keys(), ...m1.keys(), ...m2.keys()]);
 
             let abcPct = 0, abcCount = 0;
@@ -5993,10 +6216,10 @@
             const col01 = pillColor(ov01.pct), col02 = pillColor(ov02.pct), col12 = pillColor(ov12.pct), colAbc = pillColor(abcPct);
 
             const fmtVennPct = v => (v > 0 && v < 0.5) ? '<1%' : `${v.toFixed(0)}%`;
-            const tip01 = escAttr(`${getShortName(f0.name)} ∩ ${getShortName(f1.name)}: ${ov01.pct.toFixed(1)}% (${ov01.commonCount} common ${ov01.commonCount === 1 ? 'stock' : 'stocks'})`);
-            const tip02 = escAttr(`${getShortName(f0.name)} ∩ ${getShortName(f2.name)}: ${ov02.pct.toFixed(1)}% (${ov02.commonCount} common ${ov02.commonCount === 1 ? 'stock' : 'stocks'})`);
-            const tip12 = escAttr(`${getShortName(f1.name)} ∩ ${getShortName(f2.name)}: ${ov12.pct.toFixed(1)}% (${ov12.commonCount} common ${ov12.commonCount === 1 ? 'stock' : 'stocks'})`);
-            const tipAbc = escAttr(`Common across all 3 funds: ${abcPct.toFixed(1)}% (${abcCount} ${abcCount === 1 ? 'stock' : 'stocks'} held by all 3)`);
+            const tip01 = escAttr(`${getShortName(f0.name)} ∩ ${getShortName(f1.name)}: ${ov01.pct.toFixed(1)}% (${ov01.commonCount} common ${ov01.commonCount === 1 ? uSing : uPlur})`);
+            const tip02 = escAttr(`${getShortName(f0.name)} ∩ ${getShortName(f2.name)}: ${ov02.pct.toFixed(1)}% (${ov02.commonCount} common ${ov02.commonCount === 1 ? uSing : uPlur})`);
+            const tip12 = escAttr(`${getShortName(f1.name)} ∩ ${getShortName(f2.name)}: ${ov12.pct.toFixed(1)}% (${ov12.commonCount} common ${ov12.commonCount === 1 ? uSing : uPlur})`);
+            const tipAbc = escAttr(`Common across all 3 funds: ${abcPct.toFixed(1)}% (${abcCount} ${abcCount === 1 ? uSing : uPlur} held by all 3)`);
 
             return `
                 <svg viewBox="0 0 500 412" class="w-full max-w-[490px] mx-auto h-auto select-none" role="img" aria-label="3-fund portfolio overlap Venn diagram">
@@ -6065,7 +6288,7 @@
                 return;
             }
             const host = gid('xray-venn-svg-host');
-            if (host) host.innerHTML = renderXrayVennSvg(picks.map(i => xrayVennState.funds[i]));
+            if (host) host.innerHTML = renderXrayVennSvg(picks.map(i => xrayVennState.funds[i]), xrayVennState.mode);
         }
 
         async function renderXrayWorkspace() {
@@ -6131,10 +6354,24 @@
             ]);
             if (myVer !== xrayRenderVersion) return;
 
-            const totalW = loaded.reduce((s, x) => s + (Number(x.weight) || 0), 0) || loaded.length;
-            const norm = loaded.map(x => ({ ...x, frac: (Number(x.weight) || 0) / totalW }));
+            const rawTotalW = loaded.reduce((s, x) => s + (Number(x.weight) || 0), 0);
+            if (rawTotalW <= 0) {
+                box.innerHTML = `<div class="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-6 text-center text-xs sm:text-sm font-semibold text-amber-700 dark:text-amber-300">All fund weights are 0%. Enter a weight above 0% (or tap <strong>Fix to 100%</strong>) to analyze your portfolio.</div>`;
+                return;
+            }
+            const norm = loaded.map(x => ({ ...x, frac: (Number(x.weight) || 0) / rawTotalW }));
+            const activeNorm = norm.filter(x => x.frac > 0);
+            const activeKinds = activeNorm.map(x => getFundOverlapKind(x.p));
+            const overlapMode = activeKinds.length > 0 && activeKinds.every(k => k === 'fof')
+                ? 'fof'
+                : (activeKinds.length > 0 && activeKinds.every(k => k === 'debt') ? 'debt' : 'equity');
+            const xUnitSing = overlapMode === 'fof' ? 'fund' : (overlapMode === 'debt' ? 'holding' : 'stock');
+            const xUnitPlur = overlapMode === 'fof' ? 'funds' : (overlapMode === 'debt' ? 'holdings' : 'stocks');
+            const overlapHeadline = overlapMode === 'debt'
+                ? 'Debt Holdings Overlap'
+                : (overlapMode === 'fof' ? 'Underlying Fund Overlap' : 'Equity Holdings Overlap');
 
-            // 1. Weighted Expense Ratio, FundPulse Scores (Return, Safety, Manager), Asset & Market Cap Split
+            // 1. Weighted Expense Ratio, FundPulse Scores (Return, Safety, Manager), Asset & Market Cap Split (active >0% funds only)
             let wFee = 0, wFeeDen = 0;
             let wRet = 0, wRetDen = 0;
             let wSaf = 0, wSafDen = 0;
@@ -6146,7 +6383,7 @@
             const sectorMap = new Map();
             const stockMap = new Map();
 
-            norm.forEach(item => {
+            activeNorm.forEach(item => {
                 const p = item.p;
                 if (!p) return;
                 const f = item.frac;
@@ -6176,18 +6413,13 @@
                     if (!sec.name || !sec.w) return;
                     sectorMap.set(sec.name, (sectorMap.get(sec.name) || 0) + sec.w * f);
                 });
-                const seenInFund = new Set();
-                (p.holdings || []).forEach(h => {
-                    if (!h.w || (h.cat && h.cat !== 'Equity')) return;
-                    const k = h.isin || h.name.toLowerCase();
-                    const prev = stockMap.get(k) || { name: h.name, sector: h.sector || '', cap: h.cap || '', w: 0, funds: [] };
+                const hMap = buildOverlapHoldingMap(p, overlapMode);
+                for (const [k, h] of hMap.entries()) {
+                    const prev = stockMap.get(k) || { name: h.name, sector: h.sector || (h.rating || ''), cap: h.cap || '', w: 0, funds: [] };
                     prev.w += h.w * f;
-                    if (!seenInFund.has(k)) {
-                        seenInFund.add(k);
-                        prev.funds.push({ name: getShortName(item.name), color: item.color, fundW: h.w });
-                    }
+                    prev.funds.push({ name: getShortName(item.name), color: item.color, fundW: h.w });
                     stockMap.set(k, prev);
-                });
+                }
             });
 
             const avgFee = wFeeDen > 0 ? (wFee / wFeeDen) : null;
@@ -6199,26 +6431,30 @@
             const top10Stocks = allStocks.slice(0, 10);
             const topSectors = [...sectorMap.entries()].map(([name, w]) => ({ name, w })).sort((a, b) => b.w - a.w).slice(0, 6);
 
-            // 2. Total Portfolio Overlap (weighted % of portfolio overlapping with at least one other fund; reduces identically to pair overlap for 2 funds)
-            const eqMaps = norm.map(item => buildEquityHoldingMap(item.p));
-            const allEqKeys = new Set(eqMaps.flatMap(m => [...m.keys()]));
+            // 2. True Allocation-Weighted Portfolio Overlap across ACTIVE (>0% weight) funds only:
+            //    sum_i sum_k min(f_i * w_{i,k}, sum_{j!=i} f_j * w_{j,k})
+            //    - At 50/50 -> exact pairwise overlap (e.g. 31.2%)
+            //    - At 90/10 -> drops sensibly because only 10% is in fund B
+            //    - At 100/0 -> exactly 0.0% (zero-weight fund excluded!)
+            const holdMaps = activeNorm.map(item => buildOverlapHoldingMap(item.p, overlapMode));
+            const allHoldKeys = new Set(holdMaps.flatMap(m => [...m.keys()]));
             let totalOverlap = 0;
             let allCommonPct = 0, allCommonCount = 0;
-            if (norm.length >= 2) {
-                norm.forEach((item, idx) => {
-                    let fundOv = 0;
-                    for (const [k, w] of eqMaps[idx].entries()) {
-                        let maxOther = 0;
-                        for (let j = 0; j < eqMaps.length; j++) {
-                            if (j !== idx) maxOther = Math.max(maxOther, eqMaps[j].get(k) || 0);
+            if (activeNorm.length >= 2) {
+                for (const k of allHoldKeys) {
+                    let sumAll = 0;
+                    const contrib = activeNorm.map((it, idx) => {
+                        const c = it.frac * (holdMaps[idx].get(k)?.w || 0);
+                        sumAll += c;
+                        return c;
+                    });
+                    for (let idx = 0; idx < activeNorm.length; idx++) {
+                        if (contrib[idx] > 0) {
+                            totalOverlap += Math.min(contrib[idx], sumAll - contrib[idx]);
                         }
-                        fundOv += Math.min(w, maxOther);
                     }
-                    totalOverlap += item.frac * fundOv;
-                });
-                for (const k of allEqKeys) {
-                    const ws = eqMaps.map(m => m.get(k) || 0);
-                    const minW = Math.min(...ws);
+                    const rawWs = holdMaps.map(m => m.get(k)?.w || 0);
+                    const minW = Math.min(...rawWs);
                     if (minW > 0) {
                         allCommonPct += minW;
                         allCommonCount++;
@@ -6227,17 +6463,20 @@
             }
             totalOverlap = Math.min(100, Math.max(0, totalOverlap));
 
-            const topFund = norm.reduce((best, cur) => (cur.frac > best.frac ? cur : best), norm[0]);
+            const topFund = activeNorm.reduce((best, cur) => (cur.frac > best.frac ? cur : best), activeNorm[0]);
             const maxFundWeightPct = topFund ? topFund.frac * 100 : 0;
-            const isSingleHeavy = norm.length >= 2 && maxFundWeightPct >= 65;
+            const isSingleActive = activeNorm.length === 1;
+            const isSingleHeavy = activeNorm.length >= 2 && maxFundWeightPct >= 65;
 
-            const ovStatus = isSingleHeavy
-                ? { label: 'Single-Fund Heavy', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-400' }
-                : (totalOverlap >= 35
-                    ? { label: 'High Overlap', cls: 'bg-rose-500/15 text-rose-600 dark:text-rose-400' }
-                    : (totalOverlap >= 20
-                        ? { label: 'Moderate', cls: 'bg-amber-500/15 text-amber-600 dark:text-amber-400' }
-                        : { label: 'Low Overlap', cls: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' }));
+            const ovStatus = isSingleActive
+                ? { label: 'Single Fund Active', cls: 'bg-zinc-200/80 dark:bg-white/10 text-zinc-700 dark:text-zinc-300' }
+                : (isSingleHeavy
+                    ? { label: 'Single-Fund Heavy', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-400' }
+                    : (totalOverlap >= 35
+                        ? { label: 'High Overlap', cls: 'bg-rose-500/15 text-rose-600 dark:text-rose-400' }
+                        : (totalOverlap >= 20
+                            ? { label: 'Moderate', cls: 'bg-amber-500/15 text-amber-600 dark:text-amber-400' }
+                            : { label: 'Low Overlap', cls: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' })));
 
             // Enforce >= 60% portfolio coverage before showing weighted FundPulse scores
             const retCovPct = Math.round(wRetDen * 100);
@@ -6261,32 +6500,34 @@
             const xrayAllocInfo = buildAllocationSlices(weightedAb, fallbackMc, fallbackAa);
             const pieSlices = xrayAllocInfo.slices;
 
-            // Default Venn funds (all 2 or 3; if 4+, top 3 by weight with pickers)
-            const sortedIdx = norm.map((_, i) => i).sort((a, b) => norm[b].frac - norm[a].frac);
-            const initialVennIdx = norm.length <= 3 ? norm.map((_, i) => i) : sortedIdx.slice(0, 3);
-            xrayVennState = { funds: norm };
+            // Default Venn funds (active >0% funds, up to 3 by weight; if 4+, pickers shown)
+            const vennPool = activeNorm.length >= 2 ? activeNorm : norm;
+            const sortedIdx = vennPool.map((_, i) => i).sort((a, b) => vennPool[b].frac - vennPool[a].frac);
+            const initialVennIdx = vennPool.length <= 3 ? vennPool.map((_, i) => i) : sortedIdx.slice(0, 3);
+            xrayVennState = { funds: vennPool, mode: overlapMode };
 
             const mkInfo = tip => `<span class="info-tooltip inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-help" data-tooltip="${escAttr(tip)}"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>`;
 
-            const overlapSub = isSingleHeavy
-                ? `${Math.round(maxFundWeightPct)}% in ${getShortName(topFund.name)}`
-                : (norm.length >= 3
-                    ? `Common to all ${norm.length} funds: ${allCommonPct.toFixed(1)}% (${allCommonCount} ${allCommonCount === 1 ? 'stock' : 'stocks'})`
-                    : (norm.length === 2
-                        ? `${allCommonCount} common equity ${allCommonCount === 1 ? 'stock' : 'stocks'}`
-                        : 'Add 1 more fund to check overlap'));
+            const zeroCount = norm.length - activeNorm.length;
+            const overlapSub = isSingleActive
+                ? `100% allocated to ${getShortName(topFund.name)}${zeroCount > 0 ? ` (${zeroCount} zero-weight ignored)` : ''}`
+                : (isSingleHeavy
+                    ? `${Math.round(maxFundWeightPct)}% in ${getShortName(topFund.name)} · ${allCommonCount} common ${allCommonCount === 1 ? xUnitSing : xUnitPlur}`
+                    : (activeNorm.length >= 3
+                        ? `Common to all ${activeNorm.length} funds: ${allCommonPct.toFixed(1)}% (${allCommonCount} ${allCommonCount === 1 ? xUnitSing : xUnitPlur})`
+                        : `${allCommonCount} common ${overlapMode === 'debt' ? 'debt ' : (overlapMode === 'fof' ? 'underlying ' : 'equity ')}${allCommonCount === 1 ? xUnitSing : xUnitPlur}`));
 
             box.innerHTML = `
                 <!-- Compact 3-Card KPI Strip -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
                     <div class="lg:col-span-4 rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 shadow-sm flex flex-col justify-center">
                         <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                            <span>Total Portfolio Overlap</span>
-                            ${mkInfo('Weighted % of your equity portfolio that overlaps with at least one other fund you hold. Lower overlap means better diversification.')}
+                            <span>${overlapHeadline}</span>
+                            ${mkInfo('Allocation-weighted % of your active portfolio invested in duplicate holdings across two or more funds. Zero-weight funds are excluded.')}
                         </div>
                         <div class="flex items-center gap-2.5 mt-1.5 flex-wrap">
-                            <span class="text-3xl font-extrabold tabular-nums text-zinc-900 dark:text-white leading-none">${norm.length >= 2 ? totalOverlap.toFixed(1) + '%' : '—'}</span>
-                            ${norm.length >= 2 ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${ovStatus.cls}">${ovStatus.label}</span>` : ''}
+                            <span class="text-3xl font-extrabold tabular-nums text-zinc-900 dark:text-white leading-none">${activeNorm.length >= 2 ? totalOverlap.toFixed(1) + '%' : (isSingleActive ? '0.0%' : '—')}</span>
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${ovStatus.cls}">${ovStatus.label}</span>
                         </div>
                         <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-2">${overlapSub}</div>
                     </div>
@@ -6365,38 +6606,38 @@
                     <div class="xl:col-span-6 rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 sm:p-5 flex flex-col gap-3 shadow-sm">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <div class="flex items-center gap-1.5">
-                                <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Fund-to-Fund Overlap</h3>
-                                ${mkInfo('Pair badges show direct stock overlap between each pair of funds. The center badge shows stocks common to all 3 funds.')}
+                                <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Fund-to-Fund Similarity</h3>
+                                ${mkInfo('Unweighted pairwise overlap between funds (independent of your allocation %). Pair badges show overlap between each pair; center badge shows holdings common to all 3 funds.')}
                             </div>
-                            <span class="text-[11px] text-zinc-400">${norm.length >= 3 ? '<span class="hidden md:inline">Hover badges for stock counts</span><span class="md:hidden">Tap badges for stock counts</span>' : 'Common stock weight %'}</span>
+                            <span class="text-[11px] text-zinc-400">${vennPool.length >= 3 ? `<span class="hidden md:inline">Hover badges for ${xUnitSing} counts</span><span class="md:hidden">Tap badges for ${xUnitSing} counts</span>` : `Common ${xUnitSing} weight %`}</span>
                         </div>
-                        ${norm.length >= 4 ? `
+                        ${vennPool.length >= 4 ? `
                             <div class="grid grid-cols-3 gap-2">
                                 ${[0, 1, 2].map(slot => `
                                     <select id="xray-venn-sel-${slot}" onchange="updateXrayVennTrio()" class="fp-select w-full h-8 pl-2 pr-6 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 truncate focus:outline-none focus:ring-2 focus:ring-brand-500/40">
-                                        ${norm.map((f, idx) => `<option value="${idx}" ${initialVennIdx[slot] === idx ? 'selected' : ''}>${escAttr(getShortName(f.name))}</option>`).join('')}
+                                        ${vennPool.map((f, idx) => `<option value="${idx}" ${initialVennIdx[slot] === idx ? 'selected' : ''}>${escAttr(getShortName(f.name))}</option>`).join('')}
                                     </select>
                                 `).join('')}
                             </div>
                         ` : ''}
                         <div id="xray-venn-svg-host" class="flex-1 flex items-center justify-center rounded-xl bg-[#E5ECF4]/75 dark:bg-[#0E1627]/85 border border-zinc-200/70 dark:border-white/5 p-2.5 sm:p-3">
-                            ${renderXrayVennSvg(initialVennIdx.map(i => norm[i]))}
+                            ${renderXrayVennSvg(initialVennIdx.map(i => vennPool[i]), overlapMode)}
                         </div>
-                        ${norm.length >= 3 ? `<div class="text-[11px] text-zinc-400 text-center">Outer % = unique to each fund · Pills = pair overlap · Center = common to all 3${norm.length > 3 ? ` (showing 3 of ${norm.length} funds)` : ''}</div>` : ''}
+                        ${vennPool.length >= 3 ? `<div class="text-[11px] text-zinc-400 text-center">Outer % = unique to each fund · Pills = pair overlap · Center = common to all 3${vennPool.length > 3 ? ` (showing 3 of ${vennPool.length} active funds)` : ''}</div>` : ''}
                     </div>
 
-                    <!-- Top 10 Combined Stocks -->
+                    <!-- Top 10 Combined Holdings -->
                     <div class="xl:col-span-6 rounded-2xl bg-cardLight dark:bg-cardDark border border-zinc-200 dark:border-white/10 p-4 sm:p-5 flex flex-col gap-3 shadow-sm">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Top 10 Combined Stocks</h3>
+                            <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Top 10 Combined ${overlapMode === 'debt' ? 'Debt Holdings' : (overlapMode === 'fof' ? 'Underlying Funds' : 'Stocks')}</h3>
                             <span class="text-[11px] text-zinc-400">Your true portfolio weight</span>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs tabular-nums">
                                 <thead class="border-b border-zinc-200 dark:border-white/10 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                                     <tr>
-                                        <th class="py-2 pr-2 sm:pr-3">Stock</th>
-                                        <th class="hidden sm:table-cell py-2 px-2">Sector</th>
+                                        <th class="py-2 pr-2 sm:pr-3">${overlapMode === 'debt' ? 'Holding' : (overlapMode === 'fof' ? 'Fund / ETF' : 'Stock')}</th>
+                                        <th class="hidden sm:table-cell py-2 px-2">${overlapMode === 'debt' ? 'Rating' : 'Sector'}</th>
                                         <th class="py-2 px-1.5 sm:px-2 text-center whitespace-nowrap">Held In</th>
                                         <th class="py-2 pl-1.5 sm:pl-2 text-right whitespace-nowrap">Weight</th>
                                     </tr>
@@ -6410,11 +6651,11 @@
                                             </td>
                                             <td class="hidden sm:table-cell py-2 px-2 text-zinc-500 dark:text-zinc-400 whitespace-nowrap">${st.sector || '—'}</td>
                                             <td class="py-2 px-1.5 sm:px-2 text-center whitespace-nowrap">
-                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.funds.length >= 2 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-zinc-100 dark:bg-white/5 text-zinc-500'}">${st.funds.length}/${norm.length}</span>
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.funds.length >= 2 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-zinc-100 dark:bg-white/5 text-zinc-500'}">${st.funds.length}/${activeNorm.length}</span>
                                             </td>
                                             <td class="py-2 pl-1.5 sm:pl-2 text-right font-extrabold text-zinc-900 dark:text-white whitespace-nowrap">${st.w.toFixed(2)}%</td>
                                         </tr>
-                                    `).join('') : '<tr><td colspan="4" class="py-6 text-center text-zinc-400">No equity stock holdings found.</td></tr>'}
+                                    `).join('') : `<tr><td colspan="4" class="py-6 text-center text-zinc-400">No ${overlapMode === 'debt' ? 'debt' : 'equity'} holdings found.</td></tr>`}
                                 </tbody>
                             </table>
                         </div>
@@ -6466,6 +6707,7 @@
                 const valid = ROLL_P.filter(x => globalData.yrs >= x.id);
                 if (valid.length) rollP = valid[valid.length - 1].id;
             }
+            if (tab === 'rolling' && selected.length) syncAnalyzerUrl(true);
             renderPeriodButtons('rolling-period-selectors', ROLL_P, rollP, 'applyRoll', globalData);
             const wMs = rollP * 31557600000, idxs = [];
             let j = 0;
@@ -7176,15 +7418,15 @@
                     fetchWithRetry(`data/regular-map.json${ver}`).catch(() => ({ ok: false }))
                 ]);
                 precomputedBenchmarks = benchRes.ok ? await benchRes.json() : [];
-                globalFundIndex = idxRes.ok ? (await idxRes.json()).map(f => ({
-                    ...f,
-                    searchStr: `${f.name} ${f.rawName} ${f.category}`.toLowerCase().replace(/&/g, 'and')
-                })) : [];
                 regularMap = regRes.ok ? await regRes.json() : {};
                 regularToDirectMap = {};
                 Object.entries(regularMap).forEach(([dIsin, info]) => {
                     if (info?.isin) regularToDirectMap[info.isin] = dIsin;
                 });
+                globalFundIndex = idxRes.ok ? (await idxRes.json()).map(f => ({
+                    ...f,
+                    ...buildFundSearchMeta(f)
+                })) : [];
 
                 renderPopularComparisons();
 
@@ -7220,15 +7462,14 @@
                 // Hero Global Search -> jumps straight into Deep Analyzer
                 gid('home-search-input').addEventListener('input', e => {
                     clearTimeout(homeSearchTimeout);
-                    const q = e.target.value.toLowerCase().replace(/&/g, 'and').trim();
+                    const q = e.target.value.trim();
                     const box = gid('home-suggestions');
                     if (q.length < 2) { box.classList.add('hidden'); return; }
                     homeSearchTimeout = setTimeout(() => {
-                        const words = q.split(/\s+/).filter(w => w.length > 1 && !['and', 'fund', 'direct', 'growth', 'plan'].includes(w));
-                        const matches = globalFundIndex.filter(f => words.every(w => f.searchStr.includes(w))).slice(0, 30);
+                        const matches = globalFundIndex.filter(f => matchesFundQuery(f, q)).slice(0, 30);
                         box.innerHTML = matches.length
                             ? `<ul class="max-h-96 overflow-y-auto py-1.5 divide-y divide-zinc-100 dark:divide-white/5">${matches.map(m => `<li><a href="${buildFundHref(m.isin, m.benchmarkIsin)}" class="px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 cursor-pointer transition-colors flex items-start justify-between gap-3" onclick="return handleSpaLink(event, () => { const hi=gid('home-search-input'); if(hi){hi.value='';hi.dispatchEvent(new Event('input'));} gid('home-suggestions').classList.add('hidden'); openFundInAnalyzer({isin:'${m.isin}',name:'${m.name.replace(/'/g, "\\'")}',benchmarkIsin:'${m.benchmarkIsin}'}); })"><span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug">${m.name}</span><span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-white/5 px-2 py-0.5 rounded-md shrink-0 mt-0.5">${m.category}</span></a></li>`).join('')}</ul>`
-                            : '<div class="p-4 text-sm text-zinc-500">No direct funds matched.</div>';
+                            : '<div class="p-4 text-sm text-zinc-500">No matching funds found.</div>';
                         box.classList.remove('hidden');
                     }, 100);
                 });
@@ -7254,44 +7495,46 @@
                 gid('benchmark-select-mobile')?.addEventListener('change', e => onBenchChange(e.target.value));
                 gid('sip-input').addEventListener('input', e => {
                     const v = parseInt(e.target.value, 10);
-                    if (v > 0) { sipAmount = v; renderCalculator(); }
+                    sipAmount = (Number.isFinite(v) && v > 0) ? v : 0;
+                    renderCalculator();
+                    if (selected.length && sipAmount > 0) syncAnalyzerUrl(true);
                 });
                 gid('lumpsum-input').addEventListener('input', e => {
                     const v = parseInt(e.target.value, 10);
-                    if (v > 0) { lumpsumAmount = v; renderCalculator(); }
+                    lumpsumAmount = (Number.isFinite(v) && v > 0) ? v : 0;
+                    renderCalculator();
+                    if (selected.length && lumpsumAmount > 0) syncAnalyzerUrl(true);
                 });
 
                 // Portfolio X-Ray search dropdown
                 let xraySearchTimeout;
                 gid('xray-search-input').addEventListener('input', e => {
                     clearTimeout(xraySearchTimeout);
-                    const q = e.target.value.toLowerCase().replace(/&/g, 'and').trim();
+                    const q = e.target.value.trim();
                     const box = gid('xray-suggestions');
                     if (q.length < 2) { box.classList.add('hidden'); return; }
                     xraySearchTimeout = setTimeout(() => {
-                        const words = q.split(/\s+/).filter(w => w.length > 1 && !['and', 'fund', 'direct', 'growth', 'plan'].includes(w));
-                        const matches = globalFundIndex.filter(f => words.every(w => f.searchStr.includes(w))).slice(0, 30);
+                        const matches = globalFundIndex.filter(f => matchesFundQuery(f, q)).slice(0, 30);
                         box.innerHTML = matches.length
                             ? `<ul class="max-h-80 overflow-y-auto py-1.5 divide-y divide-zinc-100 dark:divide-white/5">${matches.map(m => {
                                 const added = xrayItems.some(x => x.isin === m.isin);
                                 return `<li class="px-4 py-2.5 flex items-start justify-between gap-3 transition-colors ${added ? 'opacity-45 cursor-not-allowed' : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/70 cursor-pointer'}" ${added ? '' : `onclick="addXrayFund('${m.isin}','${m.name.replace(/'/g, "\\'")}')"`}><span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug">${m.name}</span><span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-white/5 px-2 py-0.5 rounded-md shrink-0 mt-0.5">${added ? 'Added' : m.category}</span></li>`;
                             }).join('')}</ul>`
-                            : '<div class="p-4 text-sm text-zinc-500">No direct funds matched.</div>';
+                            : '<div class="p-4 text-sm text-zinc-500">No matching funds found.</div>';
                         box.classList.remove('hidden');
                     }, 100);
                 });
 
                 gid('search-input').addEventListener('input', e => {
                     clearTimeout(searchTimeout);
-                    const q = e.target.value.toLowerCase().replace(/&/g, 'and').trim();
+                    const q = e.target.value.trim();
                     const box = gid('suggestions');
                     if (q.length < 2) { box.classList.add('hidden'); return; }
                     searchTimeout = setTimeout(() => {
-                        const words = q.split(/\s+/).filter(w => w.length > 1 && !['and', 'fund', 'direct', 'growth', 'plan'].includes(w));
-                        const matches = globalFundIndex.filter(f => words.every(w => f.searchStr.includes(w))).slice(0, 40);
+                        const matches = globalFundIndex.filter(f => matchesFundQuery(f, q)).slice(0, 40);
                         box.innerHTML = matches.length
                             ? `<ul class="max-h-80 overflow-auto py-1.5 scrollbar-hide">${matches.map(m => `<li class="px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 border-b border-zinc-100 dark:border-white/5 last:border-0 cursor-pointer transition-colors flex items-center justify-between gap-3" onclick="addFundByIsin('${m.isin}','${m.name.replace(/'/g, "\\'")}')"><span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">${m.name}</span><span class="text-[11px] font-medium text-zinc-400 shrink-0">${m.category}</span></li>`).join('')}</ul>`
-                            : '<div class="p-4 text-sm text-zinc-500">No direct funds matched.</div>';
+                            : '<div class="p-4 text-sm text-zinc-500">No matching funds found.</div>';
                         box.classList.remove('hidden');
                     }, 120);
                 });
@@ -7299,7 +7542,7 @@
                 let compareModalTimeout;
                 gid('compare-modal-input').addEventListener('input', e => {
                     clearTimeout(compareModalTimeout);
-                    const q = e.target.value.toLowerCase().replace(/&/g, 'and').trim();
+                    const q = e.target.value.trim();
                     const box = gid('compare-modal-results');
                     if (q.length < 2) {
                         const planLbl = analyzerPlan === 'regular' ? 'Regular Plan' : 'Direct Plan';
@@ -7307,16 +7550,16 @@
                         return;
                     }
                     compareModalTimeout = setTimeout(() => {
-                        const words = q.split(/\s+/).filter(w => w.length > 1 && !['and', 'fund', 'direct', 'growth', 'plan'].includes(w));
-                        const matches = globalFundIndex.filter(f => words.every(w => f.searchStr.includes(w))).slice(0, 40);
+                        const matches = globalFundIndex.filter(f => matchesFundQuery(f, q)).slice(0, 40);
                         box.innerHTML = matches.length
                             ? matches.map(m => {
                                 const already = selected.some(s => getDirectIsin(s.isin) === m.isin);
                                 const dispName = (analyzerPlan === 'regular' && regularMap[m.isin]) ? `${m.name} (Regular)` : m.name;
+                                const showTer = analyzerPlan === 'regular' ? regularMap[m.isin]?.ter : m.expenseRatio;
                                 return `<button ${already ? 'disabled' : `onclick="addFundFromCompareModal('${m.isin}','${m.name.replace(/'/g, "\\'")}')"`} class="w-full text-left px-5 py-3 flex items-center justify-between gap-3 transition-colors ${already ? 'opacity-45 cursor-not-allowed bg-zinc-50 dark:bg-zinc-900/40' : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/70 cursor-pointer'}">
                                     <div class="min-w-0">
                                         <div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">${dispName}</div>
-                                        <div class="text-[11px] text-zinc-400 mt-0.5">${m.category}${analyzerPlan !== 'regular' && m.expenseRatio !== null ? ` · Exp. ${m.expenseRatio}%` : ''}</div>
+                                        <div class="text-[11px] text-zinc-400 mt-0.5">${m.category}${showTer !== null && showTer !== undefined ? ` · Exp. ${showTer}%` : ''}</div>
                                     </div>
                                     <span class="text-xs font-bold shrink-0 ${already ? 'text-zinc-400' : 'text-brand-600 dark:text-brand-400'}">${already ? 'Added' : '+ Add'}</span>
                                 </button>`;
@@ -7332,7 +7575,7 @@
                         e.target.value = '';
                     }
                     clearTimeout(quickSearchTimeout);
-                    const q = e.target.value.toLowerCase().replace(/&/g, 'and').trim();
+                    const q = e.target.value.trim();
                     const box = gid('quick-search-results');
                     if (!box) return;
                     if (q.length < 2) {
@@ -7340,8 +7583,7 @@
                         return;
                     }
                     quickSearchTimeout = setTimeout(() => {
-                        const words = q.split(/\s+/).filter(w => w.length > 1 && !['and', 'fund', 'direct', 'growth', 'plan'].includes(w));
-                        const matches = globalFundIndex.filter(f => words.every(w => f.searchStr.includes(w))).slice(0, 30);
+                        const matches = globalFundIndex.filter(f => matchesFundQuery(f, q)).slice(0, 30);
                         box.innerHTML = matches.length
                             ? matches.map(m => `<a href="${buildFundHref(m.isin, m.benchmarkIsin)}" onclick="return handleSpaLink(event, () => { closeQuickSearchModal(); openFundInAnalyzer({isin:'${m.isin}',name:'${m.name.replace(/'/g, "\\'")}',benchmarkIsin:'${m.benchmarkIsin}'}); })" class="px-5 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 transition-colors flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug line-clamp-2">${m.name}</div><div class="text-[11px] text-zinc-400 mt-0.5">${m.category}${m.expenseRatio !== null ? ` · Exp. ${m.expenseRatio}%` : ''}</div></div><span class="text-xs font-semibold text-brand-600 dark:text-brand-400 shrink-0">Open →</span></a>`).join('')
                             : '<div class="p-6 text-center text-sm text-zinc-500">No matching funds found.</div>';

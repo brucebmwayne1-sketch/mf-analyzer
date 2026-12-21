@@ -27,6 +27,8 @@ jobs:
         run: npm run update-data
 
       - name: Sync Regular Plan NAVs and Screener metrics
+        env:
+          FINAPI_API_KEY: ${{ secrets.FINAPI_API_KEY }}
         run: node scripts/sync-regular-plans.mjs
 
       - name: Commit updated data files
